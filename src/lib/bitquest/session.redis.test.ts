@@ -4,11 +4,11 @@
  * On mocke @/lib/cache/redis pour piloter l'état "Redis dispo" ou
  * "Redis indisponible / timeout" sans démarrer d'infrastructure réelle.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 
 const incrMock = vi.fn();
 const pexpireMock = vi.fn();
-const getRedisMock: ReturnType<typeof vi.fn> = vi.fn();
+const getRedisMock: Mock = vi.fn();
 
 vi.mock("@/lib/cache/redis", () => ({
   getRedis: () => getRedisMock(),

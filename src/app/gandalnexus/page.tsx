@@ -6,7 +6,6 @@ import {
   Coins,
   ExternalLink,
   FlaskConical,
-  Github,
   Globe,
   Handshake,
   Heart,
@@ -605,7 +604,7 @@ export default async function GandalNexusLandingPage() {
               rel="noopener"
               className="inline-flex items-center gap-1 hover:text-foreground"
             >
-              <Github className="h-4 w-4" aria-hidden />
+              <ExternalLink className="h-4 w-4" aria-hidden />
               GitHub
             </a>
             <Link href="/" className="hover:text-foreground">

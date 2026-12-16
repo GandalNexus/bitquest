@@ -25,7 +25,7 @@ export function EnrichWithAIButton({ code }: { code: string }) {
       const res = await fetch(`/api/admin/ai/enrich/${code}`, {
         method: "POST",
         credentials: "include",
-        headers: { ...(csrf ? { "X-CSRF-Token": csrf } : {}) },
+        headers: csrf ? { "X-CSRF-Token": csrf } : {},
       });
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
