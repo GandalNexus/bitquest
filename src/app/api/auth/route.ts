@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { publicUser } from "@/lib/bitquest/progression";
-import { buildSessionCookie, rateLimit } from "@/lib/bitquest/session";
+import { buildSessionCookie, clientIp, rateLimit } from "@/lib/bitquest/session";
 import { buildCsrfCookie, computeCsrfToken } from "@/lib/auth/csrf";
 import {
   buildVerificationUrl,
@@ -41,6 +41,14 @@ export async function POST(req: Request) {
 
   try {
     if (body.action === "register") {
+      // Rate limit per IP: registration is free and fires a verification
+      // email, so it is an email-bombing / row-flooding vector without it.
+      if (!(await rateLimit(`register-ip:${clientIp(req)}`, 15, 60_000))) {
+        return Response.json(
+          { error: "Trop de tentatives, réessaie dans une minute." },
+          { status: 429 },
+        );
+      }
       const { email, pseudo, password } = body;
       const existingEmail = await db.user.findUnique({ where: { email } });
       if (existingEmail) {
@@ -76,6 +84,15 @@ export async function POST(req: Request) {
     }
 
     if (body.action === "login") {
+      // Rate limit per IP: scrypt verification is CPU-bound and login is
+      // the brute-force entry point. Generous threshold so parallel E2E
+      // workers (same source IP) still fit within the window.
+      if (!(await rateLimit(`login-ip:${clientIp(req)}`, 30, 60_000))) {
+        return Response.json(
+          { error: "Trop de tentatives, réessaie dans une minute." },
+          { status: 429 },
+        );
+      }
       const { email, password } = body;
       const user = await db.user.findUnique({ where: { email } });
       if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {

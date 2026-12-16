@@ -1,44 +1,29 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const bolt11Lib = require("bolt11") as {
-  decode: (invoice: string) => DecodedInvoiceRaw;
-};
+import { decode as decodeBolt11 } from "light-bolt11-decoder";
 import { logger } from "@/lib/log";
 
 const log = logger("bolt11");
 
 /* ============================================================
- * BOLT11 decoder — Phase 3 BitLab.
+ * BOLT11 decoder - Phase 3 BitLab.
  *
- * Wrapper mince autour de la lib `bolt11` npm pour exposer une API
- * stable à nos handlers : on ne garde que les champs utiles côté
- * verification de preuve (amount, expiry, network, hash).
+ * Thin wrapper around `light-bolt11-decoder` (decode only, audited,
+ * zero dependency via @scure/base). The previous `bolt11` package
+ * pulled `elliptic` through `secp256k1`: advisory GHSA-848j-6mx2-7j84
+ * has no patched release, so the library is gone from the tree.
+ * Note: neither library verifies invoice signatures (no ECDSA);
+ * the handlers below only consume metadata (amount, network, hash).
  *
- * Validation stricte :
- *   - exige testnet / signet (refuse mainnet explicitement)
- *   - exige amountMsat > 0 ou amount présent
- *   - timing expiration non enforced ici — on retourne les valeurs,
- *     le handler décide (une invoice expirée peut être valide dans
- *     certains contextes pédagogiques)
+ * Exposes the same stable shape as before:
+ *   - testnet / signet / regtest only (mainnet rejected explicitly)
+ *   - amountMsat > 0 or null
+ *   - expiry is returned, not enforced here (handlers decide; an
+ *     expired invoice can still be valid in teaching contexts)
  * ============================================================ */
 
-interface Bolt11Tag {
-  tagName: string;
-  data: unknown;
-}
-
-interface DecodedInvoiceRaw {
-  paymentRequest: string;
-  prefix: string; // lntb, lnbs, lnbcrt, lnbc…
-  wordsTemp: string;
-  complete: boolean;
-  millisatoshis: string | null;
-  satoshis: number | null;
-  timestamp: number;
-  timestampString: string;
-  payeeNodeKey: string;
-  signature: string;
-  recoveryFlag: number;
-  tags: Bolt11Tag[];
+interface GenericSection {
+  name: string;
+  letters?: string;
+  value?: unknown;
 }
 
 export interface DecodedInvoice {
@@ -46,60 +31,96 @@ export interface DecodedInvoice {
   amountMsat: number | null;
   network: "testnet" | "signet" | "regtest" | "mainnet";
   timestamp: number;
-  expiry: number; // secondes depuis timestamp (défaut BOLT11 = 3600)
+  expiry: number; // seconds since timestamp (BOLT11 default = 3600)
   paymentHash: string | null;
   description: string | null;
   payeeNodeKey: string;
 }
 
-/** Prefix → réseau. `lntb` = testnet, `lnbs` = signet, `lnbcrt` = regtest, `lnbc` = mainnet. */
+/** Prefix to network. `lntb` = testnet, `lnbs` = signet, `lnbcrt` = regtest, `lnbc` = mainnet. */
 function prefixToNetwork(prefix: string): DecodedInvoice["network"] {
   const p = prefix.toLowerCase();
   if (p.startsWith("lntb")) return "testnet";
   if (p.startsWith("lnbs")) return "signet";
   if (p.startsWith("lnbcrt")) return "regtest";
   if (p.startsWith("lnbc")) return "mainnet";
-  return "mainnet"; // défaut safe : refusé ensuite
+  return "mainnet"; // safe default: rejected downstream
 }
 
-/** Extrait un tag BOLT11 par nom. */
-function findTag(tags: Bolt11Tag[], name: string): unknown {
-  return tags.find((t) => t.tagName === name)?.data;
+function sectionValue(sections: GenericSection[], name: string): unknown {
+  return sections.find((s) => s.name === name)?.value;
 }
 
 /**
- * Décode une invoice BOLT11 et retourne une forme normalisée.
- * Jette si l'invoice est mal formée ou pointe vers mainnet.
+ * Amount section to millisatoshis. Letters per BOLT11: '' = msat,
+ * 'm' = 1e8 msat, 'u' = 1e5 msat, 'n' = 100 msat, 'p' = 0.1 msat.
+ * A 'p' amount that is not an exact msat count is invalid per spec.
+ * Returns null when missing or malformed (same as the old library).
+ */
+function amountToMsat(letters: string | undefined, rawValue: unknown): number | null {
+  if (typeof rawValue !== "string" && typeof rawValue !== "number") return null;
+  const value = Number(rawValue);
+  if (!Number.isFinite(value) || value <= 0 || !Number.isInteger(value)) return null;
+  switch (letters ?? "") {
+    case "":
+      return value;
+    case "m":
+      return value * 100_000_000;
+    case "u":
+      return value * 100_000;
+    case "n":
+      return value * 100;
+    case "p":
+      return value % 10 === 0 ? value / 10 : null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Decodes a BOLT11 invoice into a normalized shape.
+ * Throws when the invoice is malformed or targets mainnet.
  */
 export function decodeInvoice(invoice: string): DecodedInvoice {
-  let raw: DecodedInvoiceRaw;
+  let decoded: ReturnType<typeof decodeBolt11>;
   try {
-    raw = bolt11Lib.decode(invoice);
+    decoded = decodeBolt11(invoice);
   } catch (err) {
     log.warn({ err: err instanceof Error ? err.message : String(err) }, "bolt11 decode failed");
     throw new Error("Invoice BOLT11 mal formée.");
   }
 
-  const network = prefixToNetwork(raw.prefix);
+  const sections = decoded.sections as unknown as GenericSection[];
+
+  // Bech32 separator: everything before the first "1" is the HRP
+  // (lntb2500m, lnbcrt, ...). Works regardless of section naming.
+  const hrp = decoded.paymentRequest.split("1")[0] ?? "";
+  const network = prefixToNetwork(hrp);
   if (network === "mainnet") {
     throw new Error("BitQuest refuse les invoices mainnet (v1 pédagogique uniquement).");
   }
 
-  const amountSats = typeof raw.satoshis === "number" ? raw.satoshis : null;
-  const amountMsat = raw.millisatoshis ? Number(raw.millisatoshis) : null;
+  const amount = sections.find((s) => s.name === "amount");
+  const amountMsat = amountToMsat(amount?.letters, amount?.value);
+  const amountSats =
+    amountMsat !== null && amountMsat % 1000 === 0 ? amountMsat / 1000 : null;
 
-  const paymentHashRaw = findTag(raw.tags, "payment_hash");
-  const descriptionRaw = findTag(raw.tags, "description");
-  const expiryRaw = findTag(raw.tags, "expire_time");
+  const timestamp = sectionValue(sections, "timestamp");
+  const expiry = sectionValue(sections, "expiry");
+  const paymentHash = sectionValue(sections, "payment_hash");
+  const description = sectionValue(sections, "description");
+  const payee = sectionValue(sections, "payee");
 
   return {
     amountSats,
     amountMsat,
     network,
-    timestamp: raw.timestamp,
-    expiry: typeof expiryRaw === "number" ? expiryRaw : 3600,
-    paymentHash: typeof paymentHashRaw === "string" ? paymentHashRaw : null,
-    description: typeof descriptionRaw === "string" ? descriptionRaw : null,
-    payeeNodeKey: raw.payeeNodeKey,
+    timestamp: typeof timestamp === "number" ? timestamp : 0,
+    expiry: typeof expiry === "number" ? expiry : 3600,
+    paymentHash: typeof paymentHash === "string" && /^[0-9a-f]{64}$/i.test(paymentHash)
+      ? paymentHash.toLowerCase()
+      : null,
+    description: typeof description === "string" ? description : null,
+    payeeNodeKey: typeof payee === "string" ? payee : "",
   };
 }
