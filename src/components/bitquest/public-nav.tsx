@@ -68,7 +68,12 @@ export function PublicNav() {
       <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2" aria-label="Accueil BitQuest">
           <OrbiteMark className="h-8 w-8 shrink-0 text-foreground" />
-          <QuestBubble className="hidden min-[400px]:inline-block" />
+          {/* decorative bubble: hidden from assistive tech so the link
+              keeps the accessible name "Accueil BitQuest" (axe
+              label-content-name-mismatch checks word-level matching) */}
+          <span aria-hidden="true">
+            <QuestBubble className="hidden min-[400px]:inline-block" />
+          </span>
         </Link>
 
         {/* Retour à la landing publique GandalNexus (hub) — distinct du
