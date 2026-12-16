@@ -458,6 +458,57 @@ model TeamMember {
   @@index([publishedAt])
 }
 
+/**
+ * Sponsors / partenaires affichés publiquement sur la landing /gandalnexus.
+ *
+ * - `tier` catégorise l'affichage : SPONSOR (partenaire financier, affichage
+ *   proéminent), PARTNER (partenariat institutionnel ou technique), SUPPORTER
+ *   (soutien communautaire).
+ * - `publishedAt` null = brouillon (non affiché publiquement).
+ * - `logoUrl` optionnel ; fallback = `initials` comme pour TeamMember.
+ * - `websiteUrl` optionnel ; si présent, le logo/nom devient un lien externe.
+ */
+model Partner {
+  id          String    @id @default(cuid())
+  name        String
+  tier        String // SPONSOR | PARTNER | SUPPORTER
+  description String // courte description max ~500 chars
+  websiteUrl  String? // URL externe optionnelle
+  logoUrl     String? // URL image optionnelle
+  initials    String // 2-4 caractères, fallback logo
+  order       Int       @default(0)
+  publishedAt DateTime? // null = brouillon
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([order])
+  @@index([publishedAt])
+  @@index([tier])
+}
+
+// Singleton config consommé par la landing statique (repo `landing/`).
+// Permet aux admins de changer les URL de redirection à tout moment sans
+// toucher au code HTML — essentiel quand l'hébergement migre (ex. Vercel
+// → Cloudflare). Les URL par défaut restent dans la landing comme
+// fallback si l'API publique est injoignable.
+model LandingConfig {
+  id            String   @id @default("singleton") // forcé à "singleton" : 1 seule ligne par environnement
+  bitquestUrl   String // URL publique de BitQuest
+  bitlabUrl     String // URL publique de BitLab
+  landingUrl    String   @default("https://www.gandalnexus.xyz") // URL du hub public (repo GandalNexus/landing). Consommée par le bouton « Nexus » dans BitQuest + BitLab.
+  githubOrgUrl  String   @default("https://github.com/GandalNexus")
+  verifyUrl     String // URL de vérification d'un certificat BitQuest
+  // Liens contextuels optionnels : affichés par la landing s'ils sont
+  // renseignés, masqués sinon. Évite les liens « morts » si l'équipe
+  // n'a pas encore Twitter/Nostr/doc.
+  contactEmail  String? // mailto: cliquable dans le footer
+  twitterUrl    String? // compte X / Twitter officiel
+  nostrPubkey   String? // npub… ou hex — scannable via nostr clients
+  docsUrl       String? // lien vers les docs publiques (readthedocs, GitBook…)
+  updatedAt     DateTime @updatedAt
+  updatedBy     String? // userId de l'admin ayant modifié en dernier (traçabilité)
+}
+
 model LightningReward {
   id             String    @id @default(cuid())
   userId         String
@@ -476,4 +527,50 @@ model LightningReward {
   @@index([status, createdAt])
   @@index([userId, status, createdAt]) // dashboard rewards 30j LOT 21 + caps LOT 14
   @@index([failureReason, createdAt]) // top failure reasons admin LOT 16
+}
+
+/**
+ * Brouillons générés par IA (Claude) avant approbation humaine.
+ *
+ * Pipeline : AI génère → PENDING → admin review → APPROVED (crée Quest réel) | REJECTED.
+ * Volontairement découplé des tables Quest/Lesson/etc. : pas de pollution des contenus
+ * publiés, structure libre dans `payload` JSON pour tolérer les évolutions de schéma
+ * du générateur sans migration, suppression facile des rejets.
+ */
+model AIDraft {
+  id           String    @id @default(cuid())
+  type         String    // QUEST | LESSON | CHAPTER | CHALLENGE
+  payload      String    // JSON du contenu généré (shape dépend de `type`)
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  aiModel      String    // ex. "claude-opus-4-7"
+  promptHash   String?   // sha256 hex du prompt — pour détecter doublons éventuels
+  rejectReason String?
+  publishedId  String?   // ID du Quest/Lesson/etc. créé après approbation (traçabilité)
+  createdAt    DateTime  @default(now())
+  reviewedAt   DateTime?
+  reviewedBy   String?   // userId admin qui a tranché
+  tokensInput  Int?      // observability + budget
+  tokensOutput Int?
+
+  @@index([status, type, createdAt])
+  @@index([createdAt])
+}
+
+/**
+ * Config du scheduler IA — 1 ligne par type de contenu (QUEST, LESSON, …).
+ *
+ * `cadenceHours` = nombre d'heures entre 2 runs. `maxPerRun` = nombre de
+ * brouillons générés à chaque tick. Un tick ne s'exécute que si
+ * `now - lastRunAt >= cadenceHours` ET `enabled = true`. Le kill-switch env
+ * `AI_GENERATION_ENABLED` reste maître — s'il est off, la table est ignorée.
+ */
+model AIGenerationConfig {
+  type         String   @id // QUEST | LESSON | CHAPTER | CHALLENGE
+  enabled      Boolean  @default(false)
+  cadenceHours Int      @default(24)
+  maxPerRun    Int      @default(1)
+  hint         String?  // hint par défaut passé au générateur
+  lastRunAt    DateTime?
+  lastError    String?
+  updatedAt    DateTime @updatedAt
 }

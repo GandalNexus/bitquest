@@ -19,6 +19,12 @@ import type { Instrumentation } from "next";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
+    // Validation env — fail-closed en prod/preprod si secrets manquants
+    // ou configuration permissive (wildcard CORS, Redis facultatif).
+    const { validateOrThrow } = await import("./src/lib/config/env-validator");
+    const { logger } = await import("./src/lib/log");
+    validateOrThrow(logger("env-validator"));
+
     await import("./sentry.server.config");
     // Handlers event-bus : brancher au boot node pour que les
     // évènements (quest.completed, etc.) soient consommés dès le
@@ -27,6 +33,15 @@ export async function register() {
       "./src/lib/handlers/attestations"
     );
     registerAttestationHandlers();
+    // Scheduler IA : tick toutes les 15 min en interne. Les cadences
+    // réelles par type sont dans la table AIGenerationConfig ; ce
+    // tick lit la table et génère uniquement ce qui est dû.
+    // Désactivable via AI_SCHEDULER_INTERNAL=0 pour les setups où un
+    // cron externe (Vercel Cron, k8s CronJob) appelle /api/admin/ai/cron-tick.
+    if (process.env.AI_SCHEDULER_INTERNAL !== "0") {
+      const { startInternalScheduler } = await import("./src/lib/ai/internal-scheduler");
+      startInternalScheduler();
+    }
   }
   if (process.env.NEXT_RUNTIME === "edge") {
     await import("./sentry.edge.config");

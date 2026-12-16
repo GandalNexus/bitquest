@@ -5,14 +5,15 @@
  * Redis est mocké via @/lib/cache/redis pour piloter la consommation
  * de nonce sans infra.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { SignJWT } from "jose";
 
 const redisSetMock = vi.fn();
-const getRedisMock: ReturnType<typeof vi.fn> = vi.fn();
+const getRedisMock: Mock = vi.fn();
 
 vi.mock("@/lib/cache/redis", () => ({
   getRedis: () => getRedisMock(),
+  isRedisStrict: () => false,
 }));
 
 import {

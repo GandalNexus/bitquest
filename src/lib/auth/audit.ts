@@ -40,10 +40,19 @@ export type AuditAction =
   | "TEAM_MEMBER_CREATE"
   | "TEAM_MEMBER_UPDATE"
   | "TEAM_MEMBER_DELETE"
+  | "PARTNER_CREATE"
+  | "PARTNER_UPDATE"
+  | "PARTNER_DELETE"
+  | "LANDING_CONFIG_UPDATE"
   | "CHAPTER_QUEST_ATTACH"
   | "CHAPTER_QUEST_DETACH"
   | "FEATURE_FLAG_UPDATE"
-  | "USER_PURGE";
+  | "USER_PURGE"
+  | "AI_DRAFT_GENERATE"
+  | "AI_DRAFT_APPROVE"
+  | "AI_DRAFT_REJECT"
+  | "AI_CONFIG_UPDATE"
+  | "UPLOAD_IMAGE";
 
 export async function logAdminAction(
   actorId: string,

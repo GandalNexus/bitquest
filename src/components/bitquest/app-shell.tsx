@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useBitQuest, type View } from "@/lib/bitquest/store";
 import { useMe, useIsAdmin, useIsEditor, useRole } from "@/lib/bitquest/hooks";
 import { api, clearStoredSession } from "@/lib/bitquest/client";
+import { useLandingUrl } from "@/lib/bitquest/use-landing-config";
 import { XpBar } from "./ui-bits";
 import { OrbiteMark, QuestBubble } from "./brand";
 import { formatSats } from "@/lib/bitquest/client";
@@ -24,6 +25,7 @@ import {
   Compass,
   PenSquare,
   ShieldCheck,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -59,6 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, setTheme } = useTheme();
   const t = useT();
   const [mounted, setMounted] = useState(false);
+  const landingUrl = useLandingUrl();
 
   /** Détermine l'onglet actif : URL si on est sur une route /dashboard|/quests|…, sinon store.view (mode SPA /) */
   const isRouteMode = pathname !== null && pathname !== "/" && !pathname.startsWith("/academy");
@@ -103,6 +106,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <OrbiteMark className="h-8 w-8 shrink-0 text-foreground" />
             <QuestBubble className="hidden min-[400px]:inline-block" />
           </Link>
+
+          {/* Retour à la landing publique GandalNexus. Pour les utilisateurs
+              arrivés depuis www.gandalnexus.xyz qui veulent revenir au hub,
+              distinct du lien "Accueil BitQuest" qui route sur /dashboard. */}
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 text-muted-foreground hover:text-foreground"
+            title={t("nav.backToLanding")}
+            aria-label={t("nav.backToLanding")}
+          >
+            <a href={landingUrl} rel="noopener">
+              <Sparkles className="h-4 w-4 text-primary" aria-hidden />
+              <span className="hidden min-[520px]:inline">Nexus</span>
+            </a>
+          </Button>
 
           {/* Stats */}
           {me && (

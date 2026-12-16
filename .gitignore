@@ -16,6 +16,8 @@ node_modules
 # next.js
 /.next/
 /out/
+# Auto-généré par `next dev` à chaque démarrage (voir node_modules/next/dist/server/lib/generate-agent-files.js)
+AGENTS.md
 
 # production
 /build
@@ -32,6 +34,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# Whitelist : templates sans secrets, versionnés pour que les opérateurs
+# aient un point de départ (à remplir avec `openssl rand -hex 32`).
+!.env.example
+!.env.prod.example
 
 # vercel
 .vercel
@@ -69,3 +75,10 @@ server.log
 # Postgres backups (scripts/backup-postgres.sh, voir docs/POSTGRES_PROD.md)
 /backups/
 *.dump.gz
+.vitest/
+
+# Admin image uploads — servis depuis public/uploads/ en runtime, à monter
+# sur volume dédié en prod. Seul .gitkeep est versionné (dir doit exister
+# pour que l'endpoint POST /api/admin/uploads/image ait où écrire).
+public/uploads/*
+!public/uploads/.gitkeep

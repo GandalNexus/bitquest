@@ -4,9 +4,10 @@ import {
   ArrowRight,
   BookOpen,
   Coins,
+  ExternalLink,
   FlaskConical,
-  Github,
   Globe,
+  Handshake,
   Heart,
   Lightbulb,
   Shield,
@@ -29,7 +30,23 @@ export const metadata = {
     "GandalNexus est un écosystème open-source Bitcoin : un parcours gamifié (BitQuest) et un laboratoire non-custodial (BitLab) pour apprendre, pratiquer et posséder vraiment. De l'Afrique vers le monde.",
 };
 
-const BITLAB_URL = process.env.NEXT_PUBLIC_BITLAB_URL ?? "http://localhost:3001";
+const LANDING_CONFIG_DEFAULTS = {
+  bitlabUrl: "https://www.bitlab.gandalnexus.xyz",
+} as const;
+
+/**
+ * Lit `bitlabUrl` depuis `LandingConfig` (singleton, admin-mutable à
+ * chaud). Fallback silencieux sur la constante si la table n'existe
+ * pas encore (ex. environnement fraîchement migré).
+ */
+async function getBitlabUrlFromDb(): Promise<string> {
+  try {
+    const row = await db.landingConfig.findUnique({ where: { id: "singleton" } });
+    return row?.bitlabUrl ?? LANDING_CONFIG_DEFAULTS.bitlabUrl;
+  } catch {
+    return LANDING_CONFIG_DEFAULTS.bitlabUrl;
+  }
+}
 
 const OBJECTIVES: Array<{ icon: LucideIcon; title: string; body: string }> = [
   {
@@ -54,7 +71,7 @@ const OBJECTIVES: Array<{ icon: LucideIcon; title: string; body: string }> = [
   },
 ];
 
-const PROJECTS: Array<{
+type Project = {
   icon: LucideIcon;
   name: string;
   tagline: string;
@@ -63,7 +80,10 @@ const PROJECTS: Array<{
   cta: { label: string; href: string };
   license: string;
   accent: string;
-}> = [
+};
+
+function buildProjects(bitlabUrl: string): Project[] {
+  return [
   {
     icon: BookOpen,
     name: "BitQuest",
@@ -92,11 +112,12 @@ const PROJECTS: Array<{
       "Transactions brutes avec signature client",
       "Mode regtest pour tester sans Internet",
     ],
-    cta: { label: "Ouvrir BitLab", href: BITLAB_URL },
+    cta: { label: "Ouvrir BitLab", href: bitlabUrl },
     license: "MIT",
     accent: "text-emerald-500",
   },
-];
+  ];
+}
 
 /**
  * Fallback utilisé si la table TeamMember est vide (ex. post-déploiement
@@ -144,6 +165,44 @@ async function getPublishedMembers() {
   }
 }
 
+type PartnerRow = {
+  id: string;
+  name: string;
+  tier: string;
+  description: string;
+  websiteUrl: string | null;
+  logoUrl: string | null;
+  initials: string;
+};
+
+/** Charge les partenaires publiés groupés par tier. Table absente → [] silencieux. */
+async function getPublishedPartners(): Promise<PartnerRow[]> {
+  try {
+    return await db.partner.findMany({
+      where: { publishedAt: { not: null } },
+      orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        tier: true,
+        description: true,
+        websiteUrl: true,
+        logoUrl: true,
+        initials: true,
+      },
+    });
+  } catch {
+    return [];
+  }
+}
+
+const TIER_META: Record<string, { label: string; accent: string }> = {
+  SPONSOR: { label: "Sponsors", accent: "text-primary" },
+  PARTNER: { label: "Partenaires", accent: "text-sky-500" },
+  SUPPORTER: { label: "Soutiens", accent: "text-emerald-500" },
+};
+const TIER_ORDER = ["SPONSOR", "PARTNER", "SUPPORTER"] as const;
+
 const PRINCIPLES = [
   "Pas de monnaie fictive confondue avec du vrai Bitcoin — séparation stricte",
   "Pas de collecte de données utilisateur au-delà du strict nécessaire",
@@ -152,7 +211,18 @@ const PRINCIPLES = [
 ];
 
 export default async function GandalNexusLandingPage() {
-  const members = await getPublishedMembers();
+  const [members, partners, bitlabUrl] = await Promise.all([
+    getPublishedMembers(),
+    getPublishedPartners(),
+    getBitlabUrlFromDb(),
+  ]);
+  const projects = buildProjects(bitlabUrl);
+  const partnersByTier = TIER_ORDER.map((tier) => ({
+    tier,
+    label: TIER_META[tier].label,
+    accent: TIER_META[tier].accent,
+    rows: partners.filter((p) => p.tier === tier),
+  })).filter((g) => g.rows.length > 0);
   return (
     <div className="relative min-h-screen bg-background">
       <div aria-hidden className="starfield pointer-events-none" />
@@ -171,7 +241,7 @@ export default async function GandalNexusLandingPage() {
               <Link href="/">BitQuest</Link>
             </Button>
             <Button asChild variant="ghost" size="sm" className="px-2 sm:px-3">
-              <a href={BITLAB_URL} rel="noopener">
+              <a href={bitlabUrl} rel="noopener">
                 BitLab
               </a>
             </Button>
@@ -208,7 +278,7 @@ export default async function GandalNexusLandingPage() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href={BITLAB_URL} rel="noopener">
+              <a href={bitlabUrl} rel="noopener">
                 <FlaskConical className="h-5 w-5" aria-hidden />
                 Explorer BitLab
               </a>
@@ -240,7 +310,7 @@ export default async function GandalNexusLandingPage() {
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
-          {PROJECTS.map((p) => {
+          {projects.map((p) => {
             const Icon = p.icon;
             return (
               <Card key={p.name} className="h-full">
@@ -396,6 +466,102 @@ export default async function GandalNexusLandingPage() {
         </div>
       </section>
 
+      {/* Sponsors & partenaires */}
+      {partnersByTier.length > 0 && (
+        <section className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16">
+          <div className="mb-8 text-center">
+            <Handshake className="mx-auto mb-3 h-8 w-8 text-primary" aria-hidden />
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">
+              Sponsors &amp; partenaires
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Celles et ceux qui rendent l&apos;écosystème possible — soutien financier,
+              infrastructure, expertise et communauté.
+            </p>
+          </div>
+
+          {partnersByTier.map((group) => (
+            <div key={group.tier} className="mb-10 last:mb-0">
+              <h3
+                className={`mb-4 text-center text-xs font-semibold uppercase tracking-wider ${group.accent}`}
+              >
+                {group.label}
+              </h3>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {group.rows.map((p) => {
+                  const inner = (
+                    <Card className="h-full transition-colors group-hover:border-primary/40">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center gap-3">
+                          {p.logoUrl ? (
+                            <Image
+                              src={p.logoUrl}
+                              alt={`Logo ${p.name}`}
+                              width={48}
+                              height={48}
+                              className="h-12 w-12 shrink-0 rounded-md bg-background object-contain p-1"
+                              unoptimized
+                            />
+                          ) : (
+                            <div
+                              aria-hidden
+                              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-primary/30 to-primary/10 font-display text-base font-bold text-primary"
+                            >
+                              {p.initials}
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <CardTitle className="flex items-center gap-1.5 truncate text-base">
+                              {p.name}
+                              {p.websiteUrl && (
+                                <ExternalLink
+                                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                                  aria-hidden
+                                />
+                              )}
+                            </CardTitle>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">{p.description}</p>
+                      </CardContent>
+                    </Card>
+                  );
+                  return p.websiteUrl ? (
+                    <a
+                      key={p.id}
+                      href={p.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <div key={p.id}>{inner}</div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+
+          <div className="mt-8 rounded-md border border-primary/20 bg-primary/5 p-4 text-center text-sm">
+            <Handshake className="mx-auto mb-2 h-5 w-5 text-primary" aria-hidden />
+            Tu veux soutenir GandalNexus ou devenir partenaire ?{" "}
+            <a
+              href="https://github.com"
+              rel="noopener noreferrer"
+              target="_blank"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Contacte-nous via GitHub
+            </a>
+            .
+          </div>
+        </section>
+      )}
+
       {/* CTA final */}
       <section className="relative z-10 mx-auto w-full max-w-4xl px-4 py-16 text-center">
         <Lightbulb className="mx-auto mb-4 h-10 w-10 text-primary" aria-hidden />
@@ -415,7 +581,7 @@ export default async function GandalNexusLandingPage() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <a href={BITLAB_URL} rel="noopener">
+            <a href={bitlabUrl} rel="noopener">
               <FlaskConical className="h-5 w-5" aria-hidden />
               Lancer BitLab
             </a>
@@ -438,13 +604,13 @@ export default async function GandalNexusLandingPage() {
               rel="noopener"
               className="inline-flex items-center gap-1 hover:text-foreground"
             >
-              <Github className="h-4 w-4" aria-hidden />
+              <ExternalLink className="h-4 w-4" aria-hidden />
               GitHub
             </a>
             <Link href="/" className="hover:text-foreground">
               BitQuest
             </Link>
-            <a href={BITLAB_URL} rel="noopener" className="hover:text-foreground">
+            <a href={bitlabUrl} rel="noopener" className="hover:text-foreground">
               BitLab
             </a>
             <Link href="/verify" className="hover:text-foreground">

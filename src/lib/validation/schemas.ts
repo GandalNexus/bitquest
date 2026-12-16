@@ -377,6 +377,130 @@ export const adminTeamMemberUpdateSchema = teamMemberCoreSchema.partial();
 export type AdminTeamMemberCreateBody = z.infer<typeof adminTeamMemberCreateSchema>;
 export type AdminTeamMemberUpdateBody = z.infer<typeof adminTeamMemberUpdateSchema>;
 
+/* ============================================================
+ * Partenaires / sponsors (landing /gandalnexus)
+ * ============================================================ */
+
+export const PARTNER_TIERS = ["SPONSOR", "PARTNER", "SUPPORTER"] as const;
+export type PartnerTier = (typeof PARTNER_TIERS)[number];
+
+const partnerCoreSchema = z.object({
+  name: z.string().trim().min(2, "Nom trop court.").max(80, "Nom trop long."),
+  tier: z.enum(PARTNER_TIERS),
+  description: z.string().trim().min(2).max(500),
+  websiteUrl: z
+    .string()
+    .trim()
+    .url("URL invalide.")
+    .max(500)
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  logoUrl: z
+    .string()
+    .trim()
+    .url("URL invalide.")
+    .max(500)
+    .nullable()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  initials: z
+    .string()
+    .trim()
+    .min(1, "Initiales requises.")
+    .max(4, "Max 4 caractères."),
+  order: z.number().int().nonnegative().max(1_000).default(0),
+  publishedAt: z.string().datetime().nullable().optional(),
+});
+
+export const adminPartnerCreateSchema = partnerCoreSchema;
+export const adminPartnerUpdateSchema = partnerCoreSchema.partial();
+
+export type AdminPartnerCreateBody = z.infer<typeof adminPartnerCreateSchema>;
+export type AdminPartnerUpdateBody = z.infer<typeof adminPartnerUpdateSchema>;
+
+/* ---------- /api/admin/landing-config ---------- */
+
+// URL validator restrictive mais pratique : http(s), longueur bornée.
+// Accepte localhost pour le dev. Rejette les schemas exotiques
+// (javascript:, data:, file:…) via l'allow-list sur protocol.
+const landingUrlSchema = z
+  .string()
+  .trim()
+  .min(1, "URL requise.")
+  .max(2048, "URL trop longue (max 2048).")
+  .refine(
+    (v) => {
+      try {
+        const u = new URL(v);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "URL invalide : http(s) requis." },
+  );
+
+// Optionnels : accepte "" (vide = effacer la valeur) ou une URL valide.
+// Transformés en `null` côté API avant persistance pour que le landing
+// masque le slot UI correspondant.
+const optionalLandingUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine(
+    (v) => {
+      if (v.length === 0) return true;
+      try {
+        const u = new URL(v);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "URL invalide : http(s) requis ou champ vide pour effacer." },
+  );
+
+const optionalEmailSchema = z
+  .string()
+  .trim()
+  .max(320)
+  .refine(
+    (v) => v.length === 0 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    { message: "Email invalide ou champ vide pour effacer." },
+  );
+
+// Nostr pubkey : hex 64 chars OU npub1... (bech32, 63 chars typiquement).
+// Format strict mais permissif pour les deux encodages canoniques.
+const optionalNostrSchema = z
+  .string()
+  .trim()
+  .max(128)
+  .refine(
+    (v) =>
+      v.length === 0 ||
+      /^[0-9a-f]{64}$/i.test(v) ||
+      /^npub1[a-z0-9]{50,70}$/.test(v),
+    {
+      message:
+        "Nostr pubkey : hex (64 chars) ou npub1… bech32, ou champ vide.",
+    },
+  );
+
+export const adminLandingConfigUpdateSchema = z.object({
+  bitquestUrl: landingUrlSchema,
+  bitlabUrl: landingUrlSchema,
+  landingUrl: landingUrlSchema,
+  githubOrgUrl: landingUrlSchema,
+  verifyUrl: landingUrlSchema,
+  contactEmail: optionalEmailSchema,
+  twitterUrl: optionalLandingUrlSchema,
+  nostrPubkey: optionalNostrSchema,
+  docsUrl: optionalLandingUrlSchema,
+});
+
+export type AdminLandingConfigUpdateBody = z.infer<typeof adminLandingConfigUpdateSchema>;
+
 /* ---------- /api/admin/badges ---------- */
 
 export const BADGE_RARITIES = ["COMMON", "RARE", "EPIC"] as const;
