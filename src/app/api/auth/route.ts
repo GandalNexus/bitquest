@@ -14,9 +14,9 @@ import crypto from "crypto";
 
 const log = logger("auth");
 
-/** Réponse JSON + Set-Cookie session (HttpOnly) + Set-Cookie CSRF (readable). */
+/** JSON response + Set-Cookie session (HttpOnly) + Set-Cookie CSRF (readable). */
 function jsonWithSession(payload: unknown, token: string): Response {
-  const maxAge = 60 * 60 * 24 * 30; // 30 jours
+  const maxAge = 60 * 60 * 24 * 30; // 30 days
   const headers = new Headers({ "Content-Type": "application/json" });
   headers.append("Set-Cookie", buildSessionCookie(token, { maxAgeSeconds: maxAge }));
   headers.append("Set-Cookie", buildCsrfCookie(computeCsrfToken(token), { maxAgeSeconds: maxAge }));
@@ -69,8 +69,8 @@ export async function POST(req: Request) {
           lastActiveDate: new Date().toISOString().slice(0, 10),
         },
       });
-      // Déclenche l'envoi (fire-and-forget pour ne pas bloquer la
-      // réponse ; le mailer catch ses propres erreurs).
+      // Fire-and-forget dispatch so the response is not blocked;
+      // the mailer catches its own errors.
       void sendVerificationEmail({
         email: user.email!,
         pseudo: user.pseudo,
@@ -123,7 +123,7 @@ export async function POST(req: Request) {
       return jsonWithSession({ user: publicUser(user), token: user.token }, user.token);
     }
 
-    /* Branch impossible grâce à la discriminated union, mais TypeScript l'exige. */
+    /* Unreachable thanks to the discriminated union, but TypeScript requires it. */
     return Response.json({ error: "Action inconnue." }, { status: 400 });
   } catch (e) {
     log.error({ err: e, action: body.action }, "auth handler failed");

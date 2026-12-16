@@ -9,40 +9,40 @@ import { lndRouterSend } from "./rewards-lnd";
 const log = logger("lightning-rewards");
 
 /* ============================================================
- * sendReward — P4 : paiement Lightning RÉEL vers un invoice fourni
- * par l'apprenant. Strictement isolé des sats simulés (`User.sats`,
- * `WalletTransaction`). Jamais mélanger les deux flux comptables
- * (manifesto GandalNexus § séparation stricte).
+ * sendReward: P4, REAL Lightning payment to an invoice provided
+ * by the learner. Strictly isolated from simulated sats (`User.sats`,
+ * `WalletTransaction`). Never mix the two accounting flows
+ * (GandalNexus manifesto, strict-separation section).
  *
- * Gardes empilées, chacune doit répondre vrai pour qu'un sat réel
- * quitte le node LND :
- *   1. Feature flag `lightning.rewards` (par user ou global).
- *   2. LND configuré (LND_REST_URL + LND_MACAROON_HEX).
- *   3. `LND_SEND_REWARDS_LIVE=1` (kill-switch explicite — permet de
- *      dry-run en staging sans toucher de vrais sats).
- *   4. Invoice bolt11 décodable, non-mainnet, montant ≤ cap.
+ * Stacked guards, each must pass for a real sat to leave the
+ * LND node:
+ *   1. Feature flag `lightning.rewards` (per user or global).
+ *   2. LND configured (LND_REST_URL + LND_MACAROON_HEX).
+ *   3. `LND_SEND_REWARDS_LIVE=1` (explicit kill-switch: allows a
+ *      dry-run in staging without touching real sats).
+ *   4. bolt11 invoice decodable, non-mainnet, amount ≤ cap.
  *
- * Toujours crée un LightningReward row (traçabilité ops). Status :
- *   - PENDING : créé, LND pas encore sollicité.
- *   - PAID    : LND a renvoyé un preimage.
- *   - FAILED  : LND a renvoyé une erreur OU une garde a bloqué le flow.
+ * Always creates a LightningReward row (ops traceability). Status:
+ *   - PENDING: created, LND not yet called.
+ *   - PAID: LND returned a preimage.
+ *   - FAILED: LND returned an error OR a guard blocked the flow.
  *
- * ⚠️ Toujours logger via `logger("lightning-rewards")` et ne JAMAIS
- * utiliser `logger("bitquest")` ou `logger("audit")` pour ces événements
- * (séparation stricte des journaux sim vs réel).
+ * ⚠️ Always log via `logger("lightning-rewards")` and NEVER
+ * use `logger("bitquest")` or `logger("audit")` for these events
+ * (strict separation of sim vs real logs).
  * ============================================================ */
 
-/** Plafond par invoice. */
+/** Per-invoice cap. */
 const DEFAULT_MAX_MSAT = 100_000_000; // 100 000 sats
 
 /**
- * Plafond glissant par utilisateur. La fenêtre couvre PAID + PENDING
- * (défense anti-race : un paiement en vol compte dans l'enveloppe tant
- * qu'il n'est pas marqué FAILED). Un sinistre LND reste donc borné par
- * ces plafonds même si un bug de code appelle sendReward() en boucle.
+ * Rolling cap per user. The window covers PAID + PENDING
+ * (anti-race defense: an in-flight payment counts in the envelope as long
+ * as it is not marked FAILED). An LND incident therefore stays bounded by
+ * these caps even if a code bug calls sendReward() in a loop.
  */
 const DEFAULT_MAX_DAILY_MSAT = 50_000_000; // 50 000 sats / 24h
-const DEFAULT_MAX_WEEKLY_MSAT = 200_000_000; // 200 000 sats / 7 j
+const DEFAULT_MAX_WEEKLY_MSAT = 200_000_000; // 200 000 sats / 7d
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
@@ -50,13 +50,13 @@ const WEEK_MS = 7 * DAY_MS;
 export interface SendRewardInput {
   userId: string;
   invoiceBolt11: string;
-  /** Contexte libre (JSON) : questCode, triggeredBy, etc. */
+  /** Free-form context (JSON): questCode, triggeredBy, etc. */
   context?: Record<string, unknown>;
-  /** Override du plafond par invoice (défaut DEFAULT_MAX_MSAT). */
+  /** Per-invoice cap override (default DEFAULT_MAX_MSAT). */
   maxMsat?: number;
-  /** Override du plafond glissant 24h (défaut DEFAULT_MAX_DAILY_MSAT). */
+  /** 24h rolling cap override (default DEFAULT_MAX_DAILY_MSAT). */
   maxDailyMsat?: number;
-  /** Override du plafond glissant 7j (défaut DEFAULT_MAX_WEEKLY_MSAT). */
+  /** 7d rolling cap override (default DEFAULT_MAX_WEEKLY_MSAT). */
   maxWeeklyMsat?: number;
 }
 
@@ -71,7 +71,7 @@ export interface SendRewardResult {
   failureReason: string | null;
 }
 
-/** Codes d'erreur stables (pour tests + UI). */
+/** Stable error codes (for tests + UI). */
 export const SendRewardFailure = {
   FLAG_DISABLED: "FLAG_DISABLED",
   LND_UNCONFIGURED: "LND_UNCONFIGURED",
@@ -88,15 +88,15 @@ export const SendRewardFailure = {
 export type SendRewardFailureCode =
   (typeof SendRewardFailure)[keyof typeof SendRewardFailure];
 
-/** Vérifie l'env kill-switch live (inlined pour mockabilité). */
+/** Checks the live env kill-switch (inlined for mockability). */
 function isLiveModeEnabled(): boolean {
   return process.env.LND_SEND_REWARDS_LIVE === "1";
 }
 
 /**
- * Déclenche un paiement Lightning récompense. Toujours crée une ligne
- * `LightningReward` même si le paiement est refusé par une garde — ça
- * matérialise la tentative dans l'audit séparé.
+ * Triggers a Lightning reward payment. Always creates a
+ * `LightningReward` row even if a guard refuses the payment: it
+ * materializes the attempt in the separate audit.
  */
 export async function sendReward(input: SendRewardInput): Promise<SendRewardResult> {
   const { userId, invoiceBolt11 } = input;
@@ -106,13 +106,13 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
   const context = input.context ?? {};
   const contextJson = JSON.stringify(context);
 
-  // Garde 1 : feature flag
+  // Guard 1: feature flag
   const flagOn = await isFeatureEnabled("lightning.rewards", userId);
   if (!flagOn) {
     return failReward(userId, invoiceBolt11, 0, contextJson, SendRewardFailure.FLAG_DISABLED);
   }
 
-  // Garde 2 : invoice décodable + non mainnet
+  // Guard 2: decodable invoice + non-mainnet
   let amountMsat: number;
   try {
     const decoded = decodeInvoice(invoiceBolt11);
@@ -139,7 +139,7 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
     return failReward(userId, invoiceBolt11, 0, contextJson, SendRewardFailure.INVOICE_INVALID);
   }
 
-  // Garde 3 : plafond par invoice
+  // Guard 3: per-invoice cap
   if (amountMsat > maxMsat) {
     return failReward(
       userId,
@@ -150,7 +150,7 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
     );
   }
 
-  // Garde 3bis : plafond glissant 24h (PAID + PENDING)
+  // Guard 3b: 24h rolling cap (PAID + PENDING)
   const now = Date.now();
   const dailySinceMsat = await sumRewardsSince(userId, new Date(now - DAY_MS));
   if (dailySinceMsat + amountMsat > maxDailyMsat) {
@@ -163,7 +163,7 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
     );
   }
 
-  // Garde 3ter : plafond glissant 7 jours
+  // Guard 3c: 7-day rolling cap
   const weeklySinceMsat = await sumRewardsSince(userId, new Date(now - WEEK_MS));
   if (weeklySinceMsat + amountMsat > maxWeeklyMsat) {
     return failReward(
@@ -175,7 +175,7 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
     );
   }
 
-  // Garde 4 : LND configuré
+  // Guard 4: LND configured
   const lnd = getLndConfig();
   if (!lnd) {
     return failReward(
@@ -187,7 +187,7 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
     );
   }
 
-  // Garde 5 : kill-switch live
+  // Guard 5: live kill-switch
   if (!isLiveModeEnabled()) {
     return failReward(
       userId,
@@ -198,7 +198,7 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
     );
   }
 
-  // Toutes les gardes OK — on persiste PENDING, puis on tente LND.
+  // All guards passed: persist PENDING, then attempt the LND payment.
   const row = await db.lightningReward.create({
     data: {
       userId,
@@ -218,9 +218,9 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
       data: { status: "FAILED", failureReason: outcome.reason },
     });
     log.warn({ userId, rewardId: row.id, reason: outcome.reason }, "lightning reward failed");
-    // LOT 31 : capturer dans Sentry — un échec LND après avoir passé
-    // toutes les gardes (flag, plafonds, live-mode) est anormal et
-    // mérite une inspection ops.
+    // LOT 31: capture in Sentry: an LND failure after passing
+    // all guards (flag, caps, live-mode) is abnormal and
+    // deserves ops inspection.
     captureBusinessWarning(
       "lightning reward LND failure",
       { scope: "lightning-rewards", outcome: "LND_FAILURE" },
@@ -260,10 +260,10 @@ export async function sendReward(input: SendRewardInput): Promise<SendRewardResu
 }
 
 /**
- * Somme en msat des rewards PAID ou encore PENDING émis par `userId`
- * depuis `since`. Utilisé pour appliquer les plafonds glissants 24h / 7j.
- * PENDING est inclus pour éviter qu'un bug ou une attaque force N appels
- * concurrents à sendReward() avant qu'aucun ne bascule PAID.
+ * Sum in msat of PAID or still-PENDING rewards issued by `userId`
+ * since `since`. Used to apply the 24h / 7d rolling caps.
+ * PENDING is included to prevent a bug or attack from forcing N concurrent
+ * sendReward() calls before any flips to PAID.
  */
 async function sumRewardsSince(userId: string, since: Date): Promise<number> {
   const agg = await db.lightningReward.aggregate({
@@ -278,9 +278,9 @@ async function sumRewardsSince(userId: string, since: Date): Promise<number> {
 }
 
 /**
- * Enregistre un échec dans `LightningReward` et retourne le résultat
- * normalisé. Utilisé par chaque garde pour matérialiser la tentative
- * dans l'audit (jamais de garde silencieuse).
+ * Records a failure in `LightningReward` and returns the normalized
+ * result. Used by each guard to materialize the attempt
+ * in the audit (never a silent guard).
  */
 async function failReward(
   userId: string,
@@ -311,9 +311,9 @@ async function failReward(
 }
 
 /* ============================================================
- * Interprétation de la réponse LND /v2/router/send. Le fetch HTTP
- * lui-même vit dans `rewards-lnd.ts` (séparé pour pouvoir le mocker
- * sans toucher à `node:https` global, qui fait partie du runtime
+ * Interpretation of the LND /v2/router/send response. The HTTP fetch
+ * itself lives in `rewards-lnd.ts` (kept separate so it can be mocked
+ * without touching the global `node:https`, part of the runtime
  * Prisma / Vitest).
  * ============================================================ */
 

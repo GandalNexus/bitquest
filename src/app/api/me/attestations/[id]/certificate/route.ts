@@ -11,15 +11,15 @@ import { logger } from "@/lib/log";
 const log = logger("certificate-issue");
 
 /**
- * POST /api/me/attestations/[id]/certificate — émet un Certificate
- * signé pour l'Attestation donnée (LOT 28).
+ * POST /api/me/attestations/[id]/certificate: issues a signed Certificate
+ * for the given Attestation (LOT 28).
  *
  * Auth :
  *   - `authenticate` (cookie session OU header legacy).
  *   - `requireCsrf` si auth cookie.
  *
- * Idempotent : si un Certificate v1 existe déjà pour cette
- * attestation, on le renvoie plutôt que d'en créer un nouveau.
+ * Idempotent: if a Certificate v1 already exists for this
+ * attestation, return it instead of creating a new one.
  *
  * Retour :
  *   { certificateId, signedBlob, payload }
@@ -49,13 +49,13 @@ export async function POST(
     return Response.json({ error: "Attestation introuvable." }, { status: 404 });
   }
   if (attestation.userId !== user.id) {
-    // Anti-IDOR : on renvoie 404 plutôt que 403 pour ne pas leak
+    // Anti-IDOR: return 404 rather than 403 to avoid leaking
     // l'existence de l'attestation d'un autre user.
     return Response.json({ error: "Attestation introuvable." }, { status: 404 });
   }
 
-  // Idempotence : certif déjà émis → on recalcule le blob depuis les
-  // mêmes champs persistés (évite drift si pseudo a changé entre temps).
+  // Idempotency: certificate already issued, recompute the blob from
+  // the same persisted fields (avoids drift if the pseudo changed meanwhile).
   const existing = attestation.Certificate[0];
   let certificateId: string;
   let targetTitle = attestation.targetCode;
@@ -89,9 +89,9 @@ export async function POST(
     log.info({ userId: user.id, certificateId, attestationId }, "certificate émis");
   }
 
-  // LOT 71 : si une clé Schnorr est configurée, on émet aussi la v2
-  // (vérifiable offline via NIP-11). On renvoie TOUJOURS la v1 HMAC
-  // pour la compatibilité ascendante.
+  // LOT 71: if a Schnorr key is configured, also issue the v2
+  // (offline-verifiable via NIP-11). Always return the HMAC v1
+  // for backward compatibility.
   const useSchnorr = hasInstanceSchnorrKey();
 
   const payloadV1: CertificatePayload = {

@@ -24,9 +24,9 @@ interface LinkedQuest {
 }
 
 /**
- * Panneau admin pour gérer les ChapterQuest links (LOT 23).
- * Source du gate pédagogique LOT 16 : chaque lien = une quête à
- * compléter avant que ce chapitre devienne débloqué pour l'apprenant.
+ * Admin panel managing ChapterQuest links (LOT 23).
+ * Source of the LOT 16 pedagogical gate: each link is a quest to
+ * complete before this chapter becomes unlocked for the learner.
  */
 export function LinkedQuestsPanel({
   chapterId,
@@ -43,7 +43,7 @@ export function LinkedQuestsPanel({
   const [order, setOrder] = useState<string>("1");
   const [note, setNote] = useState<string>("");
 
-  // Quêtes déjà liées — exclues du picker.
+  // Already-linked quests: excluded from the picker.
   const linkedCodes = new Set(initial.map((l) => l.questCode));
   const candidates = availableQuests.filter((q) => !linkedCodes.has(q.code));
 

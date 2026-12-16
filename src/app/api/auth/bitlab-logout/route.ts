@@ -15,22 +15,22 @@ const log = logger("bitlab-logout");
 /**
  * GET /api/auth/bitlab-logout?returnTo=<url>
  *
- * Miroir top-level de `/api/auth/bitlab-sso` pour la déconnexion globale :
- * BitLab y renvoie l'utilisateur, BitQuest rote `User.token`, supprime les
- * cookies `bq_session` + `bq_csrf`, puis redirige 302 vers
+ * Top-level mirror of `/api/auth/bitlab-sso` for global logout:
+ * BitLab sends the user here, BitQuest rotates `User.token`, clears
+ * the `bq_session` + `bq_csrf` cookies, then 302-redirects to
  * `<returnTo>?logged_out=1`.
  *
- * Idempotent : si pas de session trouvée, on nettoie quand même les
- * cookies et on redirige (rendre la boucle « déconnexion globale »
- * tolérante aux doubles clics).
+ * Idempotent: when no session is found the cookies are still cleared
+ * and the redirect still happens (keeps the global-logout loop
+ * tolerant to double clicks).
  *
- * Sécurité :
- * - `returnTo` validé contre `BITLAB_ALLOWED_ORIGINS` (même allowlist que
- *   /api/auth/bitlab-sso) pour éviter que la page de retour soit une
- *   origine tierce.
- * - Pas de CSRF : un attaquant qui déconnecte n'exfiltre rien et le user
- *   peut toujours se reconnecter.
- * - Rate-limit IP 30/60s (même budget que bitlab-sso).
+ * Security:
+ * - `returnTo` validated against `BITLAB_ALLOWED_ORIGINS` (same
+ *   allowlist as /api/auth/bitlab-sso) so the return page cannot be
+ *   a third-party origin.
+ * - No CSRF: an attacker who logs someone out exfiltrates nothing and
+ *   the user can always log back in.
+ * - IP rate-limit 30/60s (same budget as bitlab-sso).
  */
 
 function validateReturnTo(raw: string | null): URL | null {

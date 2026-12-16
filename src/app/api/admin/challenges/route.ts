@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminChallengeCreateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** POST /api/admin/challenges — crée un défi pour une date donnée. */
+/** POST /api/admin/challenges: creates a challenge for a given date. */
 export async function POST(req: Request) {
   const guard = await requireRoleAndCsrf(req, "ADMIN");
   if (!guard.ok) return guard.response;

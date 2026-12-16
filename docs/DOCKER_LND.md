@@ -4,7 +4,7 @@ Guide to run a Lightning Network Daemon node in the BitQuest dev
 environment, to test proof verification `kind=CHANNEL` on testnet
 end-to-end.
 
-**Backend**: neutrino (no local bitcoind required — sync via SPV).
+**Backend**: neutrino (no local bitcoind required, sync via SPV).
 **Network**: testnet (bitcoin testnet3 for now on the LND side, not testnet4).
 **Target audience**: developers who want to exercise the full BitLab
 Phase 3 loop without depending on an external node.
@@ -39,7 +39,7 @@ sync.
 
 LND starts without a wallet: `GET /v1/getinfo` returns 404 as long as
 no wallet is created and unlocked. The following script automates the
-creation (idempotent — stops if the wallet already exists).
+creation (idempotent, stops if the wallet already exists).
 
 ```bash
 bash scripts/lnd/init-wallet.sh

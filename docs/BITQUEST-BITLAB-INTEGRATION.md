@@ -1,4 +1,4 @@
-# BITQUEST ↔ BITLAB — GandalNexus Integration
+# BITQUEST ↔ BITLAB: GandalNexus Integration
 
 > Operational snapshot of the protocol 2026-11-14 · LOT 14.
 > For the strategic vision, see `BITQUEST_INTEGRATION_BITLAB.md` (history).
@@ -65,17 +65,17 @@ BitQuest                                            BitLab
 | Launch token JWT | `BITLAB_LAUNCH_SECRET` > `BITLAB_JWT_SECRET` > `CSRF_SECRET` | HS256 { userId, pseudo, role, email, emailVerifiedAt, nonce, v, aud=bitlab-user, iss=bitquest } | 60 s | nonce Redis SET NX EX 600 |
 | BitLab session token | same | HS256 { userId, pseudo, role, v, aud=bitlab-session } | 2 h | No revocation until LOT 14; now cleared via `/api/auth/bitlab-logout` (rotation of `User.token`) |
 | Mission challenge JWT | `BITLAB_JWT_SECRET` | HS256 { userId, questCode, kind, network, attemptId?, nonce, exp, aud=bitlab, v } | 10 min | nonce Redis SET NX |
-| Verify-return URL | `BITLAB_SIGN_SECRET` | HMAC on `v\|userId\|questCode\|kind\|network\|ts` | — | `ts` echoed by BitLab, re-verified |
+| Verify-return URL | `BITLAB_SIGN_SECRET` | HMAC on `v\|userId\|questCode\|kind\|network\|ts` | n/a | `ts` echoed by BitLab, re-verified |
 
 ## 3. BitQuest routes exposed to BitLab
 
 | Route | Method | Auth | CORS | Rate-limit | Role |
 |---|---|---|---|---|---|
-| `/api/bitlab/deep-link` | POST | session cookie | — | 30/60s user, 120/60s IP | Generates signed URL + attempt |
-| `/api/bitlab/deep-link/verify-return` | POST | session cookie | — | 60/60s user, 240/60s IP | Marks mission as returned from BitLab |
-| `/api/bitlab/challenge` | GET | JWT or cookie | — | 30/60s user, 120/60s IP | Issues mission JWT |
-| `/api/bitlab/proof` | POST | challenge JWT | — | 20/60s user, 80/60s IP | Verifies proof, updates attempt |
-| `/api/auth/launch-token` | POST | session cookie | — | 15/60s user | Issues launch_token (SSO on demand) |
+| `/api/bitlab/deep-link` | POST | session cookie | n/a | 30/60s user, 120/60s IP | Generates signed URL + attempt |
+| `/api/bitlab/deep-link/verify-return` | POST | session cookie | n/a | 60/60s user, 240/60s IP | Marks mission as returned from BitLab |
+| `/api/bitlab/challenge` | GET | JWT or cookie | n/a | 30/60s user, 120/60s IP | Issues mission JWT |
+| `/api/bitlab/proof` | POST | challenge JWT | n/a | 20/60s user, 80/60s IP | Verifies proof, updates attempt |
+| `/api/auth/launch-token` | POST | session cookie | n/a | 15/60s user | Issues launch_token (SSO on demand) |
 | `/api/auth/verify-launch-token` | POST | public | allowlist `BITLAB_ALLOWED_ORIGINS` | 60/60s IP | Exchange launch_token → session token |
 | `/api/auth/bitlab-sso` | GET | session cookie (silent) | allowlist | 30/60s IP | Top-level nav SSO |
 | `/api/auth/bitlab-logout` | GET | session cookie | allowlist | 30/60s IP | **Global logout** (LOT 14) |

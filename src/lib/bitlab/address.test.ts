@@ -7,7 +7,7 @@ import {
 } from "./address";
 
 describe("validateAddressFormat — testnet4 & signet", () => {
-  // Valeurs d'exemple (sans checksum réel ; la regex vérifie format + longueur).
+  // Sample values (no real checksum; the regex checks format + length).
   const bech32V0 = "tb1qar0srrr7xfkvy5l643lydnw9re59gtzzwfhapy"; // P2WPKH testnet
   const bech32V1 = "tb1pqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsjjlhc"; // P2TR-ish
   const base58P2PKH = "mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn"; // P2PKH testnet
@@ -57,7 +57,7 @@ describe("validateAddressFormat — testnet4 & signet", () => {
   });
 
   it("rejette une adresse bech32 avec un caractère interdit (1)", () => {
-    // Le charset bech32 exclut explicitement '1' hors séparateur.
+    // The bech32 charset explicitly excludes '1' outside the separator.
     const bad = "tb1q11111111111111111111111111111111111111";
     expect(validateAddressFormat("testnet4", bad).valid).toBe(false);
   });

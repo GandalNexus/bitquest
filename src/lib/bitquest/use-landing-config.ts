@@ -27,18 +27,18 @@ interface CachedEntry {
 }
 
 /**
- * Hook client qui résout TOUTES les URL structurelles de LandingConfig
- * en un seul fetch. Même machinerie que `useLandingUrl` d'origine :
- * sessionStorage 10 min + fallback stable pour éviter les mismatch
- * d'hydratation.
+ * Client hook resolving ALL structural URLs of LandingConfig
+ * in a single fetch. Same machinery as the original `useLandingUrl`:
+ * 10 min sessionStorage + stable fallback to avoid hydration
+ * mismatch.
  *
- * Expose un objet complet pour que les callers choisissent le champ
- * qui les intéresse (bitlabUrl pour un CTA vers BitLab, landingUrl
- * pour le bouton Nexus, verifyUrl pour vérifier un certificat, …).
+ * Exposes the full object so callers pick the field
+ * they care about (bitlabUrl for a CTA to BitLab, landingUrl
+ * for the Nexus button, verifyUrl to check a certificate, ...).
  *
- * Les wrappers mono-champ (`useLandingUrl`, `useBitlabUrl`) sont des
- * selectors memo-friendly au-dessus de ce hook — ils déclenchent le
- * re-render seulement sur changement du champ ciblé.
+ * Single-field wrappers (`useLandingUrl`, `useBitlabUrl`) are
+ * memo-friendly selectors on top of this hook: they trigger a
+ * re-render only when the targeted field changes.
  */
 export function useLandingConfig(): LandingConfigPublic {
   const [cfg, setCfg] = useState<LandingConfigPublic>(FALLBACK);
@@ -59,7 +59,7 @@ export function useLandingConfig(): LandingConfigPublic {
         }
       }
     } catch {
-      // storage inaccessible → fetch quand même
+      // storage unavailable → fetch anyway
     }
 
     const ac = new AbortController();
@@ -90,7 +90,7 @@ export function useLandingConfig(): LandingConfigPublic {
         }
       })
       .catch(() => {
-        // Silence : fallback reste visible
+        // Silent: fallback stays visible
       })
       .finally(() => clearTimeout(timeout));
 
@@ -104,12 +104,12 @@ export function useLandingConfig(): LandingConfigPublic {
   return cfg;
 }
 
-/** Shortcut : juste `landingUrl`. */
+/** Shortcut: just `landingUrl`. */
 export function useLandingUrl(): string {
   return useLandingConfig().landingUrl;
 }
 
-/** Shortcut : juste `bitlabUrl`. */
+/** Shortcut: just `bitlabUrl`. */
 export function useBitlabUrl(): string {
   return useLandingConfig().bitlabUrl;
 }

@@ -1,4 +1,4 @@
-# RELEASE READINESS — GandalNexus v1
+# RELEASE READINESS: GandalNexus v1
 
 > Production deployment checklist. State **2026-11-15 · LOT 14 → 69**.
 > Statuses: ready · partial · blocker · out of scope v1.
@@ -84,7 +84,7 @@
 - Encryption at-rest for BitLab keys: **opt-in backup delivered
   (LOT 18/20)**, full migration IndexedDB plaintext → ciphertext
   remains to be done before going mainnet. V1 testnet-only acceptable.
-- Verifiable certification: foundation delivered (LOT 25-30) — Auto
+- Verifiable certification: foundation delivered (LOT 25-30), Auto
   Attestation + HMAC Certificate + public verify route + /verify page.
   V2 Schnorr-secp256k1 for NIP/Nostr cross-origin offline remains to
   be done if we want native Nostr interop.
@@ -162,7 +162,7 @@ BASE=https://staging.bitquest.example.com ./scripts/smoke-routes.sh
 ```
 
 Output: `PASS: 21  FAIL: 0` if all green (anonymous + no-auth
-paths only — for authenticated scenarios, Playwright
+paths only, for authenticated scenarios, Playwright
 E2E).
 
 ## 8. D-Day Checklist

@@ -1,5 +1,5 @@
 /**
- * Tests de /api/admin/challenges (POST — création défi, ADMIN uniquement).
+ * Tests for /api/admin/challenges (POST, challenge creation, ADMIN only).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

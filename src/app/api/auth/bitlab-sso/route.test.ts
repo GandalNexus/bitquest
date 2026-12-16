@@ -1,25 +1,25 @@
 /**
- * Tests de sécurité de la route GET /api/auth/bitlab-sso.
+ * Security tests for the GET /api/auth/bitlab-sso route.
  *
- * Scénarios couverts :
- *   - 429 rate-limit IP (fenêtre 30/60s).
- *   - 400 returnTo absent / malformé / dangereux (javascript:, data:).
+ * Covered scenarios:
+ *   - 429 IP rate limit (30/60s window).
+ *   - 400 missing / malformed / dangerous returnTo (javascript:, data:).
  *   - 400 returnTo hors allowlist BITLAB_ALLOWED_ORIGINS.
- *   - 302 vers "/" avec returnTo préservé si pas de session.
- *   - 302 vers <returnTo>?launch_token=XXX si session valide.
- *   - Préserve path + query existants de returnTo (juste ajoute le token).
+ *   - 302 to "/" with returnTo preserved when there is no session.
+ *   - 302 to <returnTo>?launch_token=XXX on a valid session.
+ *   - Preserves returnTo path + existing query (only adds the token).
  *
  * Mocks :
  *   - @/lib/db : user.findUnique → session fake.
- *   - @/lib/cache/redis : null → rate-limit fallback in-memory (clé IP
- *     unique par test pour éviter les leaks entre scénarios).
+ *   - @/lib/cache/redis: null, in-memory rate-limit fallback (unique IP
+ *     key per test to avoid leaks between scenarios).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * Mock direct de `authenticate` (plus fiable qu'un mock de Prisma, qui
- * dépend du graphe d'imports complet du module `session.ts`). Les autres
- * exports (clientIp, rateLimit) utilisent les implémentations réelles.
+ * Direct mock of `authenticate` (more reliable than mocking Prisma, which
+ * depends on the full import graph of the `session.ts` module). The other
+ * exports (clientIp, rateLimit) use the real implementations.
  */
 const authenticateMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/bitquest/session", async () => {
@@ -32,14 +32,14 @@ vi.mock("@/lib/bitquest/session", async () => {
 const getRedisMock = vi.hoisted(() => vi.fn().mockResolvedValue(null));
 vi.mock("@/lib/cache/redis", () => ({ getRedis: () => getRedisMock(), isRedisStrict: () => false }));
 
-/* ---------- Imports — APRÈS les vi.mock ---------- */
+/* ---------- Imports: AFTER the vi.mock calls ---------- */
 
 import { GET } from "./route";
 
 const JWT_SECRET = "dev-sso-secret-at-least-32-bytes-ok-abc";
 
-/** IP unique par test : le fallback in-memory du rate-limit est global
- * et persiste entre tests. Un suffixe aléatoire garantit l'isolation. */
+/** Unique IP per test: the in-memory rate-limit fallback is global
+ * and persists between tests. A random suffix guarantees isolation. */
 let testIp = "";
 function freshIp(): string {
   testIp = `10.0.0.${Math.floor(Math.random() * 250) + 1}-${Date.now()}`;
@@ -51,7 +51,7 @@ function makeGet(url: string, ip = testIp): Request {
     method: "GET",
     headers: {
       "x-forwarded-for": ip,
-      cookie: "", // par défaut, pas de session
+      cookie: "", // by default, no session
     },
   });
 }
@@ -133,7 +133,7 @@ describe("GET /api/auth/bitlab-sso — validation returnTo", () => {
   });
 
   it("accepte toute URL http(s) si allowlist = * (dev)", async () => {
-    // BITLAB_ALLOWED_ORIGINS non défini → fallback "*" permissif
+    // BITLAB_ALLOWED_ORIGINS unset: permissive "*" fallback
     authenticateMock.mockResolvedValue(null);
     const res = await GET(
       makeGet(
@@ -157,10 +157,10 @@ describe("GET /api/auth/bitlab-sso — redirects", () => {
   };
 
   /**
-   * Simule un user authentifié via le mock direct d'authenticate.
-   * On ne re-vérifie pas le cookie côté mock (c'est la responsabilité du
-   * vrai `authenticate`, testé ailleurs). Ici on contrôle juste la
-   * valeur retournée.
+   * Simulates an authenticated user via the direct authenticate mock.
+   * We do not re-check the cookie in the mock (that is the real
+   * `authenticate`'s job, tested elsewhere). Here we only control the
+   * returned value.
    */
   function mockUserByToken(user: (typeof USER & { deletedAt: Date | null }) | null) {
     authenticateMock.mockImplementation(async () => {
@@ -198,7 +198,7 @@ describe("GET /api/auth/bitlab-sso — redirects", () => {
     const url = new URL(res.headers.get("location")!);
     expect(url.origin + url.pathname).toBe("http://localhost:3001/foo");
     expect(url.searchParams.get("sso_silent")).toBe("none");
-    // On ne doit PAS rebondir vers la home BitQuest en silent.
+    // Must NOT bounce back to the BitQuest home in silent mode.
     expect(url.pathname).not.toBe("/");
   });
 
@@ -233,7 +233,7 @@ describe("GET /api/auth/bitlab-sso — redirects", () => {
     expect(url.origin + url.pathname).toBe("http://localhost:3001/bitlab");
     const token = url.searchParams.get("launch_token");
     expect(token).toBeTruthy();
-    // JWT format : 3 segments base64url séparés par points.
+    // JWT format: 3 base64url segments separated by dots.
     expect(token!.split(".")).toHaveLength(3);
   });
 
@@ -273,7 +273,7 @@ describe("GET /api/auth/bitlab-sso — rate limit", () => {
     const ip = freshIp();
     authenticateMock.mockResolvedValue(null);
     const returnTo = "http://localhost:3001/";
-    // 30 requêtes autorisées, la 31e doit être 429.
+    // 30 requests allowed, the 31st must get a 429.
     for (let i = 0; i < 30; i++) {
       const res = await GET(
         makeGet(
@@ -281,7 +281,7 @@ describe("GET /api/auth/bitlab-sso — rate limit", () => {
           ip,
         ),
       );
-      // Même sans session, on obtient 302 (pas 429 tant que sous la limite).
+      // Even without a session we get a 302 (not 429 while under the limit).
       expect(res.status).toBe(302);
     }
     const blocked = await GET(
@@ -307,7 +307,7 @@ describe("GET /api/auth/bitlab-sso — rate limit", () => {
         ),
       );
     }
-    // ip2 doit toujours passer
+    // ip2 must always pass
     const res = await GET(
       makeGet(
         `http://localhost/api/auth/bitlab-sso?returnTo=${encodeURIComponent(returnTo)}`,

@@ -18,8 +18,8 @@ interface FlagView {
 }
 
 /**
- * Toggle visuel + éditeur de canary userIds pour un FeatureFlag.
- * ADMIN only — l'API /api/admin/feature-flags/[key] enforce côté serveur.
+ * Visual toggle + canary userIds editor for a FeatureFlag.
+ * ADMIN only: the API /api/admin/feature-flags/[key] enforces server-side.
  */
 export function FlagRow({ flag }: { flag: FlagView }) {
   const router = useRouter();

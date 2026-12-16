@@ -5,19 +5,19 @@ import { sendReward } from "@/lib/lightning/rewards";
 import { isFeatureEnabled } from "@/lib/feature-flag";
 
 /**
- * POST /api/me/lightning-reward — apprenant demande un paiement Lightning
- * réel vers une invoice qu'il fournit (P4).
+ * POST /api/me/lightning-reward: learner requests a real Lightning
+ * payment to an invoice they provide (P4).
  *
- * Gardes empilées :
- *   1. Authentifié (APPRENTICE+) + CSRF si session cookie.
- *   2. Feature flag `lightning.rewards` actif pour ce user.
+ * Stacked guards:
+ *   1. Authenticated (APPRENTICE+) + CSRF when cookie session.
+ *   2. Feature flag `lightning.rewards` active for this user.
  *   3. `sendReward()` applique ses propres gardes (bolt11 non-mainnet,
- *      plafond, LND configuré, kill-switch `LND_SEND_REWARDS_LIVE=1`).
+ *      cap, LND configured, kill-switch `LND_SEND_REWARDS_LIVE=1`).
  *
- * ⚠️ On ne décrémente PAS `User.sats` (simulés) après un paiement réel.
- * Les deux comptabilités restent strictement séparées (manifesto). La
- * conversion simulé→réel n'est **pas** 1:1 ; elle sera toujours
- * conditionnée à une politique opérationnelle décidée côté ops
+ * We do NOT decrement `User.sats` (simulated) after a real payment.
+ * Both ledgers stay strictly separated (manifesto). The simulated
+ * to real conversion is **not** 1:1; it will always be
+ * subject to an operational policy decided by ops
  * (budget testnet, plafond quotidien, etc.).
  */
 
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   if (!parsed.ok) return parsed.response;
 
   // Garde flag en amont (meilleur message d'erreur qu'un `FLAG_DISABLED`
-  // générique renvoyé par sendReward).
+  // generic error returned by sendReward).
   const flagOn = await isFeatureEnabled("lightning.rewards", guard.user.id);
   if (!flagOn) {
     return Response.json(

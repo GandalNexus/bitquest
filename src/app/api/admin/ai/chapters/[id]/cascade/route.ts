@@ -1,6 +1,6 @@
 /**
- * POST /api/admin/ai/chapters/[id]/cascade — génère en cascade les leçons
- * du plan fourni. Déduplique contre l'existant. Non-bloquant par item.
+ * POST /api/admin/ai/chapters/[id]/cascade: cascades generation for the lessons
+ * in the provided plan. Deduplicates against existing ones. Non-blocking per item.
  *
  * Body :
  *   { titles: string[], audience?, objective?, skipExisting?: boolean }
@@ -31,9 +31,9 @@ export async function POST(
   if (!parsed.ok) return parsed.response;
   const body = parsed.data;
 
-  // Filtrage post-Zod : trim + bornes 4-160 car. Cohérent avec le schéma mais
-  // le schéma accepte des strings libres pour laisser passer des espaces en
-  // tête/queue avant normalisation ici.
+  // Post-Zod filtering: trim + 4-160 char bounds. Consistent with the schema, but
+  // the schema accepts free strings to let leading/trailing spaces
+  // through before normalization here.
   const titles = body.titles
     .map((t) => t.trim())
     .filter((t) => t.length >= 4 && t.length <= 160);

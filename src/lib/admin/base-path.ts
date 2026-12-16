@@ -3,20 +3,20 @@
 import { usePathname } from "next/navigation";
 
 /* ============================================================
- * Base path content admin — "/studio" (EDITOR) ou "/admin" (ADMIN).
+ * Content admin base path: "/studio" (EDITOR) or "/admin" (ADMIN).
  *
- * Les pages d'édition de contenu (cours, chapitres, leçons) sont
- * accessibles sous les deux préfixes :
- *   - /studio/* : portail EDITOR+
- *   - /admin/*  : console ADMIN (ADMIN voit tout)
+ * Content editing pages (courses, chapters, lessons) are reachable
+ * under both prefixes:
+ *   - /studio/*: EDITOR+ portal
+ *   - /admin/*: ADMIN console (ADMIN sees everything)
  *
- * Les forms partagés (`course-form`, `chapter-form`, `lesson-form`)
- * doivent router leurs redirects (annulation, after-create, after-delete)
- * vers le **même préfixe** que celui d'où on vient, pour ne pas
- * ping-ponger l'utilisateur entre Studio et Admin.
+ * Shared forms (`course-form`, `chapter-form`, `lesson-form`) must
+ * route their redirects (cancel, after-create, after-delete) back to
+ * the **same prefix** the user came from, to avoid ping-ponging them
+ * between Studio and Admin.
  *
- * Ce helper résout le préfixe depuis `usePathname()` côté client.
- * Fallback : "/admin" (comportement historique avant Studio).
+ * This helper resolves the prefix from client-side `usePathname()`.
+ * Fallback: "/admin" (historical behavior before Studio).
  * ============================================================ */
 
 export type ContentBasePath = "/studio" | "/admin";

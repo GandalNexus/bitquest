@@ -1,3 +1,3 @@
 export { default } from "@/app/(admin)/admin/chapters/page";
-// `dynamic` doit être un littéral — Next.js refuse un ré-export.
+// `dynamic` must be a literal: Next.js rejects a re-export.
 export const dynamic = "force-dynamic";

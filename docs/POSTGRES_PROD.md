@@ -1,4 +1,4 @@
-# Production PostgreSQL — BitQuest
+# Production PostgreSQL: BitQuest
 
 **Date**: 2026-11-11
 **Status**: Postgres is the production **and** dev DB since Phase 0.4.
@@ -30,9 +30,9 @@ the current application.
 | Command | Role |
 |---|---|
 | `npm run db:generate` | Generates the Prisma client (after modifying `schema.prisma`) |
-| `npm run db:migrate` | `prisma migrate dev` — creates/applies a migration in dev |
-| `npm run db:migrate:deploy` | `prisma migrate deploy && prisma generate` — applies pending migrations **and** regenerates the Prisma client so new fields are visible to the runtime (prod). |
-| `npm run db:push` | `prisma db push --accept-data-loss` — to avoid in prod |
+| `npm run db:migrate` | `prisma migrate dev`, creates/applies a migration in dev |
+| `npm run db:migrate:deploy` | `prisma migrate deploy && prisma generate`, applies pending migrations **and** regenerates the Prisma client so new fields are visible to the runtime (prod). |
+| `npm run db:push` | `prisma db push --accept-data-loss`, to avoid in prod |
 | `npm run db:reset` | Full reset (dev only, destructive) |
 | `npm run db:seed` | Initial seed (`prisma/seed.ts`) |
 | `npm run db:backup` | Timestamped dump + gzip in `backups/` + rotation 7 (default) |
@@ -52,7 +52,7 @@ docker compose up -d postgres
 DATABASE_URL="postgresql://user:pass@host:5432/bitquest" \
   npm run db:migrate:deploy
 
-# 3. Initial seed (optional — starting pedagogical content)
+# 3. Initial seed (optional: starting pedagogical content)
 DATABASE_URL="postgresql://..." npm run db:seed
 ```
 
@@ -73,7 +73,7 @@ and touches nothing if everything is already up to date.
 ### Daily backup
 
 ```bash
-# Via docker (default — uses the bitquest-db container)
+# Via docker (default: uses the bitquest-db container)
 npm run db:backup
 
 # Via host (pg_dump installed locally, custom DATABASE_URL)
@@ -89,14 +89,14 @@ Produces `backups/bitquest-<timestamp>.dump.gz` in pg_dump custom format
 **For a system cron**:
 
 ```cron
-# /etc/cron.d/bitquest-backup — every day at 3am UTC
+# /etc/cron.d/bitquest-backup: every day at 3am UTC
 0 3 * * * cd /srv/bitquest && /usr/bin/env RETENTION=30 ./scripts/backup-postgres.sh >> /var/log/bitquest-backup.log 2>&1
 ```
 
 ### Restore
 
 ```bash
-# From a backup file — asks for confirmation
+# From a backup file: asks for confirmation
 npm run db:restore -- backups/bitquest-20261111T140000Z.dump.gz
 
 # Without prompt (automation scripts)
@@ -122,7 +122,7 @@ indefinitely. A server-side batch cleans this queue.
 **Recommended system cron** (every 10 minutes):
 
 ```cron
-# /etc/cron.d/bitquest-purge-attempts — every 10 min
+# /etc/cron.d/bitquest-purge-attempts: every 10 min
 */10 * * * * curl -fsS -X POST -H "X-Cron-Secret: $CRON_SECRET" \
   http://localhost:3000/api/cron/purge-expired-attempts \
   >> /var/log/bitquest-purge.log 2>&1
@@ -143,18 +143,18 @@ indefinitely. A server-side batch cleans this queue.
 
 | Variable | Default | Role |
 |---|---|---|
-| `DATABASE_URL` | — | Postgres URL. If empty, scripts use `docker exec bitquest-db`. |
+| `DATABASE_URL` | n/a | Postgres URL. If empty, scripts use `docker exec bitquest-db`. |
 | `PG_CONTAINER` | `bitquest-db` | Container name for `docker exec` |
 | `PG_USER` | `bitquest` | DB user for `pg_dump` / `pg_restore` |
 | `PG_DB` | `bitquest` | DB name |
 | `BACKUP_DIR` | `backups` | Output folder for dumps |
 | `RETENTION` | `7` | Number of backups to keep (rotation) |
 | `FORCE` | `0` | If `1`, skip confirmation prompt (restore) |
-| `CRON_SECRET` | — | `X-Cron-Secret` header for `/api/cron/*` routes (≥ 16 chars, required in prod otherwise routes 503). |
+| `CRON_SECRET` | n/a | `X-Cron-Secret` header for `/api/cron/*` routes (≥ 16 chars, required in prod otherwise routes 503). |
 
 ---
 
-## 6. Data Model — snapshot
+## 6. Data Model: snapshot
 
 > For full details, see `prisma/schema.prisma`. This section
 > just lists models to quickly identify what is backed up.

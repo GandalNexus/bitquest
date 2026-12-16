@@ -78,10 +78,10 @@ describe("consumeBitlabProof", () => {
   });
 
   it("deux appels concurrents : un CONSUMED, un DUPLICATE (simulation)", async () => {
-    // Appel A : voit la preuve, updateMany réussit (count=1).
+    // Call A: sees the proof, updateMany succeeds (count=1).
     findFirstMock.mockResolvedValueOnce(proof());
     updateManyMock.mockResolvedValueOnce({ count: 1 });
-    // Appel B : voit la même preuve (lecture concurrente), updateMany count=0.
+    // Call B: sees the same proof (concurrent read), updateMany count=0.
     findFirstMock.mockResolvedValueOnce(proof());
     updateManyMock.mockResolvedValueOnce({ count: 0 });
 

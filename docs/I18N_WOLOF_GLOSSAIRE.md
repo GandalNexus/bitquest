@@ -1,4 +1,4 @@
-# Wolof Glossary — BitQuest / GandalNexus
+# Wolof Glossary: BitQuest / GandalNexus
 
 > Terminology reference for contributors editing
 > `src/i18n/messages/wo.json`. BATCH 73.
@@ -31,7 +31,7 @@ are proper nouns or standard technical terms:
 | Schnorr / Taproot | Primitives | Proper nouns. |
 | multisig | N-of-M | Technical neologism. |
 
-## 3. Translated terms — common vocabulary
+## 3. Translated terms: common vocabulary
 
 | English | WO | Note |
 |---|---|---|

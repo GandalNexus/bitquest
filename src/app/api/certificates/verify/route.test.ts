@@ -1,5 +1,5 @@
 /**
- * Tests route publique /api/certificates/verify — LOT 29.
+ * Tests for the public /api/certificates/verify route: LOT 29.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

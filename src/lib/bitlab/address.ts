@@ -1,17 +1,16 @@
 /**
- * Validation des adresses Bitcoin côté BitQuest — P0.4.
+ * Bitcoin address validation on the BitQuest side: P0.4.
  *
- * Deux niveaux de vérification sont supportés :
- *   - `FORMAT` : validation locale (préfixe réseau + charset + longueur).
- *     Pas d'appel réseau. Default lorsque aucun niveau n'est précisé dans
- *     la missionConfig de la quête.
- *   - `USED` : `FORMAT` + check mempool.space (l'adresse doit avoir reçu
- *     au moins une transaction). Requiert une connectivité explorateur.
+ * Two verification levels are supported:
+ *   - `FORMAT`: local validation (network prefix + charset + length).
+ *     No network call. Default when no level is specified in the
+ *     quest's missionConfig.
+ *   - `USED`: `FORMAT` + mempool.space check (the address must have
+ *     received at least one transaction). Requires explorer connectivity.
  *
- * Volontairement sans full-checksum (bech32 / base58check) pour éviter
- * une dépendance lourde. Le préfixe + la longueur attrapent les
- * erreurs de saisie courantes ; les cas corner-case (checksum invalide
- * mais regex OK) sont rares et seront attrapés par le niveau `USED`.
+ * Deliberately without full checksum validation (bech32 / base58check) to avoid
+ * a heavy dependency. Prefix + length catch most errors; rare typos
+ * (bad checksum, regex OK) are caught by the `USED` level.
  */
 
 import type { Network } from "./mempool";
@@ -22,13 +21,13 @@ export type AddressVerifyLevel = (typeof ADDRESS_VERIFY_LEVELS)[number];
 export const DEFAULT_ADDRESS_VERIFY_LEVEL: AddressVerifyLevel = "FORMAT";
 
 /**
- * Patterns par réseau. On accepte :
+ * Patterns per network. Accepted:
  *   - bech32 (SegWit v0 P2WPKH / P2WSH + v1 Taproot P2TR)
  *   - base58 (P2PKH + P2SH)
  *
- * Longueur bech32 : 14-74 caractères (après le préfixe). P2WPKH ≈ 42,
- * P2WSH ≈ 62, P2TR ≈ 62. On est volontairement généreux pour couvrir
- * les variantes.
+ * bech32 length: 14-74 chars (after the prefix). P2WPKH ≈ 42,
+ * P2WSH ≈ 62, P2TR ≈ 62. Deliberately generous to cover
+ * all the variants.
  */
 interface AddressPattern {
   bech32: RegExp;
@@ -36,7 +35,7 @@ interface AddressPattern {
 }
 
 const ADDRESS_PATTERNS: Record<Exclude<Network, "mainnet">, AddressPattern> = {
-  // Testnet4 et signet partagent les mêmes préfixes humain-lisibles.
+  // Testnet4 and signet share the same human-readable prefixes.
   testnet4: {
     bech32: /^tb1[02-9ac-hj-np-z]{11,71}$/,
     base58: /^[mn2][1-9A-HJ-NP-Za-km-z]{25,39}$/,
@@ -53,15 +52,15 @@ const ADDRESS_PATTERNS: Record<Exclude<Network, "mainnet">, AddressPattern> = {
 
 export interface AddressFormatResult {
   valid: boolean;
-  /** Format détecté quand valid=true. */
+  /** Detected format when valid=true. */
   format?: "bech32" | "base58";
   /** Message FR court quand valid=false. */
   reason?: string;
 }
 
 /**
- * Valide le format d'une adresse Bitcoin pour un réseau donné.
- * Mainnet est explicitement refusé (hors scope BitQuest v1).
+ * Validates the format of a Bitcoin address for a given network.
+ * Mainnet is explicitly rejected (out of BitQuest v1 scope).
  */
 export function validateAddressFormat(network: Network, address: string): AddressFormatResult {
   if (network === "mainnet") {
@@ -98,8 +97,8 @@ function describeExpectedPrefixes(network: Exclude<Network, "mainnet">): string 
 }
 
 /**
- * Lit le niveau de vérification d'adresse attendu depuis la missionConfig
- * d'une quête. Robuste à un JSON invalide ou un champ absent.
+ * Reads the expected address verification level from a quest's missionConfig.
+ * Robust to invalid JSON or a missing field.
  */
 export function parseAddressVerifyLevel(missionConfigRaw: string | null | undefined): AddressVerifyLevel {
   if (!missionConfigRaw) return DEFAULT_ADDRESS_VERIFY_LEVEL;
@@ -110,8 +109,8 @@ export function parseAddressVerifyLevel(missionConfigRaw: string | null | undefi
       return level as AddressVerifyLevel;
     }
   } catch {
-    // JSON invalide → fallback default silencieux (le reste du flow mission
-    // a déjà sa propre gestion d'erreur sur missionConfig corrompu).
+    // Invalid JSON → silent default fallback (the rest of the mission flow
+    // already has its own error handling for corrupted missionConfig).
   }
   return DEFAULT_ADDRESS_VERIFY_LEVEL;
 }

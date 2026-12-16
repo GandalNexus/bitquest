@@ -6,8 +6,8 @@ import { useState, type ReactNode } from "react";
 import { useSessionHydration } from "@/lib/bitquest/hooks";
 
 /**
- * Wrap les pages /academy/** avec les mêmes providers que l'app SPA :
- * React Query, thème, et hydratation de session depuis localStorage.
+ * Wraps the /academy/** pages with the same providers as the SPA app:
+ * React Query, theme, and session hydration from localStorage.
  */
 function SessionBoot() {
   useSessionHydration();

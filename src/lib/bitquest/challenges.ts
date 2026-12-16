@@ -2,12 +2,12 @@ import { db } from "@/lib/db";
 import { awardSats, awardXp } from "./progression";
 
 /* ============================================================
- * Défi du jour — Phase 2.8
+ * Daily challenge: Phase 2.8
  *
- * Un défi par journée calendaire UTC. Les défis sont seedés à l'avance
- * (voir src/lib/challenges-seed.ts). Pas de génération automatique :
- * si aucun défi n'existe pour aujourd'hui, l'endpoint renvoie null et
- * la tuile se cache côté UI.
+ * One challenge per UTC calendar day. Challenges are seeded in advance
+ * (see src/lib/challenges-seed.ts). No automatic generation:
+ * if no challenge exists for today, the endpoint returns null and
+ * the tile is hidden on the UI side.
  * ============================================================ */
 
 export interface TodayChallengeView {
@@ -21,12 +21,12 @@ export interface TodayChallengeView {
   completedAt: string | null;
 }
 
-/** Retourne la date UTC du jour au format ISO day "YYYY-MM-DD". */
+/** Returns today's UTC date in ISO day format "YYYY-MM-DD". */
 export function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** Lit le défi du jour (s'il existe) + l'état de complétion pour l'utilisateur. */
+/** Reads today's challenge (if any) + the user's completion state. */
 export async function getTodayChallenge(userId: string | null): Promise<TodayChallengeView | null> {
   const date = todayUtc();
   const challenge = await db.dailyChallenge.findUnique({ where: { date } });
@@ -54,11 +54,11 @@ export async function getTodayChallenge(userId: string | null): Promise<TodayCha
 }
 
 /**
- * Marque le défi du jour comme complété pour l'utilisateur et distribue XP + sats.
+ * Marks today's challenge completed for the user and grants XP + sats.
  *
- * - Idempotent : si déjà complété, aucune récompense supplémentaire.
- * - Les sats passent par awardSats() (plafond quotidien + bonus streak).
- * - Les XP passent par awardXp() (UserEvent LEVEL_UP si applicable).
+ * - Idempotent: if already completed, no extra reward.
+ * - Sats go through awardSats() (daily cap + streak bonus).
+ * - XP goes through awardXp() (LEVEL_UP UserEvent when applicable).
  */
 export async function completeTodayChallenge(userId: string): Promise<
   | {

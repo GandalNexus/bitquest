@@ -39,8 +39,8 @@ describe("scidToChanId", () => {
   });
 
   it("encode 859100x1234x0 selon BOLT 07", () => {
-    // Vecteur calculé via la formule (block << 40) | (tx << 16) | vout.
-    // On vérifie aussi que vout=0 implique 16 bits de poids faible à 0.
+    // Vector computed via the formula (block << 40) | (tx << 16) | vout.
+    // Also check that vout=0 implies the 16 low bits are 0.
     const out = scidToChanId("859100x1234x0");
     expect(BigInt(out) & BigInt(0xffff)).toBe(BigInt(0));
     const expected = (

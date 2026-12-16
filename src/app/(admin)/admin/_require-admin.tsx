@@ -4,12 +4,12 @@ import { requireRoleSsr } from "@/lib/auth/server";
 import { Button } from "@/components/ui/button";
 
 /**
- * Guard SSR partagé pour les pages sous `/admin` strictement réservées
- * aux ADMIN (users, audit, badges, challenges, bitlab/attempts, health).
+ * Shared SSR guard for pages under `/admin` strictly reserved
+ * to ADMIN (users, audit, badges, challenges, bitlab/attempts, health).
  *
- * Le layout `(admin)/admin/layout.tsx` accepte EDITOR+ — ces pages posent
- * un gate additionnel ici. En cas de rôle EDITOR, on affiche une erreur
- * contextualisée avec un retour vers `/studio`.
+ * The `(admin)/admin/layout.tsx` layout accepts EDITOR+; these pages add
+ * an extra gate here. With an EDITOR role, a contextualized error is
+ * shown with a way back to `/studio`.
  */
 export async function requireAdminOrDenied(): Promise<
   | { ok: true }

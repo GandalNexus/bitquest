@@ -2,7 +2,7 @@ import { authenticate, rateLimit, unauthorized } from "@/lib/bitquest/session";
 import { isCookieAuthenticated, requireCsrf } from "@/lib/auth/csrf";
 import { completeTodayChallenge } from "@/lib/bitquest/challenges";
 
-/** POST /api/challenges/complete — valide le défi du jour pour l'utilisateur. */
+/** POST /api/challenges/complete: validates the daily challenge for the user. */
 export async function POST(req: Request) {
   const user = await authenticate(req);
   if (!user) return unauthorized();

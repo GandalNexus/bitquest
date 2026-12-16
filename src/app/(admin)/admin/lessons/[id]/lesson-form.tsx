@@ -7,8 +7,8 @@ import ReactMarkdown from "react-markdown";
 import { readCookie } from "@/lib/bitquest/client";
 import { PendingButton } from "@/components/ui/pending-button";
 
-// MDXEditor dépend de Lexical (DOM only) → import dynamique sans SSR.
-// Skeleton = textarea en lecture seule pour éviter un layout shift.
+// MDXEditor depends on Lexical (DOM only), so dynamic import without SSR.
+// Skeleton = read-only textarea to avoid layout shift.
 const MarkdownEditor = dynamic(
   () => import("@/components/admin/markdown-editor").then((m) => m.MarkdownEditor),
   {

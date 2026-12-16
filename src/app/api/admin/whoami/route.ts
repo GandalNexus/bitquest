@@ -1,6 +1,6 @@
 /**
- * GET /api/admin/whoami — diagnostic auth. Retourne ce que le serveur voit.
- * Pas de garde role pour debugger les cas où requireRole refuse.
+ * GET /api/admin/whoami: auth diagnostic. Returns what the server sees.
+ * No role guard, to debug cases where requireRole refuses.
  */
 import { authenticate } from "@/lib/bitquest/session";
 

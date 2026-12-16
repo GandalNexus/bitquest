@@ -2,29 +2,29 @@ import { createHash, createHmac } from "node:crypto";
 import * as secp from "@noble/secp256k1";
 
 /**
- * Signature Schnorr-secp256k1 (BIP-340) pour Certificate v2 (LOT 71).
+ * Schnorr-secp256k1 signature (BIP-340) for Certificate v2 (LOT 71).
  *
- * V1 utilise HMAC-SHA256 symétrique (seul le serveur peut vérifier).
- * V2 utilise Schnorr-secp256k1 : la clé publique peut être publiée
- * (cf. NIP-11 Nostr ou /api/version) et n'importe quel client peut
- * vérifier offline.
+ * V1 uses symmetric HMAC-SHA256 (only the server can verify).
+ * V2 uses Schnorr-secp256k1: the public key can be published
+ * (see NIP-11 Nostr or /api/version) and any client can verify
+ * offline.
  *
- * Secret :
- *   - `CERT_SIGN_PRIVKEY_HEX` env : 32 octets hex (64 chars).
- *   - En prod si absent → throw.
- *   - En dev si absent → clé déterministe `"dev"` répétée (jamais en
- *     prod — c'est documenté dans CERTIFICATES_V2 §Secret).
+ * Secret:
+ *   - `CERT_SIGN_PRIVKEY_HEX` env: 32 bytes hex (64 chars).
+ *   - In prod, missing → throw.
+ *   - In dev, missing → deterministic repeated `"dev"` key (never in
+ *     prod; documented in CERTIFICATES_V2 §Secret).
  *
- * Format signé : `v2.<payloadB64url>.<sig64hex>`
- *   - `v2` : literal.
- *   - `<payload>` : JSON canonicalisé (clés triées), base64url.
- *   - `<sig>` : signature Schnorr 64 octets en hex (128 chars).
+ * Signed format: `v2.<payloadB64url>.<sig64hex>`
+ *   - `v2`: literal.
+ *   - `<payload>`: canonicalized JSON (sorted keys), base64url.
+ *   - `<sig>`: 64-byte Schnorr signature in hex (128 chars).
  */
 
 /* ============================================================
- * Hashes : @noble/secp256k1 v3 exige qu'on injecte sha256 et
- * hmac-sha256 car il est modulaire (pas de dépendance crypto).
- * On branche sur node:crypto en server-side.
+ * Hashes: @noble/secp256k1 v3 requires injecting sha256 and
+ * hmac-sha256 because it is modular (no crypto dependency).
+ * We wire it to node:crypto on the server side.
  * ============================================================ */
 let hashesInjected = false;
 function ensureHashes(): void {
@@ -40,7 +40,7 @@ function ensureHashes(): void {
 }
 
 /* ============================================================
- * Clé privée de signature.
+ * Signing private key.
  * ============================================================ */
 const DEV_FALLBACK_PRIVKEY_HEX =
   "6465766465766465766465766465766465766465766465766465766465766465"; // "devdev…" 32B
@@ -59,7 +59,7 @@ function getPrivateKeyBytes(): Uint8Array {
   return hexToBytes(hex);
 }
 
-/** Expose la clé publique x-only (BIP-340, 32B hex) de l'instance. */
+/** Exposes the instance x-only public key (BIP-340, 32B hex). */
 export function getInstancePublicKeyHex(): string {
   ensureHashes();
   const priv = getPrivateKeyBytes();
@@ -67,7 +67,7 @@ export function getInstancePublicKeyHex(): string {
   return bytesToHex(pub);
 }
 
-/** `true` si une vraie clé Schnorr (non dev-fallback) est configurée. */
+/** `true` if a real Schnorr key (non dev-fallback) is configured. */
 export function hasInstanceSchnorrKey(): boolean {
   const raw = process.env.CERT_SIGN_PRIVKEY_HEX?.trim() ?? "";
   return /^[0-9a-f]{64}$/i.test(raw);
@@ -104,7 +104,7 @@ function b64urlDecode(s: string): Buffer {
 }
 
 /* ============================================================
- * Canonical payload = clés niveau 1 triées, puis JSON.stringify.
+ * Canonical payload = level-1 keys sorted, then JSON.stringify.
  * ============================================================ */
 function canonicalize(payload: Record<string, unknown>): string {
   return JSON.stringify(
@@ -115,12 +115,12 @@ function canonicalize(payload: Record<string, unknown>): string {
 }
 
 /* ============================================================
- * API : sign + verify Schnorr v2.
+ * API: sign + verify Schnorr v2.
  * ============================================================ */
 
 /**
- * Signe un payload en v2 Schnorr. Retourne la chaîne
- * `v2.<payloadB64url>.<sig64hex>`.
+ * Signs a payload as v2 Schnorr. Returns the
+ * `v2.<payloadB64url>.<sig64hex>` string.
  */
 export async function signCertificateSchnorr(
   payload: Record<string, unknown>,
@@ -135,8 +135,8 @@ export async function signCertificateSchnorr(
 }
 
 /**
- * Vérifie un blob v2. Retourne le payload décodé, ou jette si
- * signature/format invalide.
+ * Verifies a v2 blob. Returns the decoded payload, or throws on
+ * invalid signature/format.
  */
 export async function verifyCertificateSchnorr(
   blob: string,
@@ -166,11 +166,11 @@ export async function verifyCertificateSchnorr(
 }
 
 /**
- * Vérifie un blob Schnorr v2 avec une clé publique fournie
- * (cas d'un vérificateur offline qui a récupéré la pubkey via
- * `/api/version` ou NIP-11). Utilisée principalement pour les
- * tests ; en prod l'endpoint `/api/certificates/verify` utilise
- * `verifyCertificateSchnorr` qui ressort la clé serveur.
+ * Verifies a v2 Schnorr blob against a provided public key
+ * (for an offline verifier that fetched the pubkey via
+ * `/api/version` or NIP-11). Used mainly in tests; in prod the
+ * `/api/certificates/verify` endpoint uses `verifyCertificateSchnorr`,
+ * which resolves the server key.
  */
 export async function verifyCertificateSchnorrWithPubkey(
   blob: string,

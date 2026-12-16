@@ -2,8 +2,8 @@ import { db } from "@/lib/db";
 import { getCoursesSummary } from "@/lib/bitquest/academy";
 
 /**
- * Catalogue des cours publiés. Authentification optionnelle : si l'utilisateur
- * est reconnu, on inclut sa progression ; sinon, les compteurs restent à 0.
+ * Catalog of published courses. Optional authentication: if the user
+ * is recognized their progress is included; otherwise counters stay 0.
  */
 export async function GET(req: Request) {
   const userId = req.headers.get("x-gn-user-id");

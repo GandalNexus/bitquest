@@ -13,8 +13,8 @@ import {
 } from "./progression";
 
 /* ------------------------------------------------------------------ */
-/* Constantes métier — on les fige pour empêcher des régressions
-   silencieuses sur les valeurs qui pilotent toute l'économie du jeu. */
+/* Business constants: frozen to prevent silent regressions in the
+   values that drive the whole game economy. */
 /* ------------------------------------------------------------------ */
 
 describe("progression — constantes métier", () => {
@@ -67,9 +67,9 @@ describe("levelFromXp", () => {
   });
 
   it("retourne un niveau intermédiaire cohérent entre deux seuils", () => {
-    // 250 = niveau 3, 450 = niveau 4 → 300 doit être niveau 3
+    // 250 = level 3, 450 = level 4 → 300 must be level 3
     expect(levelFromXp(300)).toBe(3);
-    // 2500 = niveau 9, 3200 = niveau 10 → 2800 doit être niveau 9
+    // 2500 = level 9, 3200 = level 10 → 2800 must be level 9
     expect(levelFromXp(2800)).toBe(9);
   });
 });
@@ -90,7 +90,7 @@ describe("levelInfo", () => {
   });
 
   it("calcule une progression exacte à mi-niveau", () => {
-    // Niveau 1 entre 0 et 100 → 50 XP = 50 %
+    // Level 1 spans 0 to 100 → 50 XP = 50%
     const info = levelInfo(50);
     expect(info.level).toBe(1);
     expect(info.into).toBe(50);
@@ -99,7 +99,7 @@ describe("levelInfo", () => {
   });
 
   it("calcule correctement la progression au niveau 2", () => {
-    // Niveau 2 entre 100 et 250 → 175 XP = 75/150 = 50 %
+    // Level 2 spans 100 to 250 → 175 XP = 75/150 = 50%
     const info = levelInfo(175);
     expect(info.level).toBe(2);
     expect(info.into).toBe(75);
@@ -162,7 +162,7 @@ describe("updateStreak", () => {
   });
 
   it("gère un streak initial à 0 : hier → 1 (pas 0+1)", () => {
-    // Cas limite : nouvel utilisateur sans dernière activité, mais streak="hier" forcé en test
+    // Edge case: new user without last activity, but streak="yesterday" forced in test
     const result = updateStreak({ streak: 0, lastActiveDate: isoDay(-1) });
     expect(result.streak).toBe(1);
     expect(result.changed).toBe(true);

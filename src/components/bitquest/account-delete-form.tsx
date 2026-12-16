@@ -10,7 +10,7 @@ import { useBitQuest } from "@/lib/bitquest/store";
 import { useT } from "@/i18n/locale-provider";
 
 /**
- * Suppression RGPD. Collapsable (hidden par défaut) pour éviter les clics
+ * GDPR deletion. Collapsible (hidden by default) to avoid stray clicks
  * accidentels. Confirmation par string "DELETE" + password si registered.
  */
 export function AccountDeleteForm({ isGuest }: { isGuest: boolean }) {

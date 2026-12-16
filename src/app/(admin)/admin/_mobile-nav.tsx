@@ -9,14 +9,14 @@ interface NavEntry {
 }
 
 /**
- * Nav mobile pour /admin — la sidebar est `hidden md:block`, donc sans ce
- * dropdown les utilisateurs mobiles ne pouvaient atteindre aucune sous-page.
+ * Mobile nav for /admin: the sidebar is `hidden md:block`, so without this
+ * dropdown mobile users could not reach any sub-page.
  */
 export function AdminMobileNav({ items }: { items: NavEntry[] }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Regroupe par section pour afficher des <optgroup>.
+  // Group by section to render <optgroup> entries.
   const groups = new Map<string, NavEntry[]>();
   let currentSection = "Navigation";
   for (const item of items) {

@@ -22,7 +22,7 @@ function setupProdValid() {
   vi.stubEnv("NEXT_PUBLIC_BITQUEST_HOST", "bitquest.example.com");
 }
 
-// Reset tous les secrets via stubs vides. vitest + NODE_ENV=test par défaut.
+// Reset all secrets via empty stubs. vitest + NODE_ENV=test by default.
 function clearAll() {
   const keys = [
     "NODE_ENV",

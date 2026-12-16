@@ -2,9 +2,9 @@ import { db } from "@/lib/db";
 import { SESSION_COOKIE, parseCookieHeader } from "@/lib/bitquest/session";
 import { getTodayChallenge } from "@/lib/bitquest/challenges";
 
-/** GET /api/challenges/today — défi du jour (auth optionnelle). */
+/** GET /api/challenges/today: daily challenge (optional auth). */
 export async function GET(req: Request) {
-  // Auth best-effort : on accepte cookie OU header legacy, sans unauthorize.
+  // Best-effort auth: accept cookie OR legacy header, never unauthorized.
   let userId: string | null = null;
   const cookieToken = parseCookieHeader(req.headers.get("cookie"))[SESSION_COOKIE];
   if (cookieToken) {

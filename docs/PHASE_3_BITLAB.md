@@ -1,4 +1,4 @@
-# PHASE_3 — BitLab Integration
+# PHASE_3: BitLab Integration
 
 **Creation date**: 2026-11-10
 **Last update**: 2026-11-11
@@ -27,7 +27,7 @@ from the admin console.
 - 5s timeout + `AbortController`
 - Structured logs via `logger("mempool")`
 
-### CHANNEL verification (P2.4) — two levels
+### CHANNEL verification (P2.4): two levels
 - `src/lib/bitlab/channel.ts`
 - `ONCHAIN` (default): lookup via LND REST (testnet/signet/regtest) or
   mempool.space (mainnet). Strong verification.
@@ -36,7 +36,7 @@ from the admin console.
 - Declared per quest via `missionConfig.channelVerifyLevel`.
 - Enriched payload: `verifyLevel: "ONCHAIN" | "DECLARATIVE"` + associated `source`.
 
-### Address verification (P0.4) — two levels
+### Address verification (P0.4): two levels
 - `src/lib/bitlab/address.ts`
 - `validateAddressFormat(network, address)`: prefix + charset + length
   per network (tb1 bech32 / m/n/2 base58 for testnet4+signet; bcrt1 for
@@ -85,8 +85,8 @@ Each BitLab route applies **two** rate-limits in Redis (in-memory fallback):
 - Both `/api/bitlab/challenge` and `/api/bitlab/deep-link` routes return
   `protocolVersion` in their JSON to allow the BitLab client to negotiate.
 
-### JWT challenge (anti-replay) — versioned protocol `v: 1`
-- `src/lib/bitlab/jwt.ts` — `jose` HS256
+### JWT challenge (anti-replay): versioned protocol `v: 1`
+- `src/lib/bitlab/jwt.ts`: `jose` HS256
 - `POST /api/bitlab/challenge` issues a JWT containing
   `{ v, userId, questCode, kind, nonce, exp (1h) }` and also returns
   `protocolVersion` in the JSON body so the client can negotiate.
@@ -94,20 +94,20 @@ Each BitLab route applies **two** rate-limits in Redis (in-memory fallback):
   signature, expiry, nonce consumed via Redis `SET NX EX`, correspondence
   `(userId, questCode, kind)`, **protocol version** (`v > PROTOCOL_VERSION` rejected,
   absent `v` tolerated for pre-versioning tokens during the expiry window).
-- Export `PROTOCOL_VERSION` from `jwt.ts` — bump only if an evolution
+- Export `PROTOCOL_VERSION` from `jwt.ts`, bump only if an evolution
   breaks existing tokens (not for a mere optional addition).
 - Secret: `BITLAB_JWT_SECRET` (fallback `CSRF_SECRET` in dev)
 - Rate-limit: `rateLimit("bitlab-challenge:<user>", 30, 60s)` on issuance,
   `rateLimit("bitlab-proof:<user>", 20, 60s)` on submission (Redis backend
   if `REDIS_URL`, otherwise in-memory).
-- Tests: `src/lib/bitlab/jwt.test.ts` (16 tests — issuance, versioning,
+- Tests: `src/lib/bitlab/jwt.test.ts` (16 tests, issuance, versioning,
   anti-replay via Redis mock, claims, signature, expiry).
 
 ### `LightningClient` service (mempool)
 - `src/lib/bitlab/lightning.ts`
 - `getChannel(scid)` via `mempool.space/api/v1/lightning/channels/{id}`
 - Normalization to `ChannelInfo` (capacity, status, pubkeys, chan_point)
-- Dispatcher `resolveChannel(network, scid)` — see below
+- Dispatcher `resolveChannel(network, scid)`, see below
 
 ### `LndClient` service (testnet/signet/regtest)
 - `src/lib/bitlab/lnd.ts`
@@ -126,7 +126,7 @@ Each BitLab route applies **two** rate-limits in Redis (in-memory fallback):
   - `testnet4 | signet | regtest` → LND if configured, otherwise
     `source="unavailable"` (handler responds 501)
   - others → mempool.space
-  - returns `{ channel, source: "lnd" | "mempool" | "unavailable" }` —
+  - returns `{ channel, source: "lnd" | "mempool" | "unavailable" }` -
     the source is persisted in `payload.source` for audit
 
 ### `/api/bitlab/proof` endpoint
@@ -149,14 +149,14 @@ Each BitLab route applies **two** rate-limits in Redis (in-memory fallback):
 - Free `payload` (each kind has its expected fields on the handler side)
 - `challenge` required (min 16 chars)
 
-### Quest wiring — 5 BITLAB_PROOF quests
+### Quest wiring: 5 BITLAB_PROOF quests
 - Field `Quest.missionKind = "SIMULATED" | "BITLAB_PROOF"` in Prisma
 - Seed (`prisma/seed.ts`) marks as `BITLAB_PROOF`:
   - `tx-basics` (kind=TX, historical pilot)
-  - `utxo` (kind=TX, intermediate — real UTXO construction on testnet)
-  - `fees-mempool` (kind=TX, intermediate — tx with calibrated fees)
-  - `lightning-invoice` (kind=INVOICE, advanced — BOLT11 decoded server-side)
-  - `lightning` (kind=CHANNEL, advanced — SCID verified via LND testnet).
+  - `utxo` (kind=TX, intermediate, real UTXO construction on testnet)
+  - `fees-mempool` (kind=TX, intermediate, tx with calibrated fees)
+  - `lightning-invoice` (kind=INVOICE, advanced, BOLT11 decoded server-side)
+  - `lightning` (kind=CHANNEL, advanced, SCID verified via LND testnet).
     **Requires** LND configured (cf. `docs/DOCKER_LND.md`). Without LND,
     `/api/bitlab/proof` responds 501 UNAVAILABLE on each attempt.
 - The others stay `SIMULATED`: `key_forge` (local crypto),
@@ -169,7 +169,7 @@ Each BitLab route applies **two** rate-limits in Redis (in-memory fallback):
     chains the rewards (XP, sats, badges, streak bonus)
   - `missionKind === "SIMULATED"` → unchanged historical flow
 
-### Audit log — BitLabProofAttempt
+### Audit log: BitLabProofAttempt
 - Prisma model `BitLabProofAttempt`: `userId`, `questCode`, `kind`,
   `network`, `outcome`, `reasonMessage?`, `latencyMs`, `createdAt`
 - Outcomes: `ACCEPTED | REJECTED | NOT_FOUND | UNAVAILABLE |
@@ -202,7 +202,7 @@ Each BitLab route applies **two** rate-limits in Redis (in-memory fallback):
   to derive the expected BitLab kind from the quest missionType
 
 ### BitQuest ↔ BitLab deep-link protocol
-- `src/lib/bitlab/deep-link.ts` — pure helpers (24 tests)
+- `src/lib/bitlab/deep-link.ts`, pure helpers (24 tests)
 - Server endpoints: `POST /api/bitlab/deep-link` (signed sender) and
   `POST /api/bitlab/deep-link/verify-return` (verify on return)
 
@@ -226,13 +226,13 @@ params:
   - `bolt11=<lnXXX>` for INVOICE
   - `scid=<block>x<tx>x<vout>` or chan_id for CHANNEL
     → on the BitLab side, `LnChannelView.scidFormatted` provides the expected
-    format (see `bitlab/docs/channel-scid.md` — auto CTA coming)
+    format (see `bitlab/docs/channel-scid.md`, auto CTA coming)
   - `address=<base58/bech32>` for ADDRESS
 - `ts` and `sig` echoed (if sender sent them)
 
 BitQuest on reception:
 1. Validates `bitlab_result=1`, known `kind`, non-empty `network`, well-formed
-   value (regex per kind — hex64 for TX/BLOCK, `ln…` for
+   value (regex per kind, hex64 for TX/BLOCK, `ln…` for
    INVOICE, scid or chan_id for CHANNEL, bech32/base58 for ADDRESS)
 2. Checks that `kind` matches the current quest (avoids
    inter-quest collision)
@@ -301,7 +301,7 @@ base64 -i ~/.lnd/tls.cert | tr -d '\n'
 Without `LND_REST_URL` + `LND_MACAROON_HEX`, `kind=CHANNEL` proofs on
 testnet receive a `501 Not Implemented` with an explanatory message.
 
-## API — examples
+## API: examples
 
 ### Issue a JWT challenge
 
@@ -331,10 +331,10 @@ curl -X POST http://localhost:3000/api/bitlab/proof \
 ```
 
 Expected responses:
-- `200 { ok, proof }` — tx confirmed, proof persisted
-- `409 { error, mempool:true }` — tx in mempool, not yet confirmed
-- `404 { error }` — tx not found on both explorers
-- `400 { error }` — malformed txid, invalid JWT, or unknown quest
+- `200 { ok, proof }`, tx confirmed, proof persisted
+- `409 { error, mempool:true }`, tx in mempool, not yet confirmed
+- `404 { error }`, tx not found on both explorers
+- `400 { error }`, malformed txid, invalid JWT, or unknown quest
 
 ### Submit a Lightning channel proof
 
@@ -353,14 +353,14 @@ curl -X POST http://localhost:3000/api/bitlab/proof \
 ```
 
 Expected responses:
-- `200 { ok, proof }` — channel found, `payload.source` indicates `lnd`
+- `200 { ok, proof }`, channel found, `payload.source` indicates `lnd`
   or `mempool`
-- `404 { error }` — channel unknown to the LND node / mempool
-- `501 { error }` — testnet/signet/regtest without LND config
-- `400 { error }` — malformed scid or invalid JWT
+- `404 { error }`, channel unknown to the LND node / mempool
+- `501 { error }`, testnet/signet/regtest without LND config
+- `400 { error }`, malformed scid or invalid JWT
 
 ### Audit log admin UI
-- `/admin/bitlab/attempts` — SSR page gated by ADMIN role (via layout)
+- `/admin/bitlab/attempts`: SSR page gated by ADMIN role (via layout)
 - 24h stats in header: total attempts, acceptance %, weighted
   average latency
 - Breakdown by outcome with average latency/outcome
@@ -380,10 +380,10 @@ Expected responses:
 
 The PHASE_3 roadmap is covered. Possible follow-ups (out of immediate scope):
 
-1. **End-to-end LND test** — open a real testnet channel and run
+1. **End-to-end LND test**, open a real testnet channel and run
    the `lightning` quest end-to-end to validate the flow on a
    freshly initialized LND node (cf. `docs/DOCKER_LND.md`).
-2. **Phase 4** — TBD: advanced Lightning pedagogy (routing,
+2. **Phase 4**: TBD: advanced Lightning pedagogy (routing,
    backups, AMP), or shift to multi-node regtest for channel
    management exercises on a closed network.
 

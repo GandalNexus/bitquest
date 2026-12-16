@@ -19,7 +19,7 @@ beforeEach(() => {
   queryRawMock.mockReset();
   pingMock.mockReset();
   getRedisMock.mockReset();
-  getRedisMock.mockResolvedValue(null); // Redis skipped par défaut
+  getRedisMock.mockResolvedValue(null); // Redis skipped by default
 });
 
 afterEach(() => {
@@ -78,7 +78,7 @@ describe("getHealthStatus", () => {
     expect(r.redis.status).toBe("skipped");
     expect(r.redis.latencyMs).toBeNull();
     expect(r.redis.error).toBeNull();
-    expect(r.status).toBe("ok"); // skipped n'est pas une dégradation
+    expect(r.status).toBe("ok"); // skipped is not a degradation
   });
 });
 
@@ -128,7 +128,7 @@ describe("getHealthStatus — ping Redis", () => {
 
   it("gère un PING non-PONG comme une erreur", async () => {
     queryRawMock.mockResolvedValueOnce([{ "1": 1 }]);
-    pingMock.mockResolvedValueOnce("OK"); // réponse inattendue
+    pingMock.mockResolvedValueOnce("OK"); // unexpected reply
     getRedisMock.mockResolvedValueOnce({ ping: pingMock });
     const r = await getHealthStatus();
     expect(r.redis.status).toBe("error");

@@ -1,8 +1,8 @@
 /**
- * Tests du chemin Redis de rateLimit() — Phase 1.4.
+ * Tests of the Redis path of rateLimit(): Phase 1.4.
  *
- * On mocke @/lib/cache/redis pour piloter l'état "Redis dispo" ou
- * "Redis indisponible / timeout" sans démarrer d'infrastructure réelle.
+ * We mock @/lib/cache/redis to drive the "Redis available" or
+ * "Redis unavailable / timeout" state without starting real infrastructure.
  */
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 
@@ -35,7 +35,7 @@ describe("rateLimit — chemin Redis", () => {
     expect(pexpireMock).toHaveBeenCalledWith("rl:k", 60_000);
     expect(await rateLimit("k", 3, 60_000)).toBe(true);
     expect(await rateLimit("k", 3, 60_000)).toBe(true);
-    // Un seul pexpire sur le premier hit
+    // Single pexpire on the first hit
     expect(pexpireMock).toHaveBeenCalledTimes(1);
   });
 
@@ -55,11 +55,11 @@ describe("rateLimit — chemin Redis", () => {
 
   it("retombe sur in-memory si getRedis() retourne null", async () => {
     getRedisMock.mockResolvedValue(null);
-    // Première passe : la clé est vierge, doit passer
+    // First pass: key is fresh, should pass
     const key = `fb:${Math.random()}`;
     expect(await rateLimit(key, 1, 1000)).toBe(true);
     expect(incrMock).not.toHaveBeenCalled();
-    // Deuxième passe : max=1 atteint
+    // Second pass: max=1 reached
     expect(await rateLimit(key, 1, 1000)).toBe(false);
   });
 
@@ -68,7 +68,7 @@ describe("rateLimit — chemin Redis", () => {
     incrMock.mockRejectedValueOnce(new Error("timeout"));
     const key = `err:${Math.random()}`;
     expect(await rateLimit(key, 1, 1000)).toBe(true);
-    // Le fallback in-memory s'applique : deuxième appel sur même clé refusé
+    // The in-memory fallback applies: second call on same key rejected
     incrMock.mockRejectedValueOnce(new Error("timeout"));
     expect(await rateLimit(key, 1, 1000)).toBe(false);
   });

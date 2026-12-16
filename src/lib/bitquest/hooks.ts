@@ -13,18 +13,18 @@ function roleOf(value: unknown): Role {
     : "APPRENTICE";
 }
 
-/** Rôle de l'utilisateur courant (APPRENTICE par défaut si pas de session). */
+/** Current user's role (APPRENTICE default when no session). */
 export function useRole(): Role {
   const user = useBitQuest((s) => s.user);
   return roleOf(user?.role);
 }
 
-/** `true` si rôle ≥ EDITOR (EDITOR ou ADMIN). */
+/** `true` if role ≥ EDITOR (EDITOR or ADMIN). */
 export function useIsEditor(): boolean {
   return ROLE_RANK[useRole()] >= ROLE_RANK.EDITOR;
 }
 
-/** `true` si rôle === ADMIN. */
+/** `true` if role === ADMIN. */
 export function useIsAdmin(): boolean {
   return useRole() === "ADMIN";
 }
@@ -35,7 +35,7 @@ export function useHasSession() {
   return sessionReady && !!userId;
 }
 
-/** Session expirée ou invalide (401) → nettoyage automatique. */
+/** Expired or invalid session (401) → automatic cleanup. */
 function useSessionGuard(hasError: boolean) {
   const logout = useBitQuest((s) => s.logout);
   useEffect(() => {
@@ -46,7 +46,7 @@ function useSessionGuard(hasError: boolean) {
   }, [hasError, logout]);
 }
 
-/** Profil + badges + events — synchronisé avec le store Zustand global. */
+/** Profile + badges + events: synced with the global Zustand store. */
 export function useMe() {
   const enabled = useHasSession();
   const setUser = useBitQuest((s) => s.setUser);
@@ -94,9 +94,9 @@ export function useWallet() {
 }
 
 /**
- * Stats d'activité BitLab de l'utilisateur courant (I4 — tuile
- * "Missions pratiques" du dashboard). Rafraîchi quand une preuve
- * vient d'être consommée via `useInvalidateAll`.
+ * Current user's BitLab activity stats (I4: the dashboard's
+ * "Missions pratiques" tile). Refreshed when a proof
+ * has just been consumed via `useInvalidateAll`.
  */
 export function useMyBitlabStats() {
   const enabled = useHasSession();
@@ -109,9 +109,9 @@ export function useMyBitlabStats() {
 }
 
 /**
- * Attestations de l'utilisateur courant (LOT 26/27). Alimenté par
- * le handler event-bus `quest.completed` → Attestation. Tuile
- * dashboard + page dédiée `/attestations`.
+ * Current user's attestations (LOT 26/27). Fed by the
+ * `quest.completed` → Attestation event-bus handler. Dashboard
+ * tile + dedicated `/attestations` page.
  */
 export function useMyAttestations() {
   const enabled = useHasSession();
@@ -124,9 +124,9 @@ export function useMyAttestations() {
 }
 
 /**
- * Liste des tentatives BitLab de l'utilisateur (LOT 4). `state` filtre
- * sur les tentatives actives (reprise de mission) ou toutes (historique).
- * Variants cache-indépendants via inclusion de `state` + `limit` dans la clé.
+ * The user's BitLab attempts (LOT 4). `state` filters on
+ * active attempts (mission resume) or all (history).
+ * Cache-independent variants by including `state` + `limit` in the key.
  */
 export function useMyBitlabAttempts(
   state: "active" | "all" = "all",
@@ -151,7 +151,7 @@ export function useLeaderboard() {
   });
 }
 
-/** Invalide toutes les données dépendant de la progression (après XP/sats gagnés). */
+/** Invalidates all progression-dependent data (after XP/sats gained). */
 export function useInvalidateAll() {
   const qc = useQueryClient();
   return () => {
@@ -163,7 +163,7 @@ export function useInvalidateAll() {
   };
 }
 
-/** Hydrate la session depuis localStorage au démarrage. */
+/** Hydrates the session from localStorage on startup. */
 export function useSessionHydration() {
   const setSession = useBitQuest((s) => s.setSession);
   const markSessionReady = useBitQuest((s) => s.markSessionReady);

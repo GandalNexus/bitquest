@@ -35,7 +35,7 @@ export default async function EditCoursePage({
         </Link>
       </Button>
 
-      {/* === Formulaire du cours === */}
+      {/* === Course form === */}
       <Card>
         <CardHeader>
           <CardTitle>Éditer : {course.title}</CardTitle>
@@ -60,7 +60,7 @@ export default async function EditCoursePage({
         </CardContent>
       </Card>
 
-      {/* === Chapitres du cours === */}
+      {/* === Course chapters === */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">

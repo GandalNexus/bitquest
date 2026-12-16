@@ -10,15 +10,15 @@ const PAGE_SIZE = 25;
 const KINDS = ["QUEST", "COURSE", "BADGE_EARNED"] as const;
 
 /**
- * Page admin : liste globale des Attestations (LOT 37).
+ * Admin page: global list of Attestations (LOT 37).
  *
- * Dédiée aux ops pour :
- *   - monitorer le volume de certifications émises (débit normal ?)
- *   - repérer un user qui triggere anormalement d'Attestations
- *   - croiser avec le volume Certificate émis
+ * Dedicated to ops to:
+ *   - monitor the volume of issued certifications (normal rate?)
+ *   - spot a user triggering abnormally many Attestations
+ *   - cross-check with the issued Certificate volume
  *
- * ADMIN only — pas d'export CSV ici (les attestations sont
- * accessibles chacune via la page apprenant via Prisma studio).
+ * ADMIN only, no CSV export here (attestations are
+ * each reachable via the learner page via Prisma studio).
  */
 export default async function AdminAttestationsPage({
   searchParams,

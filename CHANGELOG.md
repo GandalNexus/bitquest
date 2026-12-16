@@ -5,7 +5,7 @@ All notable changes to BitQuest are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.4.0] — 2026-11-11
+## [0.4.0]: 2026-11-11
 
 Phase 3 BitLab end-to-end + full i18n coverage + email delivery wired.
 Lifts the stack from "foundation" to "demonstrable" for the BitLab
@@ -63,9 +63,9 @@ proof loop and prepares a Wolof locale for community contribution.
   `lnd` profile (opt-in, not started by default). Neutrino backend
   (no bitcoind required), persistent `lnd_data` volume, tlsextradomain
   for Docker network resolution.
-- `scripts/lnd/init-wallet.sh` — idempotent wallet creation via REST
+- `scripts/lnd/init-wallet.sh`, idempotent wallet creation via REST
   (`/v1/genseed` + `/v1/initwallet`).
-- `scripts/lnd/extract-creds.sh` — prints readonly macaroon hex + base64
+- `scripts/lnd/extract-creds.sh`, prints readonly macaroon hex + base64
   tls.cert in `.env` format.
 
 #### Email delivery
@@ -93,7 +93,7 @@ proof loop and prepares a Wolof locale for community contribution.
   / `statusLabels` keep CSS classes only.
 - **Wolof locale skeleton**: `src/i18n/messages/wo.json` with 16
   anchor keys (navigation, auth, common buttons). Remaining keys fall
-  back to FR via `translate()` — empty strings in wo.json are treated
+  back to FR via `translate()`, empty strings in wo.json are treated
   as absent, enabling partial contributions.
 - Language switch cycles `fr → en → wo → fr`.
 
@@ -118,13 +118,13 @@ proof loop and prepares a Wolof locale for community contribution.
   `BitLabProofAttempt`.
 
 ### Docs
-- `docs/PHASE_3_BITLAB.md` — comprehensive reference (JWT, LND,
+- `docs/PHASE_3_BITLAB.md`, comprehensive reference (JWT, LND,
   deep-link protocol, HMAC, audit log, config env, examples).
-- `docs/DOCKER_LND.md` — LND docker compose setup (wallet init,
+- `docs/DOCKER_LND.md`: LND docker compose setup (wallet init,
   credential extraction, troubleshooting, reset).
-- `docs/EMAIL.md` — mailer setup (Resend), config, template details,
+- `docs/EMAIL.md`, mailer setup (Resend), config, template details,
   upgrade path.
-- `docs/I18N_WOLOF.md` — contributor guide (orthography, PR workflow,
+- `docs/I18N_WOLOF.md`, contributor guide (orthography, PR workflow,
   anchor keys, fallback behavior).
 
 ### Tests
@@ -133,7 +133,7 @@ proof loop and prepares a Wolof locale for community contribution.
 - Lint 0 errors (2 pre-existing `performance.now()` warnings in
   MineNonce).
 
-## [0.3.0] — 2026-11-11
+## [0.3.0]: 2026-11-11
 
 Consolidation release. Hardens the stack for production: PostgreSQL + Redis,
 observability, CSRF/roles, admin console, BitLab proof foundation, i18n,
@@ -161,7 +161,7 @@ RGPD soft-delete, and a11y audit.
   admin hard-delete purge endpoint.
 - **Password change** endpoint with session rotation.
 - **Email verification** foundation: one-shot token, `/api/auth/verify-email`,
-  `/api/auth/verification/send` (no SMTP wired yet — URL is logged).
+  `/api/auth/verification/send` (no SMTP wired yet, URL is logged).
 
 #### Admin console
 - Server-gated `/admin` shell with overview dashboard.
@@ -200,8 +200,8 @@ RGPD soft-delete, and a11y audit.
 - Unit coverage grew to **310 tests** across 17 files.
 
 #### Docs
-- `docs/PHASE_3_BITLAB.md` — scope, limits, curl examples.
-- `docs/SECURITY_CHECKLIST.md` — Phase 5.5 preparedness.
+- `docs/PHASE_3_BITLAB.md`, scope, limits, curl examples.
+- `docs/SECURITY_CHECKLIST.md`: Phase 5.5 preparedness.
 - `docs/PHASE_0_REPORT.md`, `docs/SPRINT_1B_SCHEMA_PLAN.md`,
   `docs/LOT_1_DASHBOARD_ACADEMIE.md`.
 - `docs/RELEASE_NOTES_v0.3.md` (this release).
@@ -221,7 +221,7 @@ RGPD soft-delete, and a11y audit.
 - Session cookies are HttpOnly, SameSite=Lax, Secure in production.
 - pino redactions cover `password`, `token`, `authorization`, and cookies.
 
-## [0.2.1] — pre-consolidation
+## [0.2.1]: pre-consolidation
 
 Sprint 1A/1B/1C baseline: dashboard polish, Académie teaser, onboarding
 checklist, deep-link SPA routes, and schema proposal for the data layer.

@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminChallengeUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/challenges/[id] — met à jour un défi. */
+/** PATCH /api/admin/challenges/[id]: updates a challenge. */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -53,8 +53,8 @@ export async function PATCH(
 /**
  * DELETE /api/admin/challenges/[id]
  *
- * Refuse par défaut si des utilisateurs ont déjà validé ce défi. `?force=true`
- * confirme la suppression en cascade (schéma onDelete: Cascade sur
+ * Refuses by default if users already completed this challenge. `?force=true`
+ * confirms the cascade delete (onDelete: Cascade in the schema on
  * DailyChallengeCompletion).
  */
 export async function DELETE(

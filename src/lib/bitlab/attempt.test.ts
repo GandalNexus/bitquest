@@ -1,10 +1,10 @@
 /**
- * Tests unitaires pour `attempt.ts` — LOT 1 intégration unifiée GandalNexus.
+ * Unit tests for `attempt.ts`: LOT 1 unified GandalNexus integration.
  *
- * Mocks `@/lib/db` pour isoler la logique de transition. Vérifie :
- *   - createAttempt : TTL par défaut 2h, override, insert minimal.
+ * Mocks `@/lib/db` to isolate transition logic. Checks:
+ *   - createAttempt: default TTL 2h, override, minimal insert.
  *   - getAttemptForUser : scope userId (anti-IDOR).
- *   - transitionAttempt : machine d'état, expiration, concurrence.
+ *   - transitionAttempt: state machine, expiration, concurrency.
  *   - findLatestActiveAttempt : filtre states + order DESC.
  *   - expireStaleAttempts : batch idempotent.
  */
@@ -131,7 +131,7 @@ describe("getAttemptForUser — anti-IDOR", () => {
     const res = await getAttemptForUser("a1", "u1");
     expect(res).toBeNull();
     const call = dbMock.missionAttempt.findFirst.mock.calls[0][0];
-    // Le where DOIT inclure userId pour empêcher un autre user de sonder.
+    // The where MUST include userId to prevent another user from probing.
     expect(call.where.userId).toBe("u1");
   });
 
@@ -224,7 +224,7 @@ describe("transitionAttempt — machine d'état", () => {
 
   it("transition concurrente : si count=0 renvoie ILLEGAL_TRANSITION (course perdue)", async () => {
     dbMock.missionAttempt.findFirst.mockResolvedValue(baseRow({ state: "PROOF_PENDING" }));
-    // Un autre handler a déjà transité la row entre findFirst et updateMany.
+    // Another handler already transitioned the row between findFirst and updateMany.
     dbMock.missionAttempt.updateMany.mockResolvedValue({ count: 0 });
     const res = await transitionAttempt({
       attemptId: "a1",
@@ -313,7 +313,7 @@ describe("snapshotAttemptResult — LOT 4A", () => {
 
   it("filtre strict : ne trouve pas une attempt avec resultJson déjà rempli (anti-override)", async () => {
     dbMock.missionAttempt.findFirst.mockImplementation(({ where }: { where: { resultJson?: unknown } }) => {
-      // Simule le filtre Prisma `resultJson: null` — si on fournit non-null → aucun match.
+      // Simulates the Prisma `resultJson: null` filter: non-null given → no match.
       if (where.resultJson === null) return Promise.resolve(null); // déjà rempli
       return Promise.resolve(baseRow({ state: "COMPLETED" }));
     });

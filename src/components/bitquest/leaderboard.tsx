@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from "./ui-bits";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/locale-provider";
 
-/* Médailles du top 3 */
+/* Top 3 medals */
 const MEDAL_CLASS: Record<number, string> = {
   1: "text-amber-400",
   2: "text-zinc-300",

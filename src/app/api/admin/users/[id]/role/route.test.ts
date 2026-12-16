@@ -1,16 +1,16 @@
 /**
  * Tests de /api/admin/users/[id]/role (POST).
  *
- * Scénarios :
- *   - 401 si non authentifié.
- *   - 403 si rôle insuffisant (APPRENTICE / EDITOR).
- *   - 400 si Zod invalide (role inconnu).
+ * Scenarios:
+ *   - 401 when unauthenticated.
+ *   - 403 when insufficient role (APPRENTICE / EDITOR).
+ *   - 400 on invalid Zod (unknown role).
  *   - 404 si target introuvable.
- *   - 400 auto-démotion (admin ne peut pas se retirer ADMIN).
- *   - 200 unchanged si target a déjà le rôle demandé.
- *   - 200 succès : target.role mis à jour + token rotés + audit loggé.
+ *   - 400 self-demotion (an admin cannot remove their own ADMIN).
+ *   - 200 unchanged when the target already has the requested role.
+ *   - 200 success: target.role updated + token rotated + audit logged.
  *
- * Mocks : `authenticate` + `db` + `logAdminAction` — zéro réseau, zéro DB.
+ * Mocks: `authenticate` + `db` + `logAdminAction`: zero network, zero DB.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -138,7 +138,7 @@ describe("POST /api/admin/users/[id]/role — métier", () => {
     };
     expect(updateArgs.where.id).toBe(TARGET_USER.id);
     expect(updateArgs.data.role).toBe("EDITOR");
-    // Token roté (différent de l'ancien) et longueur hex non vide.
+    // Token rotated (different from the old one) and non-empty hex length.
     expect(updateArgs.data.token).not.toBe(TARGET_USER.token);
     expect(updateArgs.data.token.length).toBeGreaterThanOrEqual(32);
 

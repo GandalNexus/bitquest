@@ -1,12 +1,12 @@
 /**
- * Tests de /api/admin/courses (POST — création cours).
+ * Tests for /api/admin/courses (POST, course creation).
  *
- * Scénarios :
- *   - 401 non authentifié
- *   - 403 APPRENTICE refusé (EDITOR+ requis)
- *   - 400 Zod invalide (slug non kebab-case)
- *   - 409 slug déjà utilisé
- *   - 201 succès + audit COURSE_CREATE
+ * Scenarios:
+ *   - 401 unauthenticated
+ *   - 403 APPRENTICE refused (EDITOR+ required)
+ *   - 400 invalid Zod (slug not kebab-case)
+ *   - 409 slug already used
+ *   - 201 success + COURSE_CREATE audit
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

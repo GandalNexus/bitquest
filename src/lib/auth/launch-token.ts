@@ -6,33 +6,33 @@ import { PROTOCOL_VERSION } from "@/lib/bitlab/protocol";
 const log = logger("launch-token");
 
 /* ============================================================
- * Launch token GandalNexus — LOT 2 (authentification unifiée).
+ * GandalNexus launch token: LOT 2 (unified authentication).
  *
- * Résout : BitLab ne connaissait pas l'utilisateur BitQuest. Désormais,
- * BitQuest émet un JWT court (60s, single-use) qui identifie l'apprenant.
- * BitLab appelle `/api/auth/verify-launch-token` en server-to-server pour
- * obtenir le profil (pseudo, role) et peut le stocker dans son propre cookie.
+ * Solves: BitLab did not know the BitQuest user. Now BitQuest issues a
+ * short JWT (60s, single-use) identifying the learner.
+ * BitLab calls `/api/auth/verify-launch-token` server-to-server to
+ * get the profile (pseudo, role) and can store it in its own cookie.
  *
- * Sécurité :
- *   - Signé HS256 (BITLAB_LAUNCH_SECRET > BITLAB_JWT_SECRET > CSRF_SECRET).
- *   - TTL 60 secondes : fenêtre d'exploitation très courte.
- *   - Nonce consommé via Redis SET NX EX (anti-replay).
- *   - Versionnement `v` aligné sur le reste du protocole GandalNexus.
- *   - `aud: "bitlab-user"` ≠ `aud: "bitlab"` du mission JWT : empêche
- *     qu'un launch token soit confondu avec un challenge de preuve.
- *   - `iss: "bitquest"` : même émetteur, routage sûr côté BitLab.
+ * Security:
+ *   - Signed HS256 (BITLAB_LAUNCH_SECRET > BITLAB_JWT_SECRET > CSRF_SECRET).
+ *   - TTL 60 seconds: very short exploitation window.
+ *   - Nonce consumed via Redis SET NX EX (anti-replay).
+ *   - `v` versioning aligned with the rest of the GandalNexus protocol.
+ *   - `aud: "bitlab-user"` differs from the mission JWT's `aud: "bitlab"`:
+ *     prevents a launch token from being confused with a proof challenge.
+ *   - `iss: "bitquest"`: same issuer, safe routing on the BitLab side.
  *
- * Ne pas confondre :
- *   - `bitlab/jwt.ts` → challenge de MISSION (lie user+quête+kind à une preuve).
- *   - `launch-token.ts` → identité UTILISATEUR (porte un profil minimal).
+ * Do not confuse:
+ *   - `bitlab/jwt.ts` → MISSION challenge (binds user+quest+kind to a proof).
+ *   - `launch-token.ts` → USER identity (carries a minimal profile).
  * ============================================================ */
 
 /**
- * TTL serré volontairement court : la fenêtre entre
- *   GET /api/bitlab/deep-link → navigateur redirige vers BitLab → BitLab
+ * TTL deliberately kept short: the window between
+ *   GET /api/bitlab/deep-link → browser redirects to BitLab → BitLab
  *   POST /api/auth/verify-launch-token
- * doit tenir dans quelques secondes. 60s laisse de la marge sans ouvrir
- * la porte au replay ou au vol par referrer leak.
+ * must fit within a few seconds. 60s leaves margin without opening
+ * the door to replay or theft via referrer leak.
  */
 const DEFAULT_TTL_SECONDS = 60;
 
@@ -74,8 +74,8 @@ function randomNonce(): string {
 }
 
 /**
- * Émet un launch token signé embarquant l'identité de l'utilisateur.
- * À appeler depuis une route authentifiée uniquement.
+ * Issues a signed launch token carrying the user identity.
+ * Call only from an authenticated route.
  */
 export async function issueLaunchToken(
   profile: LaunchTokenProfile,
@@ -107,11 +107,11 @@ export async function issueLaunchToken(
 }
 
 /**
- * Vérifie un launch token et consomme son nonce. Retourne les claims
- * décodées en cas de succès. Jette une erreur sinon.
+ * Verifies a launch token and consumes its nonce. Returns the decoded
+ * claims on success. Throws an error otherwise.
  *
- * Replay : sans Redis, l'anti-replay est désactivé (dev mono-instance),
- * documenté en log warn.
+ * Replay: without Redis, anti-replay is disabled (single-instance dev),
+ * documented via warn log.
  */
 export async function verifyLaunchToken(token: string): Promise<LaunchTokenClaims> {
   const { payload } = await jwtVerify(token, getSecretBytes(), {
@@ -142,15 +142,15 @@ export async function verifyLaunchToken(token: string): Promise<LaunchTokenClaim
   const redis = await getRedis();
   if (redis) {
     const key = `launch:nonce:${nonce}`;
-    // Fenêtre anti-replay : 10 min (couvre largement les 60s TTL du token
-    // + tolère les retries clients avec backoff).
+    // Anti-replay window: 10 min (widely covers the token's 60s TTL
+    // + tolerates client retries with backoff).
     const result = await redis.set(key, userId, "EX", 600, "NX");
     if (result === null) {
       throw new Error("Launch token déjà consommé (replay bloqué).");
     }
   } else if (isRedisStrict()) {
-    // Fail-closed : en prod, l'absence de Redis = refus. Un launch token
-    // sans vérification anti-replay = fenêtre de replay ouverte.
+    // Fail-closed: in prod, missing Redis = refusal. A launch token
+    // without anti-replay verification = an open replay window.
     log.error({ nonce }, "redis indisponible en mode strict : refus anti-replay");
     throw new Error("Service anti-replay indisponible — réessaie dans quelques secondes.");
   } else {
@@ -174,7 +174,7 @@ export async function verifyLaunchToken(token: string): Promise<LaunchTokenClaim
   };
 }
 
-/** Helper pour les handlers : retourne la réponse d'erreur formatée. */
+/** Helper for handlers: returns the formatted error response. */
 export async function verifyLaunchTokenOrRespond(
   token: string,
 ): Promise<
@@ -193,27 +193,27 @@ export async function verifyLaunchTokenOrRespond(
   }
 }
 
-/** Rend un `exp` serveur côté caller pour header-based TTL. */
+/** Renders the server `exp` on the caller side for header-based TTL. */
 export const LAUNCH_TOKEN_TTL_SECONDS = DEFAULT_TTL_SECONDS;
 
 /* ============================================================
  * SESSION TOKEN GandalNexus (LOT final).
  *
- * Après consommation d'un launch_token (single-use, 60s), BitLab reçoit
- * un `sessionToken` longue durée (2h) qu'il stocke en sessionStorage et
- * utilise pour appeler les endpoints CORS user-scoped de BitQuest (ex.
+ * After consuming a launch_token (single-use, 60s), BitLab receives
+ * a long-lived `sessionToken` (2h) that it stores in sessionStorage and
+ * uses it to call BitQuest user-scoped CORS endpoints (e.g.
  * /api/bitlab/me/attempts).
  *
- * Différences avec le launch_token :
- *   - aud: "bitlab-session" (anti-confusion cryptographique).
- *   - Pas de nonce : usage multiple autorisé.
- *   - TTL 2h : couvre une session de travail typique dans BitLab.
- *   - Pas de replay check côté serveur : la révocation passe par
- *     l'expiration naturelle.
+ * Differences from the launch_token:
+ *   - aud: "bitlab-session" (cryptographic anti-confusion).
+ *   - No nonce: multiple uses allowed.
+ *   - TTL 2h: covers a typical working session in BitLab.
+ *   - No server-side replay check: revocation goes through
+ *     natural expiration.
  *
- * ⚠️ Ce token donne accès en lecture aux données user-scoped de BitQuest.
- * Il ne doit PAS être utilisé pour des mutations (ne passe pas par CSRF).
- * Les endpoints qui l'acceptent doivent être strictement GET + user-scoped.
+ * WARNING: this token grants read access to BitQuest user-scoped data.
+ * It must NOT be used for mutations (it does not go through CSRF).
+ * Endpoints accepting it must be strictly GET + user-scoped.
  * ============================================================ */
 
 const SESSION_TOKEN_TTL_SECONDS = 2 * 60 * 60; // 2h
@@ -227,7 +227,7 @@ export interface SessionTokenClaims {
   v: number;
 }
 
-/** Émet un session token longue durée. Pas de nonce, usage multiple OK. */
+/** Issues a long-lived session token. No nonce, multiple uses OK. */
 export async function issueSessionToken(
   profile: Pick<LaunchTokenProfile, "userId" | "pseudo" | "role">,
   ttlSeconds: number = SESSION_TOKEN_TTL_SECONDS,
@@ -253,7 +253,7 @@ export async function issueSessionToken(
   return { token, expiresAt: new Date(exp * 1000) };
 }
 
-/** Vérifie un session token. Pas de nonce check (usage multiple). */
+/** Verifies a session token. No nonce check (multiple uses). */
 export async function verifySessionToken(token: string): Promise<SessionTokenClaims> {
   const { payload } = await jwtVerify(token, getSecretBytes(), {
     issuer: "bitquest",
@@ -287,7 +287,7 @@ export async function verifySessionToken(token: string): Promise<SessionTokenCla
   };
 }
 
-/** Helper : extrait et vérifie le session token depuis Authorization: Bearer. */
+/** Helper: extracts and verifies the session token from Authorization: Bearer. */
 export async function verifySessionFromRequest(
   req: Request,
 ): Promise<SessionTokenClaims | null> {

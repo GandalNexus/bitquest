@@ -1,20 +1,20 @@
 /**
- * Validation client-side d'un paramètre `returnTo` reçu en query param.
+ * Client-side validation of a `returnTo` parameter received as a query param.
  *
- * Utilisé par la home BitQuest pour détecter un retour SSO BitLab
- * (via `/api/auth/bitlab-sso` quand pas de session). Après login, on
- * renavigue vers la route SSO qui fera la validation stricte d'origine
- * côté serveur (allowlist `BITLAB_ALLOWED_ORIGINS`).
+ * Used by the BitQuest home to detect a BitLab SSO return
+ * (via `/api/auth/bitlab-sso` when there is no session). After login, we
+ * navigate back to the SSO route, which performs strict origin validation
+ * server-side (allowlist `BITLAB_ALLOWED_ORIGINS`).
  *
- * Côté client on fait une validation **défensive minimale** :
- *   - URL parseable
- *   - protocole http(s) uniquement (anti `javascript:`, `data:`, etc.)
- *   - longueur raisonnable (anti ReDoS / abus)
+ * On the client we only do **minimal defensive** validation:
+ *   - parseable URL
+ *   - http(s) protocol only (anti `javascript:`, `data:`, etc.)
+ *   - reasonable length (anti ReDoS / abuse)
  *
- * La vraie allowlist est serveur-side et non reproductible ici
- * (variable d'environnement). On ne refuse pas des URLs inconnues : on
- * laisse le serveur trancher. Le point important est qu'on n'exécute
- * aucune URL dangereuse en `window.location.href`.
+ * The real allowlist is server-side and cannot be reproduced here
+ * (environment variable). We do not reject unknown URLs: we
+ * let the server decide. The important point is that we never execute
+ * a dangerous URL in `window.location.href`.
  */
 
 const MAX_RETURN_TO_LENGTH = 2048;
@@ -32,9 +32,9 @@ export function isSafeReturnTo(raw: unknown): raw is string {
 }
 
 /**
- * Construit l'URL de rebond SSO à utiliser après login réussi.
- * Chemin relatif → navigue sur BitQuest, puis BitQuest redirige vers
- * BitLab (ou ailleurs, selon l'allowlist serveur).
+ * Builds the SSO bounce URL to use after a successful login.
+ * Relative path → navigates to BitQuest, then BitQuest redirects to
+ * BitLab (or elsewhere, per the server allowlist).
  */
 export function buildBitlabSsoRedirectUrl(returnTo: string): string {
   const params = new URLSearchParams({ returnTo });

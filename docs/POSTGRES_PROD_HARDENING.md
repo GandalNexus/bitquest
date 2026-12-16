@@ -1,4 +1,4 @@
-# PostgreSQL production hardening — BitQuest
+# PostgreSQL production hardening: BitQuest
 
 **Date**: 2026-11-26
 **Companion file**: [`docker-compose.prod.yml`](../docker-compose.prod.yml)
@@ -42,7 +42,7 @@ and store it twice offsite (password manager + encrypted backup).
 
 ### 1.2 Never commit a secret
 
-- `.env.prod` must stay out of git — already covered by `.env*` in
+- `.env.prod` must stay out of git, already covered by `.env*` in
   `.gitignore`, but double-check with `git check-ignore .env.prod`.
 - No secret in CI logs : use masked variables in your runner.
 - No secret in shell history : prefix with a space or use a one-shot
@@ -79,7 +79,7 @@ docker compose -f docker-compose.prod.yml ps --format "{{.Name}} {{.Ports}}"
 ```
 
 If you see `0.0.0.0:5432->5432/tcp` anywhere, abort and fix the compose
-file — your DB is being scanned by Shodan already.
+file, your DB is being scanned by Shodan already.
 
 ### 2.2 App : loopback-only, reverse proxy in front
 
@@ -159,7 +159,7 @@ docker compose -f docker-compose.prod.yml exec postgres \
 
 ### 3.2 Migrations
 
-`prisma migrate deploy` creates tables + indexes — it needs the
+`prisma migrate deploy` creates tables + indexes, it needs the
 superuser (or at minimum `CREATEDB` + ownership). Run migrations as the
 superuser, then rotate the app connection back to `POSTGRES_APP_USER` :
 
@@ -187,7 +187,7 @@ DATABASE_URL=postgresql://user:pwd@host:5432/db?sslmode=require&connect_timeout=
 ```
 
 For managed providers (Neon, Supabase, Aiven, RDS…) `sslmode=verify-full`
-is preferred — add `sslrootcert=/path/to/ca.pem` and bundle the CA inside
+is preferred, add `sslrootcert=/path/to/ca.pem` and bundle the CA inside
 the container image.
 
 ---
@@ -232,7 +232,7 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml \
 This writes `backups/bitquest-<utc-timestamp>.dump.gz` every day at
 03:15 UTC and keeps the last `BACKUP_RETENTION` files (default 14).
 
-### 6.1 Offsite copy — not optional
+### 6.1 Offsite copy: not optional
 
 The container keeps backups on the SAME DISK as the DB. If the host
 dies, the backups die with it. Add an offsite copy :
@@ -318,7 +318,7 @@ Run this before announcing the service :
 
 ```bash
 #!/usr/bin/env bash
-# ops/preflight.sh — run from the prod host.
+# ops/preflight.sh: run from the prod host.
 set -euo pipefail
 
 echo "[1] Compose services healthy"
@@ -370,7 +370,7 @@ echo "✅ all checks passed"
 | App env secrets | optional (fallback in-memory) | validated at boot, refuse to start if weak |
 | CORS | permissive fallback | strict allow-list required |
 | Backups | manual | daily container cron + offsite |
-| HTTPS | — | reverse proxy + HSTS |
-| Monitoring | — | `/api/health` + Sentry + uptime |
+| HTTPS | n/a | reverse proxy + HSTS |
+| Monitoring | n/a | `/api/health` + Sentry + uptime |
 
 Keep both files in sync in intent but **never** swap one for the other.

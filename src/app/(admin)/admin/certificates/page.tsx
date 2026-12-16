@@ -9,14 +9,14 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 25;
 
 /**
- * Page admin : liste globale des Certificates émis (LOT 60).
+ * Admin page: global list of issued Certificates (LOT 60).
  *
- * Dédiée aux ops pour :
- *   - vérifier le débit d'émission certificats (indicateur usage réel).
- *   - repérer un user qui triggere anormalement d'exports.
- *   - croiser avec /admin/attestations (parent).
+ * Dedicated to ops to:
+ *   - check the certificate issuance rate (real usage indicator).
+ *   - spot a user triggering abnormally many exports.
+ *   - cross-check with /admin/attestations (parent).
  *
- * ADMIN only. Pas d'édition — Certificate.format = "JSON_V1" est
+ * ADMIN only. No editing: Certificate.format = "JSON_V1" is
  * immuable (idempotence via unique(attestationId, format)).
  */
 export default async function AdminCertificatesPage({

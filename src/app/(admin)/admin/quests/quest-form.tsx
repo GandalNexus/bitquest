@@ -23,7 +23,7 @@ interface QuestInitial {
 }
 
 /**
- * Formulaire d'édition des métadonnées d'une quête. Le `code` est en
+ * Form editing a quest's metadata. The `code` is
  * lecture seule (identifiant public immuable).
  */
 export function QuestForm({ initial }: { initial: QuestInitial }) {

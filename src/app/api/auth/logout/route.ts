@@ -4,12 +4,12 @@ import { buildClearCsrfCookie } from "@/lib/auth/csrf";
 import crypto from "crypto";
 
 /**
- * Déconnecte la session courante :
- * - rote le `User.token` (le cookie / les headers ne sont plus valides),
- * - supprime les cookies `bq_session` (HttpOnly) et `bq_csrf` (readable).
+ * Logs out the current session:
+ * - rotates `User.token` (cookie / headers become invalid),
+ * - clears the `bq_session` (HttpOnly) and `bq_csrf` (readable) cookies.
  *
- * Idempotent : toujours 200 même si aucune session n'est trouvée.
- * NB : exempt de CSRF — un attaquant qui déconnecte n'exfiltre rien.
+ * Idempotent: always 200 even when no session is found.
+ * NB: CSRF-exempt, an attacker who logs someone out exfiltrates nothing.
  */
 export async function POST(req: Request) {
   const user = await authenticate(req);

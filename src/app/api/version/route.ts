@@ -6,21 +6,21 @@ import {
 } from "@/lib/certificates/schnorr";
 
 /**
- * GET /api/version — endpoint public d'auto-découverte (LOT 44).
+ * GET /api/version: public self-discovery endpoint (LOT 44).
  *
- * Expose les versions de protocole + release pour permettre aux
- * clients tiers (BitLab, Nostr relay future, portfolio verifier) de :
- *   - détecter l'instance BitQuest (hostname, issuer).
- *   - vérifier la compatibilité de leur contrat (protocolVersion).
- *   - afficher le release déployé pour le support ops.
+ * Exposes the protocol versions + release so third-party clients
+ * (BitLab, future Nostr relay, portfolio verifier) can:
+ *   - detect the BitQuest instance (hostname, issuer).
+ *   - check their contract compatibility (protocolVersion).
+ *   - display the deployed release for ops support.
  *
- * Sécurité :
- *   - Public (pas d'auth), pas de rate-limit dédié (lecture statique).
- *   - Ne divulgue aucun secret.
- *   - Les champs sont des constantes build-time, pas de requête DB.
+ * Security:
+ *   - Public (no auth), no dedicated rate limit (static read).
+ *   - Discloses no secret.
+ *   - Fields are build-time constants, no DB query.
  */
 export function GET(): Response {
-  // LOT 71 : expose la pubkey Schnorr de l'instance si configurée.
+  // LOT 71: expose the instance Schnorr pubkey when configured.
   // Format BIP-340 x-only 32B hex → compatible NIP-19 npub/hex.
   const schnorrEnabled = hasInstanceSchnorrKey();
   return jsonWithProtocolVersion({

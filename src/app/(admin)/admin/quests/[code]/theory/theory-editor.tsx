@@ -15,8 +15,8 @@ interface Section {
 const EMPTY_SECTION: Section = { title: "", body: "", keypoints: [] };
 
 /**
- * Éditeur des sections théoriques d'une quête. Le serveur remplace
- * l'intégralité du tableau à chaque save (PATCH bulk) — pas d'édition
+ * Editor of a quest's theory sections. The server replaces
+ * the whole array on every save (bulk PATCH): no incremental editing.
  * granulaire par section.
  */
 export function TheoryEditor({
@@ -95,7 +95,7 @@ export function TheoryEditor({
   const onSave = async () => {
     setError(null);
     setSaved(false);
-    // Nettoyage client-side : supprime les keypoints vides pour éviter les 400 Zod
+    // Client-side cleanup: drop empty keypoints to avoid Zod 400s
     const cleaned = sections.map((s) => ({
       ...s,
       keypoints: s.keypoints.map((k) => k.trim()).filter((k) => k.length > 0),

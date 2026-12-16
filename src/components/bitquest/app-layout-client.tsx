@@ -8,16 +8,16 @@ import { AuthScreen } from "./auth-screen";
 import { LoadingState } from "./ui-bits";
 
 /**
- * Wrapper partagé pour les pages de l'app connectée (hors / qui garde sa propre version SPA).
- * - Hydrate la session depuis localStorage.
- * - Affiche AuthScreen si pas de session.
- * - Charge le profil utilisateur (useMe).
- * - Enveloppe les pages dans AppShell (header, nav, footer).
+ * Shared wrapper for the logged-in app pages (/ keeps its own SPA version).
+ * - Hydrates the session from localStorage.
+ * - Shows AuthScreen when there is no session.
+ * - Loads the user profile (useMe).
+ * - Wraps pages in AppShell (header, nav, footer).
  *
- * `ThemeProvider` et `QueryClientProvider` sont désormais fournis par
- * `src/app/providers.tsx` (monté dans le layout racine). Les isoler
- * là-haut évite le warning React « Encountered a script tag… » émis
- * par le `<script>` anti-FOUC de next-themes quand ThemeProvider vit
+ * `ThemeProvider` and `QueryClientProvider` are now provided by
+ * `src/app/providers.tsx` (mounted in the root layout). Isolating them
+ * up there avoids the React "Encountered a script tag..." warning emitted
+ * by next-themes' anti-FOUC `<script>` when ThemeProvider lives
  * sous un boundary `"use client"`.
  */
 function AppGate({ children }: { children: ReactNode }) {

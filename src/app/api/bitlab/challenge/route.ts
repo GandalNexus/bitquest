@@ -11,15 +11,15 @@ import { bitlabChallengeSchema, parseJsonBody } from "@/lib/validation/schemas";
 import { jsonWithProtocolVersion } from "@/lib/bitlab/response";
 
 /**
- * POST /api/bitlab/challenge — émet un JWT signé qui autorise l'apprenant
- * à soumettre une preuve de mission pour (questCode, kind) sous 1 heure.
+ * POST /api/bitlab/challenge: emits a signed JWT allowing the learner
+ * to submit a mission proof for (questCode, kind) within 1 hour.
  *
- * Le JWT contient un nonce aléatoire qui sera consommé par /api/bitlab/proof,
- * rendant chaque JWT utilisable une seule fois.
+ * The JWT carries a random nonce consumed by /api/bitlab/proof,
+ * making each JWT usable exactly once.
  */
 export async function POST(req: Request) {
-  // Rate-limit IP AVANT auth : protège contre DoS non-authentifié
-  // (ratio × 4 par rapport au rate-limit userId pour tolérer NAT/famille/école).
+  // IP rate limit BEFORE auth: protects against unauthenticated DoS
+  // (4x the userId rate limit ratio to tolerate NAT/family/school).
   if (!(await rateLimit(`bitlab-challenge-ip:${clientIp(req)}`, 120, 60_000))) {
     return jsonWithProtocolVersion(
       { error: "Trop de requêtes depuis cette IP." },
@@ -43,16 +43,16 @@ export async function POST(req: Request) {
   if (!parsed.ok) return parsed.response;
   const { questCode, kind, attemptId: attemptIdInput } = parsed.data;
 
-  // Vérifie que la quête existe (évite les JWT pour des quêtes fantômes).
+  // Check the quest exists (avoids JWTs for ghost quests).
   const quest = await db.quest.findUnique({ where: { code: questCode }, select: { id: true } });
   if (!quest) {
     return jsonWithProtocolVersion({ error: "Quête inconnue." }, { status: 404 });
   }
 
-  // Résolution de l'attemptId : explicite via query, sinon dernière tentative
-  // active pour ce (user, quest, kind) — compat ascendante avec BitLab non
-  // encore patché. Si aucune tentative, le flux continue (traçabilité non
-  // enforced sur cette route, seule /deep-link crée une row).
+  // attemptId resolution: explicit via query, else the latest active
+  // attempt for this (user, quest, kind): backward compatible with
+  // unpatched BitLab. Without any attempt the flow continues (tracking
+  // not enforced on this route, only /deep-link creates a row).
   let attemptId: string | undefined;
   if (attemptIdInput) {
     const row = await getAttemptForUser(attemptIdInput, user.id);
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       );
     }
     attemptId = row.id;
-    // Transition souple : si déjà IN_PROGRESS on ne retransite pas.
+    // Soft transition: if already IN_PROGRESS, do not re-transition.
     if (row.state === "CREATED") {
       await transitionAttempt({
         attemptId: row.id,

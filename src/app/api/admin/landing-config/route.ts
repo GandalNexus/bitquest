@@ -17,7 +17,7 @@ const DEFAULTS = {
   verifyUrl: "https://www.bitquest.gandalnexus.xyz/verify",
 };
 
-/** GET /api/admin/landing-config — lit la config landing (ADMIN). */
+/** GET /api/admin/landing-config: reads the landing config (ADMIN). */
 export async function GET(req: Request) {
   const auth = await requireRole(req, "ADMIN");
   if (!auth.ok) return auth.response;
@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   return Response.json({ ok: true, config: row });
 }
 
-/** PATCH /api/admin/landing-config — met à jour la config landing (ADMIN + CSRF). */
+/** PATCH /api/admin/landing-config: updates the landing config (ADMIN + CSRF). */
 export async function PATCH(req: Request) {
   const guard = await requireRoleAndCsrf(req, "ADMIN");
   if (!guard.ok) return guard.response;
@@ -40,9 +40,9 @@ export async function PATCH(req: Request) {
   if (!parsed.ok) return parsed.response;
   const raw = parsed.data;
 
-  // Les champs optionnels validés comme chaîne (y compris "") sont convertis
-  // en `null` avant persistance. La landing masque le slot UI quand c'est
-  // null — pas de lien mort, pas de bouton vide.
+  // Optional fields validated as string (including "") are converted
+  // to `null` before persistence. The landing hides the UI slot when it is
+  // null: no dead link, no empty button.
   const data = {
     bitquestUrl: raw.bitquestUrl,
     bitlabUrl: raw.bitlabUrl,

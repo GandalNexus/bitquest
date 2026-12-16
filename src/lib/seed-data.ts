@@ -1,7 +1,7 @@
 /**
- * BitQuest — Données pédagogiques de seed.
- * Contenu 100 % français, techniquement exact : 11 quêtes, 15 badges, 8 bots du classement.
- * Aucune dépendance : consommé par le script de seed Prisma.
+ * BitQuest educational seed data.
+ * 100% French content, technically accurate: 11 quests, 15 badges, 8 leaderboard bots.
+ * No dependency: consumed by the Prisma seed script.
  */
 
 export interface TheorySection {
@@ -13,10 +13,10 @@ export interface TheorySection {
 export interface QuizSeed {
   type: "MCQ" | "TRUE_FALSE";
   question: string;
-  options: string[]; // 4 options pour MCQ, [] pour TRUE_FALSE
-  correctIndex?: number; // pour MCQ (0-3)
-  correctBool?: boolean; // pour TRUE_FALSE
-  explanation: string; // feedback pédagogique affiché après réponse
+  options: string[]; // 4 options for MCQ, [] for TRUE_FALSE
+  correctIndex?: number; // for MCQ (0-3)
+  correctBool?: boolean; // for TRUE_FALSE
+  explanation: string; // educational feedback shown after the answer
 }
 
 export interface QuestSeed {
@@ -25,8 +25,8 @@ export interface QuestSeed {
   order: number;
   title: string;
   subtitle: string;
-  description: string; // 1 phrase pour la carte des quêtes
-  intro: string; // 2 paragraphes : contexte + objectifs pédagogiques
+  description: string; // 1 sentence for the quest card
+  intro: string; // 2 paragraphs: context + learning goals
   requiredLevel: number;
   xpReward: number;
   satsReward: number;
@@ -40,17 +40,17 @@ export interface QuestSeed {
     | "multisig_sign"
     | "taproot_tweak";
   missionConfig: Record<string, unknown>;
-  missionBrief: string; // consigne de la mission pratique
-  missionHint: string; // indice
-  theorySections: TheorySection[]; // EXACTEMENT 3 sections
-  quiz: QuizSeed[]; // EXACTEMENT 4 questions
+  missionBrief: string; // practical mission instruction
+  missionHint: string; // hint
+  theorySections: TheorySection[]; // EXACTLY 3 sections
+  quiz: QuizSeed[]; // EXACTLY 4 questions
 }
 
 export interface BadgeSeed {
   code: string;
   name: string;
   description: string;
-  icon: string; // nom d'icône lucide-react en camelCase
+  icon: string; // lucide-react icon name in camelCase
   rarity: "COMMON" | "RARE" | "EPIC";
   conditionType:
     "QUEST_COMPLETE" | "QUEST_COUNT" | "TRACK_COMPLETE" | "STREAK" | "LEVEL" | "SATS_TOTAL" | "PERFECT_QUIZ";

@@ -6,7 +6,7 @@ import { LocaleProvider } from "@/i18n/locale-provider";
 import { getServerLocale } from "@/i18n/server";
 import { Providers } from "./providers";
 
-/* Charte BitQuest : Orbitron (display & logos) + Exo 2 (texte courant) */
+/* BitQuest type chart: Orbitron (display & logos) + Exo 2 (body text) */
 const orbitron = Orbitron({
   variable: "--font-orbitron",
   subsets: ["latin"],

@@ -9,10 +9,10 @@ import { CascadeProgressSection } from "./cascade-progress";
 export const dynamic = "force-dynamic";
 
 /**
- * Admin — Review IA v2.
+ * Admin: AI review v2.
  *
  * Interface brief-driven : mode + sujet + options → Claude → draft.
- * Les cours sont chargés server-side pour alimenter le picker.
+ * Courses are loaded server-side to feed the picker.
  */
 export default async function AIReviewPage() {
   const [pending, history, courses] = await Promise.all([

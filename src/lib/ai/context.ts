@@ -1,5 +1,5 @@
 /**
- * Collecte la taxonomie courante par type pour alimenter les prompts.
+ * Collects the current taxonomy per type to feed the generation prompts.
  */
 import { db } from "@/lib/db";
 import type { DraftType } from "./schemas";

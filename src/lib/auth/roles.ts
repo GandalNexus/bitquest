@@ -2,14 +2,14 @@ import { authenticate, unauthorized } from "@/lib/bitquest/session";
 import type { User } from "@prisma/client";
 
 /* ============================================================
- * Rôles utilisateur BitQuest.
+ * BitQuest user roles.
  *
- * Hiérarchie : APPRENTICE < EDITOR < ADMIN.
- * Un utilisateur avec un rôle N a implicitement tous les droits
- * des rôles < N (hasAtLeastRole).
+ * Hierarchy: APPRENTICE < EDITOR < ADMIN.
+ * A user with role N implicitly has all the rights of roles
+ * < N (hasAtLeastRole).
  *
- * Stockés en String dans Prisma (SQLite compat) avec une valeur
- * par défaut APPRENTICE au niveau du schéma.
+ * Stored as String in Prisma (SQLite compat) with an APPRENTICE default
+ * value at the schema level.
  * ============================================================ */
 
 export const ROLES = ["APPRENTICE", "EDITOR", "ADMIN"] as const;
@@ -25,28 +25,28 @@ export function isRole(value: unknown): value is Role {
   return typeof value === "string" && (ROLES as readonly string[]).includes(value);
 }
 
-/** Normalise une valeur potentiellement inconnue vers un rôle (APPRENTICE par défaut). */
+/** Normalizes a potentially unknown value to a role (APPRENTICE by default). */
 export function normalizeRole(value: unknown): Role {
   return isRole(value) ? value : "APPRENTICE";
 }
 
-/** Vrai si `actual` est au moins aussi élevé que `required` dans la hiérarchie. */
+/** True if `actual` is at least as high as `required` in the hierarchy. */
 export function hasAtLeastRole(actual: Role | string | null | undefined, required: Role): boolean {
   const a = isRole(actual) ? actual : "APPRENTICE";
   return ROLE_RANK[a] >= ROLE_RANK[required];
 }
 
-/* ============ Helpers côté route ============ */
+/* ============ Route-side helpers ============ */
 
-/** 403 Forbidden : rôle insuffisant pour l'action. */
+/** 403 Forbidden: role insufficient for the action. */
 export function forbidden(message = "Accès refusé : rôle insuffisant."): Response {
   return Response.json({ error: message }, { status: 403 });
 }
 
 /**
- * Charge l'utilisateur authentifié et vérifie son rôle.
- * - Pas de session → `{ ok:false, response: 401 }`.
- * - Rôle insuffisant → `{ ok:false, response: 403 }`.
+ * Loads the authenticated user and checks their role.
+ * - No session → `{ ok:false, response: 401 }`.
+ * - Insufficient role → `{ ok:false, response: 403 }`.
  * - OK → `{ ok:true, user }`.
  */
 export async function requireRole(

@@ -1,4 +1,4 @@
-# Docker development environment — BitQuest
+# Docker development environment: BitQuest
 
 > This document describes the reproducible development environment for BitQuest,
 > based on Docker. Since Phase 0.4, the primary database is
@@ -240,7 +240,7 @@ ships its native binary as a set of **platform-specific optional
 dependencies** (`lightningcss-darwin-x64`, `lightningcss-linux-x64-gnu`,
 etc.). npm 10 has a long-standing bug where, on `npm ci`, it sometimes
 installs **only the current platform's** optional binary and skips the
-others — even though the lockfile lists all nine of them. When macOS
+others, even though the lockfile lists all nine of them. When macOS
 runs `npm ci` and the resulting `node_modules` ends up inside the Linux
 container's named volume, the Linux binary is missing and PostCSS
 cannot load Tailwind.
@@ -287,11 +287,11 @@ binaries as explicit root-level `optionalDependencies` in `package.json`
 (not just transitive via `lightningcss`). This is critical because
 `npm install --no-save` creates "orphan" packages that npm **actively
 prunes** on any subsequent npm operation (including the implicit ones
-triggered by `npx next dev`) — that's why the fast-fix above comes
+triggered by `npx next dev`), that's why the fast-fix above comes
 back broken after a few minutes if the dep isn't declared at root.
 
 On macOS the non-matching binaries (`lightningcss-linux-*`,
-`lightningcss-win32-*`) are declared but skipped at install time —
+`lightningcss-win32-*`) are declared but skipped at install time -
 zero disk cost on the host. On the Linux container the matching
 binary is installed and preserved. A matching `.npmrc` with
 `include=optional` reinforces this.

@@ -60,7 +60,7 @@ returns 422 and the mailer will log `domain not verified`.
 `src/lib/mail/templates.ts:verificationEmailTemplate` returns
 `{ to, subject, html, text }`:
 
-- **Subject**: "Verify your address — BitQuest"
+- **Subject**: "Verify your address, BitQuest"
 - **HTML**: dark-mode cards with CTA button (inline styles,
   Gmail/Outlook compatible)
 - **Text**: plain version with URL only, for email clients without
@@ -71,9 +71,9 @@ injection in the user name.
 
 ## Tests
 
-- `src/lib/mail/mailer.test.ts` — 11 tests: provider dispatch, Bearer,
+- `src/lib/mail/mailer.test.ts`, 11 tests: provider dispatch, Bearer,
   fallback to none if API key missing, Resend 422 error, fetch rejected
-- `src/lib/mail/templates.test.ts` — 4 tests: pseudo/url included,
+- `src/lib/mail/templates.test.ts`, 4 tests: pseudo/url included,
   HTML escaping (XSS prevention on pseudo + URL)
 
 ## Logs
@@ -104,4 +104,4 @@ SMTP_URL=smtps://user:pass@smtp.example.com:465
 ```
 
 The existing tests verify that the `MAIL_PROVIDER` enum tolerates
-unknown providers by falling back to `none` — no regression risk.
+unknown providers by falling back to `none`, no regression risk.

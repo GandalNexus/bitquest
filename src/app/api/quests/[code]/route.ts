@@ -19,7 +19,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
   const theorySections = JSON.parse(quest.theorySections || "[]");
   const missionConfig = JSON.parse(quest.missionConfig || "{}");
 
-  // Sanitize : jamais les bonnes réponses côté client
+  // Sanitize: never send correct answers to the client
   return Response.json({
     quest: {
       code: quest.code,

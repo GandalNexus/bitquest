@@ -1,14 +1,14 @@
 /**
- * Tests e2e du flow SSO complet BitQuest → BitLab (LOT 11).
+ * E2E tests for the full BitQuest → BitLab SSO flow (LOT 11).
  *
- * Verrouille l'enchaînement :
- *   1. GET /api/auth/bitlab-sso (BitLab déclenche le SSO)
- *   2. BitQuest émet un launch_token signé, redirige vers returnTo
- *   3. POST /api/auth/verify-launch-token (BitLab consomme le token)
- *   4. User authentifié + session token émis
+ * Locks in the sequence:
+ *   1. GET /api/auth/bitlab-sso (BitLab triggers the SSO)
+ *   2. BitQuest emits a signed launch_token, redirects to returnTo
+ *   3. POST /api/auth/verify-launch-token (BitLab consumes the token)
+ *   4. Authenticated user + session token issued
  *
- * Isole des tests unitaires existants (return-to.test.ts, launch-token.test.ts,
- * route.test.ts) : vérifie que les artefacts s'imbriquent correctement.
+ * Isolated from the existing unit tests (return-to.test.ts, launch-token.test.ts,
+ * route.test.ts): verifies the artifacts fit together correctly.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -62,8 +62,8 @@ afterEach(() => {
 });
 
 /**
- * Extrait le launch_token d'une URL de redirect Location.
- * `null` si absent (cas pas de session).
+ * Extracts the launch_token from a redirect Location URL.
+ * `null` when absent (no-session case).
  */
 function tokenFromLocation(location: string | null): string | null {
   if (!location) return null;
@@ -73,7 +73,7 @@ function tokenFromLocation(location: string | null): string | null {
 
 describe("SSO end-to-end : handshake → verify", () => {
   it("chaîne complète : avec session BitQuest → user BitLab authentifié", async () => {
-    // Étape 1 : BitLab déclenche le SSO, BitQuest détecte la session.
+    // Step 1: BitLab triggers the SSO, BitQuest detects the session.
     authenticateMock.mockResolvedValue(USER);
     const returnTo = "http://localhost:3001/bitlab";
     const ssoRes = await ssoGET(
@@ -87,7 +87,7 @@ describe("SSO end-to-end : handshake → verify", () => {
     const launchToken = tokenFromLocation(ssoRes.headers.get("location"));
     expect(launchToken).toBeTruthy();
 
-    // Étape 2 : BitLab POST le token à verify-launch-token.
+    // Step 2: BitLab POSTs the token to verify-launch-token.
     dbMock.user.findUnique.mockResolvedValue(USER);
     const verifyRes = await verifyPOST(
       new Request("http://localhost/api/auth/verify-launch-token", {
@@ -132,8 +132,8 @@ describe("SSO end-to-end : handshake → verify", () => {
   });
 
   it("token déjà consommé : second verify échoue (anti-replay)", async () => {
-    // Nécessite Redis pour l'anti-replay. getRedisMock → null →
-    // fallback sans anti-replay (dev). Ce test documente la limite.
+    // Requires Redis for anti-replay. getRedisMock returns null:
+    // fallback without anti-replay (dev). This test documents the limit.
     authenticateMock.mockResolvedValue(USER);
     const ssoRes = await ssoGET(
       new Request(
@@ -157,9 +157,9 @@ describe("SSO end-to-end : handshake → verify", () => {
     );
     expect(r1.status).toBe(200);
 
-    // Second verify : sans Redis, le token est encore accepté
-    // (anti-replay désactivé). Ce test documente ce comportement — en
-    // prod Redis est requis pour bloquer le replay.
+    // Second verify: without Redis the token is still accepted
+ // (anti-replay disabled). This test documents that behavior: in
+ // prod Redis is required to block the replay.
     const r2 = await verifyPOST(
       new Request("http://localhost/api/auth/verify-launch-token", {
         method: "POST",
@@ -170,8 +170,8 @@ describe("SSO end-to-end : handshake → verify", () => {
         body: JSON.stringify({ token: launchToken }),
       }),
     );
-    // Sans Redis actif, second verify passe (limite documentée). Avec
-    // Redis en prod, status serait 400 "nonce déjà consommé".
+    // Without active Redis, the second verify passes (documented limit). With
+ // Redis in prod, the status would be 400 "nonce already consumed".
     expect([200, 400]).toContain(r2.status);
   });
 
@@ -185,6 +185,6 @@ describe("SSO end-to-end : handshake → verify", () => {
       ),
     );
     expect(ssoRes.status).toBe(400);
-    // Pas de token émis → pas de verify à chaîner.
+    // No token issued, so no verify to chain.
   });
 });

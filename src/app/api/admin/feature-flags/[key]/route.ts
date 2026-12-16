@@ -5,19 +5,19 @@ import { parseJsonBody } from "@/lib/validation/schemas";
 import { z } from "zod";
 
 /**
- * PATCH /api/admin/feature-flags/[key] — toggle un FeatureFlag.
+ * PATCH /api/admin/feature-flags/[key]: toggles a FeatureFlag.
  *
- * ADMIN only (pas EDITOR) : les flags protègent des zones à impact
- * produit majeur (lightning.rewards = paiements réels). Pas de CSRF
+ * ADMIN only (not EDITOR): the flags protect areas with major product
+ * impact (lightning.rewards = real payments). No CSRF exemption
  * bypass.
  *
  * Body :
  *   { enabled?: boolean, userIds?: string[] }
  *
- * - `enabled` : flag global (si true → actif pour tous sauf si userIds
- *   sert de canary explicit — comportement laissé à isFeatureEnabled).
- * - `userIds` : liste JSON d'utilisateurs explicitement activés
- *   (canary) — max 100 user IDs.
+ * - `enabled`: global flag (if true, active for everyone unless userIds
+ *   acts as an explicit canary, behavior left to isFeatureEnabled).
+ * - `userIds`: JSON list of explicitly enabled users
+ *   (canary), max 100 user IDs.
  */
 const flagUpdateSchema = z.object({
   enabled: z.boolean().optional(),

@@ -1,11 +1,11 @@
 /**
- * Synchronisation du thème entre BitQuest et BitLab via query param
- * `?theme=dark|light`.
+ * Theme synchronization between BitQuest and BitLab via the query
+ * param `?theme=dark|light`.
  *
- * Les deux apps tournent sur des origins différents (localhost:3000 vs 3001
- * en dev, domaines distincts en prod), donc leur localStorage est cloisonné.
- * Pour éviter l'effet « flash de thème différent » quand l'utilisateur
- * navigue entre les deux, on propage l'état courant dans l'URL.
+ * The two apps run on different origins (localhost:3000 vs 3001 in
+ * dev, distinct domains in prod), so their localStorage is isolated.
+ * To avoid the "wrong theme flash" effect when the user navigates
+ * between the two, we propagate the current state in the URL.
  */
 "use client";
 
@@ -14,9 +14,9 @@ import { useTheme } from "next-themes";
 export type ThemeHint = "dark" | "light";
 
 /**
- * Hook : retourne une fonction `withTheme(url)` qui append `?theme=` courant
- * à une URL cross-origin. Fallback sur `"dark"` tant que next-themes n'a
- * pas résolu (pré-hydratation SSR).
+ * Hook: returns a `withTheme(url)` function that appends the current
+ * `?theme=` to a cross-origin URL. Falls back to `"dark"` until
+ * next-themes has resolved (SSR pre-hydration).
  */
 export function useAppendTheme(): (url: string) => string {
   const { resolvedTheme } = useTheme();
@@ -25,9 +25,10 @@ export function useAppendTheme(): (url: string) => string {
 }
 
 /**
- * ⚠️ `new URL(absolute)` est appelé sans base pour produire une sortie
- * identique SSR/client (évite un mismatch d'hydratation : `new URL` normalise
- * `http://host:3000` en `http://host:3000/`, le fallback string ne le fait pas).
+ * ⚠️ `new URL(absolute)` is called without a base to produce output
+ * identical on SSR/client (avoids a hydration mismatch: `new URL`
+ * normalizes `http://host:3000` into `http://host:3000/`, the string
+ * fallback does not).
  */
 export function appendThemeToUrl(url: string, theme: ThemeHint): string {
   try {
@@ -51,9 +52,9 @@ export function readThemeFromQuery(search: string): ThemeHint | null {
 }
 
 /**
- * Retire le param `theme` de l'URL affichée (sans navigation) après
- * application. Évite la pollution visuelle et les partages d'URL qui
- * figeraient le thème.
+ * Removes the `theme` param from the displayed URL (no navigation)
+ * after applying it. Avoids visual pollution and URL shares that
+ * would freeze the theme.
  */
 export function stripThemeFromUrl(): void {
   if (typeof window === "undefined") return;

@@ -8,7 +8,7 @@ import {
 } from "./schnorr";
 
 const TEST_PRIV =
-  "a".repeat(63) + "1"; // 64 hex chars, arbitraire mais valide
+  "a".repeat(63) + "1"; // 64 hex chars, arbitrary but valid
 
 let originalPriv: string | undefined;
 
@@ -43,9 +43,9 @@ describe("schnorr certificate v2", () => {
   it("canonicalise les clés (payload b64 identique quel que soit l'ordre)", async () => {
     const a = await signCertificateSchnorr({ a: 1, b: 2, c: 3 });
     const b = await signCertificateSchnorr({ c: 3, b: 2, a: 1 });
-    // Le payload b64 (segment 1) doit être identique ; la signature
-    // Schnorr @noble v3 utilise un nonce randomisé par défaut, donc
-    // les sigs diffèrent mais les deux vérifient.
+    // The b64 payload (segment 1) must be identical; @noble v3
+    // Schnorr uses a randomized nonce by default, so signatures
+    // differ but both verify.
     expect(a.split(".")[1]).toBe(b.split(".")[1]);
     const backA = await verifyCertificateSchnorr(a);
     const backB = await verifyCertificateSchnorr(b);
@@ -55,8 +55,8 @@ describe("schnorr certificate v2", () => {
   it("deux signatures du même payload vérifient toutes les deux", async () => {
     const a = await signCertificateSchnorr({ a: 1 });
     const b = await signCertificateSchnorr({ a: 1 });
-    // Schnorr BIP-340 : nonce `aux_rand` randomisé par défaut chez
-    // @noble v3 → signatures distinctes mais toutes deux valides.
+    // Schnorr BIP-340: `aux_rand` nonce randomized by default in
+    // @noble v3 → distinct signatures, both valid.
     await expect(verifyCertificateSchnorr(a)).resolves.toEqual({ a: 1 });
     await expect(verifyCertificateSchnorr(b)).resolves.toEqual({ a: 1 });
   });
@@ -64,7 +64,7 @@ describe("schnorr certificate v2", () => {
   it("rejette une signature altérée", async () => {
     const blob = await signCertificateSchnorr({ a: 1 });
     const parts = blob.split(".");
-    // Flip du dernier nibble de la sig (reste valide hex)
+    // Flip the last nibble of the sig (still valid hex)
     parts[2] = parts[2].slice(0, -1) + (parts[2].slice(-1) === "0" ? "1" : "0");
     await expect(verifyCertificateSchnorr(parts.join("."))).rejects.toThrow(
       /signature/i,
@@ -74,7 +74,7 @@ describe("schnorr certificate v2", () => {
   it("rejette un payload altéré", async () => {
     const blob = await signCertificateSchnorr({ a: 1 });
     const parts = blob.split(".");
-    // Change le payload b64 → signature ne matchera plus
+    // Change the b64 payload → signature no longer matches
     parts[1] =
       parts[1].slice(0, -2) + (parts[1].slice(-2) === "AA" ? "BB" : "AA");
     await expect(verifyCertificateSchnorr(parts.join("."))).rejects.toThrow();

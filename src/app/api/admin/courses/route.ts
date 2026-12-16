@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminCourseCreateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** POST /api/admin/courses — crée un cours (ADMIN). */
+/** POST /api/admin/courses: creates a course (ADMIN). */
 export async function POST(req: Request) {
   const guard = await requireRoleAndCsrf(req, "EDITOR");
   if (!guard.ok) return guard.response;

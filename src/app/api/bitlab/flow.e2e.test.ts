@@ -1,17 +1,17 @@
 /**
- * Tests e2e du flow BitQuest ↔ BitLab — P0.5.
+ * E2E tests for the BitQuest <-> BitLab flow (P0.5).
  *
- * Verrouille les hardenings P0.1–P0.4 en les testant ensemble, pas isolément.
+ * Locks the P0.1-P0.4 hardenings by testing them together, not in isolation.
  *
  * Mocks :
- *   - `@/lib/db` : tables utilisées par les routes BitLab (user, quest,
+ *   - `@/lib/db`: tables used by the BitLab routes (user, quest,
  *     bitLabProof, bitLabProofAttempt).
- *   - `@/lib/cache/redis` : null → fallback in-memory (isolé par test via
- *     clé unique).
- *   - `fetch` global : réponses mempool.space / blockstream.info.
+ *   - `@/lib/cache/redis`: null, so in-memory fallback (per-test isolated via a
+ *     unique key).
+ *   - global `fetch`: mempool.space / blockstream.info responses.
  *
- * Auth : on utilise les headers legacy `x-gn-user-id` + `x-gn-token` pour
- * contourner CSRF (cookie) sans perdre en couverture — la logique CSRF a
+ * Auth: we use the legacy headers `x-gn-user-id` + `x-gn-token` to bypass
+ * CSRF (cookie) without losing coverage: the CSRF logic itself is
  * ses propres tests unitaires.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,9 +28,9 @@ const dbMock = vi.hoisted(() => ({
     updateMany: vi.fn(),
   },
   bitLabProofAttempt: { create: vi.fn().mockResolvedValue({ id: "a" }) },
-  // MissionAttempt (LOT 1) — par défaut, no-op silencieux : l'e2e historique
-  // n'utilise pas d'attemptId, le serveur bascule donc sur findLatestActiveAttempt
-  // qui doit pouvoir retourner null sans casser le flux.
+  // MissionAttempt (LOT 1): silent no-op by default, since the historical e2e
+  // does not use an attemptId, so the server falls back to findLatestActiveAttempt
+  // which must be able to return null without breaking the flow.
   missionAttempt: {
     create: vi.fn().mockResolvedValue({ id: "attempt-mock", expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000) }),
     findFirst: vi.fn().mockResolvedValue(null),
@@ -44,7 +44,7 @@ vi.mock("@/lib/db", () => ({ db: dbMock }));
 const getRedisMock = vi.hoisted(() => vi.fn().mockResolvedValue(null));
 vi.mock("@/lib/cache/redis", () => ({ getRedis: () => getRedisMock(), isRedisStrict: () => false }));
 
-/* ---------- Imports — APRÈS les vi.mock ---------- */
+/* ---------- Imports: AFTER the vi.mock calls ---------- */
 
 import { POST as deepLinkPOST } from "@/app/api/bitlab/deep-link/route";
 import { POST as verifyReturnPOST } from "@/app/api/bitlab/deep-link/verify-return/route";
@@ -128,7 +128,7 @@ afterEach(() => {
 });
 
 /* ============================================================
- * Scénario 1 : deep-link signé v1 → verify-return OK
+ * Scenario 1: signed deep-link v1 leads to verify-return OK
  * ============================================================ */
 
 describe("e2e deep-link v1", () => {
@@ -214,7 +214,7 @@ describe("e2e deep-link v1", () => {
     expect(res.status).toBe(404);
     const body = (await res.json()) as { error: string };
     expect(body.error).toMatch(/Qu[eê]te inconnue/);
-    // Aucune tentative créée pour une quête fantôme.
+    // No attempt created for a ghost quest.
     expect(dbMock.missionAttempt.create).not.toHaveBeenCalled();
   });
 
@@ -267,7 +267,7 @@ describe("e2e deep-link v1", () => {
 });
 
 /* ============================================================
- * Scénario 2 : challenge JWT v1 → proof TX accepté
+ * Scenario 2: challenge JWT v1 leads to an accepted proof TX
  * ============================================================ */
 
 describe("e2e challenge → proof TX", () => {
@@ -287,7 +287,7 @@ describe("e2e challenge → proof TX", () => {
     expect(chBody.ok).toBe(true);
     expect(chBody.protocolVersion).toBe(PROTOCOL_VERSION);
 
-    // 2. Mock mempool : TX confirmée.
+    // 2. mempool mock: TX confirmed.
     const txid = "a".repeat(64);
     globalThis.fetch = vi.fn().mockResolvedValue(
       new Response(
@@ -330,14 +330,14 @@ describe("e2e challenge → proof TX", () => {
 });
 
 /* ============================================================
- * Scénario 3 : JWT v > PROTOCOL_VERSION → rejet 400
+ * Scenario 3: JWT v > PROTOCOL_VERSION leads to a 400 rejection
  * ============================================================ */
 
 describe("e2e proof — anti-downgrade JWT", () => {
   it("rejette une preuve avec un JWT signé en v: PROTOCOL_VERSION + 1", async () => {
     mockQuest("tx-basics");
 
-    // Forge un JWT v=future avec le même secret.
+    // Forges a JWT v=future with the same secret.
     const now = Math.floor(Date.now() / 1000);
     const forged = await new SignJWT({
       v: PROTOCOL_VERSION + 1,
@@ -365,9 +365,9 @@ describe("e2e proof — anti-downgrade JWT", () => {
     expect(res.status).toBe(400);
     const body = (await res.json()) as { error: string };
     expect(body.error).toMatch(/non supportée|version/i);
-    // upsert ne doit pas avoir été appelé.
+    // upsert must not have been called.
     expect(dbMock.bitLabProof.upsert).not.toHaveBeenCalled();
-    // Audit log doit contenir un INVALID_JWT.
+    // Audit log must contain an INVALID_JWT.
     expect(dbMock.bitLabProofAttempt.create).toHaveBeenCalledTimes(1);
     const call = dbMock.bitLabProofAttempt.create.mock.calls[0][0] as {
       data: { outcome: string };
@@ -377,14 +377,14 @@ describe("e2e proof — anti-downgrade JWT", () => {
 });
 
 /* ============================================================
- * Scénario 4 : ADDRESS niveau USED mais funded_txo_count = 0 → 409
+ * Scenario 4: ADDRESS at USED level but funded_txo_count = 0 gives 409
  * ============================================================ */
 
 describe("e2e proof ADDRESS — niveau USED", () => {
   it("rejette avec 409 quand l'adresse n'a jamais été créditée", async () => {
     mockQuest("addr-used", JSON.stringify({ addressVerifyLevel: "USED" }));
 
-    // Challenge d'abord (pour obtenir un JWT valide v1)
+    // Challenge first (to get a valid v1 JWT)
     const chBody = (await (
       await challengePOST(makeReq({ questCode: "addr-used", kind: "ADDRESS" }))
     ).json()) as { token: string };
@@ -420,7 +420,7 @@ describe("e2e proof ADDRESS — niveau USED", () => {
     const body = (await res.json()) as { error: string; fundedTxoCount: number };
     expect(body.fundedTxoCount).toBe(0);
     expect(body.error).toMatch(/jamais créditée/);
-    // upsert ne doit pas avoir eu lieu.
+    // upsert must not have happened.
     expect(dbMock.bitLabProof.upsert).not.toHaveBeenCalled();
     // Audit REJECTED.
     const calls = dbMock.bitLabProofAttempt.create.mock.calls;
@@ -430,17 +430,17 @@ describe("e2e proof ADDRESS — niveau USED", () => {
 
   it("rate-limit IP coupe plusieurs comptes derrière la même IP", async () => {
     mockQuest("tx-basics");
-    // 30 appels userId est la limite ; l'IP limit est 120. On va forcer un
-    // 429 "depuis cette IP" en envoyant 121 requêtes depuis la même IP avec
-    // 4 userIds différents (30 chacun × 4 = 120, le 121e doit être bloqué).
-    // L'auth user dépend du header x-gn-user-id ; on mock findUnique pour
-    // accepter n'importe quel userId du jeu de test.
+    // 30 userId calls is the limit; the IP limit is 120. We force a
+    // 429 "from this IP" by sending 121 requests from the same IP with
+    // 4 different userIds (30 each x 4 = 120, the 121st must be blocked).
+    // User auth depends on the x-gn-user-id header; we mock findUnique to
+    // accept any userId from the test fixture set.
     dbMock.user.findUnique.mockImplementation(() =>
       Promise.resolve({ id: "u-dyn", token: "t-dyn", deletedAt: null }),
     );
 
-    // IP unique à chaque run pour éviter d'hériter d'une bucket in-memory saturée
-    // par un test précédent dans le même process.
+    // Unique IP per run to avoid inheriting an in-memory bucket saturated
+    // by a previous test in the same process.
     const ip = `203.0.113.${Math.floor(Math.random() * 254) + 1}`;
     const make = () =>
       new Request("http://localhost/api/bitlab/challenge", {
@@ -475,7 +475,7 @@ describe("e2e proof ADDRESS — niveau USED", () => {
       await challengePOST(makeReq({ questCode: "addr-format", kind: "ADDRESS" }))
     ).json()) as { token: string };
 
-    // fetch mock pour détecter un appel inattendu.
+    // fetch mock to detect an unexpected call.
     const fetchMock = vi.fn();
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
@@ -497,17 +497,17 @@ describe("e2e proof ADDRESS — niveau USED", () => {
       }),
     );
     expect(res.status).toBe(200);
-    expect(fetchMock).not.toHaveBeenCalled(); // niveau FORMAT = pas d'appel réseau
+    expect(fetchMock).not.toHaveBeenCalled(); // FORMAT level = no network call
   });
 });
 
 /* ============================================================
- * LOT 1 : cycle de vie MissionAttempt (intégration unifiée GandalNexus)
+ * LOT 1: MissionAttempt lifecycle (unified GandalNexus integration)
  *
- * Verrouille : l'ID d'attempt créé par /deep-link voyage dans les claims
- * JWT du challenge et déclenche les bonnes transitions côté /proof. Un
- * replay après COMPLETED renvoie un succès idempotent sans refaire les
- * vérifs réseau.
+ * Locks in: the attempt ID created by /deep-link travels in the challenge
+ * JWT claims and triggers the right transitions on /proof. A replay
+ * after COMPLETED returns an idempotent success without redoing the
+ * network checks.
  * ============================================================ */
 
 describe("e2e MissionAttempt — cycle de vie", () => {
@@ -545,7 +545,7 @@ describe("e2e MissionAttempt — cycle de vie", () => {
   it("challenge propage attemptId dans les claims et transite CREATED → IN_PROGRESS", async () => {
     mockAuthedUser();
     mockQuest("tx-basics");
-    // attempt existe en CREATED → challenge doit transiter.
+    // attempt exists as CREATED, so challenge must transition it.
     const attemptRow = {
       id: "attempt-lot1",
       userId: SESSION_USER_ID,
@@ -574,7 +574,7 @@ describe("e2e MissionAttempt — cycle de vie", () => {
     const body = (await res.json()) as { token: string; attemptId: string };
     expect(body.attemptId).toBe("attempt-lot1");
 
-    // La transition CREATED → IN_PROGRESS doit avoir eu lieu.
+    // The CREATED to IN_PROGRESS transition must have happened.
     const transitionCall = dbMock.missionAttempt.updateMany.mock.calls.find(
       (c) => (c[0] as { data: { state?: string } }).data.state === "IN_PROGRESS",
     );
@@ -586,7 +586,7 @@ describe("e2e MissionAttempt — cycle de vie", () => {
     mockQuest("tx-basics");
     dbMock.missionAttempt.findFirst.mockResolvedValue(null);
 
-    // Challenge avec attemptId inexistant → 404 (route challenge rejette).
+    // Challenge with a nonexistent attemptId: 404 (challenge route rejects).
     const res = await challengePOST(
       makeReq({ questCode: "tx-basics", kind: "TX", attemptId: "ghost" }),
     );
@@ -597,7 +597,7 @@ describe("e2e MissionAttempt — cycle de vie", () => {
     mockAuthedUser();
     mockQuest("tx-basics");
 
-    // 1er appel : attempt CREATED → le challenge émet un JWT avec attemptId.
+    // 1st call: attempt CREATED, the challenge emits a JWT with attemptId.
     const attemptLive = {
       id: "attempt-lot1",
       userId: SESSION_USER_ID,
@@ -624,9 +624,9 @@ describe("e2e MissionAttempt — cycle de vie", () => {
     );
     const chBody = (await chRes.json()) as { token: string };
 
-    // 2e appel : au moment où /proof lit l'attempt, il est déjà COMPLETED
-    // (simulation d'un re-click sur le lien de retour). fetch ne doit PAS
-    // être appelé, bitLabProof.upsert ne doit PAS être appelé.
+    // 2nd call: by the time /proof reads the attempt it is already COMPLETED
+    // (simulating a re-click on the return link). fetch must NOT
+    // be called, and bitLabProof.upsert must NOT be called.
     const completedRow = {
       ...attemptLive,
       state: "COMPLETED",

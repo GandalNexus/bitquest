@@ -7,26 +7,25 @@ import { verificationEmailTemplate } from "@/lib/mail/templates";
 const log = logger("email-verification");
 
 /* ============================================================
- * Email verification — foundation.
+ * Email verification: foundation.
  *
- * Flow :
- *   1. Register génère un verificationToken (hex 32 B)
- *   2. L'URL de vérification est logguée côté serveur en dev (pas de
- *      SMTP wiring — un provider type Resend / SendGrid sera branché
- *      en prod)
- *   3. GET /api/auth/verify?token=xxx (ou POST avec body) valide :
- *      - supprime le token (one-shot)
- *      - met emailVerifiedAt = now
+ * Flow:
+ *   1. Register generates a verificationToken (hex 32 B)
+ *   2. The verification URL is logged server-side in dev (no SMTP wiring,
+ *      a provider such as Resend / SendGrid will be wired up in prod)
+ *   3. GET /api/auth/verify?token=xxx (or POST with body) validates:
+ *      - deletes the token (one-shot)
+ *      - sets emailVerifiedAt = now
  * ============================================================ */
 
-/** Génère un token de vérification cryptographiquement fort (32 bytes → 64 chars hex). */
+/** Generates a cryptographically strong verification token (32 bytes → 64 hex chars). */
 export function generateVerificationToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
 /**
- * URL publique à envoyer par email. En dev : logguée dans la console
- * via le logger pino pour que l'apprenant la clique sans SMTP.
+ * Public URL to send by email. In dev: logged to the console
+ * via the pino logger so the learner can click it without SMTP.
  */
 export function buildVerificationUrl(token: string): string {
   const base = process.env.APP_URL ?? "http://localhost:3000";
@@ -34,10 +33,10 @@ export function buildVerificationUrl(token: string): string {
 }
 
 /**
- * Envoie l'email de vérification avec le token déjà généré. Utilisé à
- * l'inscription (le token est écrit lors de la création du User, on
- * veut juste déclencher l'envoi). Retourne `dispatched` pour signaler
- * si un provider réel a traité le mail.
+ * Sends the verification email with the already-generated token. Used at
+ * registration (the token is written during User creation; we only
+ * want to trigger the sending). Returns `dispatched` to signal
+ * whether a real provider handled the mail.
  */
 export async function sendVerificationEmail(args: {
   email: string;
@@ -60,15 +59,15 @@ export async function sendVerificationEmail(args: {
 }
 
 /**
- * Émet un token de vérification pour un utilisateur enregistré et
- * déclenche l'envoi par email via le provider configuré. Idempotent :
- * écrase un token existant pour invalider les anciens liens.
+ * Issues a verification token for a registered user and triggers the
+ * email sending via the configured provider. Idempotent: overwrites an
+ * existing token to invalidate old links.
  *
- * Retourne `{ url, dispatched }` :
- *   - `url` : URL de vérification (toujours retournée)
- *   - `dispatched` : true si le mailer a bien envoyé, false sinon
- *     (provider=none ou échec). Le caller peut l'utiliser pour afficher
- *     l'URL en dev quand aucun envoi réel n'a eu lieu.
+ * Returns `{ url, dispatched }`:
+ *   - `url`: verification URL (always returned)
+ *   - `dispatched`: true if the mailer actually sent, false otherwise
+ *     (provider=none or failure). The caller can use it to display
+ *     the URL in dev when no real sending occurred.
  */
 export async function issueEmailVerification(
   userId: string,
@@ -109,8 +108,8 @@ export async function issueEmailVerification(
 }
 
 /**
- * Consomme un token de vérification et marque l'email vérifié.
- * Retourne l'userId vérifié, ou null si le token est invalide / déjà consommé.
+ * Consumes a verification token and marks the email as verified.
+ * Returns the verified userId, or null if the token is invalid / already consumed.
  */
 export async function consumeVerificationToken(token: string): Promise<string | null> {
   const user = await db.user.findUnique({

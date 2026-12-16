@@ -3,11 +3,11 @@ import { parseJsonBody, verifyEmailSchema } from "@/lib/validation/schemas";
 import { rateLimit } from "@/lib/bitquest/session";
 
 /**
- * POST /api/auth/verify-email — consomme un token pour valider l'email.
+ * POST /api/auth/verify-email: consumes a token to confirm an email.
  *
- * Rate-limité par IP (pas par user — l'utilisateur n'est pas encore
- * identifié). Toujours 200 en l'absence de match pour éviter d'énumérer
- * les tokens valides.
+ * Rate-limited by IP (not by user, since the user is not yet
+ * identified). Always 200 when nothing matches, to avoid enumerating
+ * valid tokens.
  */
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for") ?? "local";
@@ -20,8 +20,8 @@ export async function POST(req: Request) {
 
   const userId = await consumeVerificationToken(parsed.data.token);
   if (!userId) {
-    // Réponse neutre : pas de distinction entre token inconnu et token déjà consommé
-    // pour éviter l'énumération.
+    // Neutral response: no distinction between an unknown token and an
+    // already-consumed token, to prevent enumeration.
     return Response.json(
       { ok: false, reason: "Token invalide ou expiré." },
       { status: 400 },

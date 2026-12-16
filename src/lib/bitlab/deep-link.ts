@@ -2,31 +2,31 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { PROTOCOL_VERSION } from "./protocol";
 
 /**
- * Protocole deep-link BitQuest ↔ BitLab — Phase 3.
+ * BitQuest ↔ BitLab deep-link protocol: Phase 3.
  *
- * Sender (BitQuest → BitLab) : ouvre BitLab avec les paramètres
- * nécessaires pour pré-cadrer la mission.
+ * Sender (BitQuest → BitLab): opens BitLab with the parameters
+ * needed to pre-frame the mission.
  *
- * Receiver (BitLab → BitQuest) : BitLab redirige l'apprenant vers
- * `returnTo` en appondant `bitlab_result=1&txid=<hex64>` (ou `hash=`).
- * BitQuest détecte ces params au mount, pré-remplit le formulaire,
- * puis nettoie l'URL via `router.replace(pathname)`.
+ * Receiver (BitLab → BitQuest): BitLab redirects the learner back to
+ * `returnTo` with `bitlab_result=1&txid=<hex64>` (or `hash=`)
+ * appended. BitQuest detects these params on mount, pre-fills the form,
+ * then cleans the URL via `router.replace(pathname)`.
  *
- * Signature HMAC optionnelle : quand BITLAB_SIGN_SECRET est configuré,
- * BitQuest signe (v|userId|questCode|kind|network|ts) et attache
- * `sig=<base64url>` + `ts=<unix>` + `v=<version>` à la deep-link.
- * BitLab échoe ces params inchangés à la redirection de retour. Côté
- * réception, BitQuest vérifie la signature + l'âge (max 1h) + la
- * version. Si le secret n'est pas configuré, le flux est inchangé
- * (signature optionnelle).
+ * Optional HMAC signature: when BITLAB_SIGN_SECRET is configured,
+ * BitQuest signs (v|userId|questCode|kind|network|ts) and appends
+ * `sig=<base64url>` + `ts=<unix>` + `v=<version>` to the deep link.
+ * BitLab echoes these params unchanged on the return redirect. On the
+ * receiving side, BitQuest verifies the signature + age (max 1h) +
+ * version. If the secret is not configured, the flow is unchanged
+ * (optional signature).
  *
- * Versionnement (P0.3) :
- *   - Format canonique v1 : `${v}|${userId}|${questCode}|${kind}|${network}|${ts}`.
- *   - Format legacy (sans v) : `${userId}|${questCode}|${kind}|${network}|${ts}`.
- *   - À l'émission : toujours v1.
- *   - À la vérification : essaie v1 puis fallback legacy si `v` est absent
- *     côté params reçus. Les URLs émises avant le bump restent valides
- *     jusqu'à expiration naturelle (TTL 1h).
+ * Versioning (P0.3):
+ *   - Canonical v1 format: `${v}|${userId}|${questCode}|${kind}|${network}|${ts}`.
+ *   - Legacy format (no v): `${userId}|${questCode}|${kind}|${network}|${ts}`.
+ *   - On emission: always v1.
+ *   - On verification: try v1 then legacy fallback if `v` is absent
+ *     in the received params. URLs emitted before the bump stay valid
+ *     until natural expiration (TTL 1h).
  */
 
 export type BitlabDeepLinkKind = "TX" | "BLOCK" | "INVOICE" | "CHANNEL" | "ADDRESS";
@@ -43,9 +43,9 @@ interface CanonicalArgs {
 }
 
 /**
- * Format canonique du payload à signer.
+ * Canonical format of the payload to sign.
  * - v1 : `${v}|${userId}|${questCode}|${kind}|${network}|${ts}`
- * - legacy (v omis) : `${userId}|${questCode}|${kind}|${network}|${ts}`
+ * - legacy (no v): `${userId}|${questCode}|${kind}|${network}|${ts}`
  */
 function canonical(args: CanonicalArgs): string {
   const base = `${args.userId}|${args.questCode}|${args.kind}|${args.network}|${args.ts}`;
@@ -53,9 +53,9 @@ function canonical(args: CanonicalArgs): string {
 }
 
 /**
- * Calcule la signature HMAC-SHA256 base64url du payload canonique.
- * Par défaut, émet au format `v: PROTOCOL_VERSION`. Pour émettre un
- * payload legacy (tests de compat), passer explicitement `v: undefined`.
+ * Computes the base64url HMAC-SHA256 signature of the canonical payload.
+ * By default, emits in `v: PROTOCOL_VERSION` format. To emit a legacy
+ * payload (compat tests), pass `v: undefined` explicitly.
  */
 export function signDeepLinkPayload(args: {
   userId: string;
@@ -64,7 +64,7 @@ export function signDeepLinkPayload(args: {
   network: string;
   ts: number;
   secret: string;
-  /** Version du protocole. Default: PROTOCOL_VERSION courant. */
+  /** Protocol version. Defaults to the current PROTOCOL_VERSION. */
   v?: number;
 }): string {
   const v = "v" in args ? args.v : PROTOCOL_VERSION;
@@ -87,18 +87,18 @@ function compareSignatures(expectedBase64url: string, providedBase64url: string)
 }
 
 /**
- * Vérifie une signature deep-link. Retourne true si la signature est
- * valide ET l'âge inférieur à `MAX_SIG_AGE_SECONDS` ET la version du
- * protocole compatible. Utilise `timingSafeEqual` pour éviter les
+ * Verifies a deep-link signature. Returns true if the signature is
+ * valid AND the age is below `MAX_SIG_AGE_SECONDS` AND the protocol
+ * version is compatible. Uses `timingSafeEqual` to prevent
  * timing attacks.
  *
- * Résolution de la version :
- *   - `v` fourni dans args → vérifie strictement avec cette version
- *     (rejet si `v > PROTOCOL_VERSION`, `v < 1` ou non-entier).
- *   - `v` absent → essaie d'abord le format `PROTOCOL_VERSION` courant,
- *     puis fallback legacy (payload canonique sans préfixe `v`).
- *     Permet la transition pendant la fenêtre d'expiration des URLs
- *     émises avant l'introduction du champ.
+ * Version resolution:
+ *   - `v` provided in args → strictly verify with that version
+ *     (reject if `v > PROTOCOL_VERSION`, `v < 1` or non-integer).
+ *   - `v` absent → first tries the current `PROTOCOL_VERSION` format,
+ *     then legacy fallback (canonical payload without the `v` prefix).
+ *     Enables transition during the expiration window of URLs
+ *     emitted before the field was introduced.
  */
 export function verifyDeepLinkPayload(args: {
   userId: string;
@@ -109,7 +109,7 @@ export function verifyDeepLinkPayload(args: {
   sig: string;
   secret: string;
   nowMs?: number;
-  /** Version lue depuis l'URL/payload. Si absente, essaie courant puis legacy. */
+  /** Version read from the URL/payload. If absent, tries current then legacy. */
   v?: number;
 }): boolean {
   const now = args.nowMs ?? Date.now();
@@ -135,21 +135,21 @@ export function verifyDeepLinkPayload(args: {
     return tryWith(args.v);
   }
 
-  // `v` absent côté URL : tentative versioned courante puis fallback legacy.
+  // `v` absent from the URL: try current versioned check then legacy fallback.
   return tryWith(PROTOCOL_VERSION) || tryWith(undefined);
 }
 
 export interface DeepLinkOptions {
-  /** URL de base (ex. https://bitlab.example/mission). */
+  /** Base URL (e.g. https://bitlab.example/mission). */
   base: string;
   questCode: string;
   kind: BitlabDeepLinkKind;
   network: string;
-  /** URL absolue à laquelle BitLab renvoie l'apprenant. */
+  /** Absolute URL to which BitLab sends the learner back. */
   returnTo: string;
   /**
-   * Paramètres additionnels (missionConfig, nonce de corrélation, …).
-   * Les valeurs undefined sont ignorées.
+   * Additional parameters (missionConfig, correlation nonce, ...).
+   * undefined values are ignored.
    */
   extra?: Record<string, string | number | undefined>;
 }
@@ -170,16 +170,16 @@ export function buildBitlabDeepLink(opts: DeepLinkOptions): string {
 }
 
 /**
- * Résultat du parsing d'un retour BitLab (`?bitlab_result=1&...`).
- * Retourne null si les params ne correspondent pas au protocole.
+ * Parsed result of a BitLab return (`?bitlab_result=1&...`).
+ * Returns null if the params do not match the protocol.
  */
 export interface BitlabReturnPayload {
   kind: BitlabDeepLinkKind;
   network: string;
-  value: string; // txid ou hash (hex64)
+  value: string; // txid or hash (hex64)
 }
 
-/** Nom du query param à lire dans le returnTo selon le kind. */
+/** Name of the query param to read from the returnTo, per kind. */
 const RETURN_PARAM_BY_KIND: Record<BitlabDeepLinkKind, string> = {
   TX: "txid",
   BLOCK: "hash",
@@ -200,7 +200,7 @@ function isValidReturnValue(kind: BitlabDeepLinkKind, raw: string): boolean {
     case "CHANNEL":
       return /^\d+x\d+x\d+$/.test(value) || /^\d{10,24}$/.test(value);
     case "ADDRESS":
-      // bech32/base58 avec longueur raisonnable ; validation serveur fera foi
+      // bech32/base58 with reasonable length; server-side validation is authoritative
       return /^[a-zA-Z0-9]{10,100}$/.test(value);
   }
 }
@@ -219,8 +219,8 @@ export function parseBitlabReturn(
   const returnParam = RETURN_PARAM_BY_KIND[kind];
   const raw = params.get(returnParam) ?? "";
   if (!isValidReturnValue(kind, raw)) return null;
-  // Normalise la casse uniquement pour les hex (txid, hash) ; les autres
-  // (bolt11, scid, address) sont case-sensitive ou ont leur propre normalisation.
+  // Normalize case only for hex (txid, hash); the others
+  // (bolt11, scid, address) are case-sensitive or have their own normalization.
   const normalized =
     kind === "TX" || kind === "BLOCK" ? raw.trim().toLowerCase() : raw.trim();
   return { kind, network, value: normalized };

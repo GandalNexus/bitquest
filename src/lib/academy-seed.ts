@@ -1,9 +1,9 @@
 /**
- * Catalogue initial de l'Académie BitQuest.
+ * Initial catalogue of the BitQuest Academy.
  *
- * Structure : Course → Chapter → Lesson (Markdown pur).
- * Les slugs doivent rester stables (URLs publiques) ;
- * ajouter du contenu via de nouvelles entrées, sans renommer les existantes.
+ * Structure: Course → Chapter → Lesson (pure Markdown).
+ * Slugs must stay stable (public URLs); add content via new entries,
+ * without renaming existing ones.
  */
 
 export interface AcademyLessonSeed {
@@ -31,7 +31,7 @@ export interface AcademyCourseSeed {
 }
 
 /* ============================================================
- * Cours 1 — Fondamentaux Bitcoin
+ * Course 1: Bitcoin Fundamentals
  * ============================================================ */
 
 const fondamentauxBitcoin: AcademyCourseSeed = {

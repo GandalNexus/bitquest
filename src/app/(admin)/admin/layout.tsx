@@ -38,44 +38,44 @@ type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** `"ADMIN"` → visible ADMIN uniquement. Sinon visible à partir d'EDITOR. */
+  /** `"ADMIN"`: visible to ADMINs only. Otherwise visible from EDITOR up. */
   minRole?: "EDITOR" | "ADMIN";
-  /** Entête de section optionnel, affiché au-dessus. */
+  /** Optional section heading, rendered above. */
   section?: string;
 };
 
 /**
- * Nav admin complète. `minRole: "ADMIN"` filtre les entrées sensibles
- * (gestion users, audit, modération gamification) hors de la vue EDITOR.
- * `section` sert à grouper visuellement les entrées.
+ * Full admin nav. `minRole: "ADMIN"` filters sensitive entries
+ * (users, audit, gamification moderation) out of the EDITOR view.
+ * `section` groups entries visually.
  */
 const NAV: NavItem[] = [
   { href: "/admin", label: "Vue d'ensemble", icon: LayoutDashboard, section: "Général" },
 
-  // Contenu pédagogique — EDITOR+
+  // Pedagogical content: EDITOR+
   { href: "/admin/courses", label: "Cours", icon: GraduationCap, section: "Contenu" },
   { href: "/admin/chapters", label: "Chapitres", icon: BookOpen },
   { href: "/admin/lessons", label: "Leçons", icon: PenSquare },
   { href: "/admin/quests", label: "Quêtes", icon: Map },
   { href: "/admin/challenges", label: "Défis quotidiens", icon: Flame, minRole: "ADMIN" },
 
-  // IA — EDITOR+
+  // AI: EDITOR+
   { href: "/admin/ai-review", label: "Review IA", icon: Sparkles, section: "IA" },
   { href: "/admin/ai-usage", label: "Usage IA", icon: Gauge },
 
-  // Communauté & gamification — ADMIN
+  // Community & gamification: ADMIN
   { href: "/admin/users", label: "Utilisateurs", icon: Users, minRole: "ADMIN", section: "Communauté" },
   { href: "/admin/badges", label: "Badges", icon: Trophy, minRole: "ADMIN" },
   { href: "/admin/team-members", label: "Équipe", icon: UsersRound, minRole: "ADMIN" },
   { href: "/admin/partners", label: "Sponsors", icon: Handshake, minRole: "ADMIN" },
 
-  // Preuves & récompenses — ADMIN
+  // Proofs & rewards: ADMIN
   { href: "/admin/bitlab/attempts", label: "BitLab preuves", icon: FlaskConical, minRole: "ADMIN", section: "Preuves" },
   { href: "/admin/lightning-rewards", label: "Lightning rewards", icon: Zap, minRole: "ADMIN" },
   { href: "/admin/attestations", label: "Attestations", icon: Award, minRole: "ADMIN" },
   { href: "/admin/certificates", label: "Certificates", icon: FileSignature, minRole: "ADMIN" },
 
-  // Système — ADMIN
+  // System: ADMIN
   { href: "/admin/feature-flags", label: "Feature flags", icon: Flag, minRole: "ADMIN", section: "Système" },
   { href: "/admin/landing-config", label: "Config landing", icon: Globe, minRole: "ADMIN" },
   { href: "/admin/audit", label: "Audit log", icon: ClipboardList, minRole: "ADMIN" },
@@ -83,8 +83,8 @@ const NAV: NavItem[] = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // EDITOR+ peut accéder ; les pages ADMIN-only (users, audit, badges, challenges,
-  // bitlab/attempts, health) vérifient à nouveau leur propre guard SSR.
+  // EDITOR+ can get in; ADMIN-only pages (users, audit, badges, challenges,
+  // bitlab/attempts, health) re-check their own SSR guard.
   const gate = await requireRoleSsr("EDITOR");
 
   if (!gate.ok) {
@@ -125,7 +125,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         items={visibleNav.map((item) => ({ href: item.href, label: item.label, section: item.section }))}
       />
 
-      {/* Shell admin : sidebar + contenu */}
+      {/* Admin shell: sidebar + content */}
       <div className="mx-auto flex w-full max-w-6xl gap-6 px-4 py-6">
         <aside className="hidden w-56 shrink-0 md:block">
           <nav aria-label="Navigation admin" className="space-y-1">

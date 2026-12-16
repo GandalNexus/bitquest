@@ -128,7 +128,7 @@ function correctAnswerLabel(q: QuizQuestion, r: QuizResult, t: Translator): stri
   return q.options[r.correctIndex ?? -1] ?? "—";
 }
 
-/* ============ Étape 1 : Introduction ============ */
+/* ============ Step 1: Introduction ============ */
 
 function IntroStep({ quest, onStart, t }: { quest: Quest; onStart: () => void; t: Translator }) {
   const paragraphs = quest.intro.split("\n\n").filter(Boolean);
@@ -173,7 +173,7 @@ function IntroStep({ quest, onStart, t }: { quest: Quest; onStart: () => void; t
   );
 }
 
-/* ============ Étape 2 : Théorie ============ */
+/* ============ Step 2: Theory ============ */
 
 function TheoryStep({
   quest,
@@ -256,7 +256,7 @@ function TheoryStep({
   );
 }
 
-/* ============ Étape 3 : Quiz ============ */
+/* ============ Step 3: Quiz ============ */
 
 function QuizQuestionCard({
   question,
@@ -557,7 +557,7 @@ function QuizStep({
   );
 }
 
-/* ============ Étape 4bis : Mission BITLAB_PROOF ============ */
+/* ============ Step 4bis: BITLAB_PROOF mission ============ */
 
 function BitLabProofStep({
   quest,
@@ -615,7 +615,7 @@ function BitLabProofStep({
             return;
           }
         } catch {
-          // Si l'endpoint échoue, on laisse passer (defense-in-depth optionnel)
+          // If the endpoint fails, let it pass (optional defense-in-depth)
         }
       }
       toast({
@@ -825,7 +825,7 @@ function BitLabProofStep({
   );
 }
 
-/* ============ Étape 4 : Mission BitLab ============ */
+/* ============ Step 4: BitLab mission ============ */
 
 function MissionStep({
   quest,
@@ -936,7 +936,7 @@ function MissionStep({
   );
 }
 
-/* ============ Étape 5 : Récompenses ============ */
+/* ============ Step 5: Rewards ============ */
 
 function RewardsStep({
   questCode,
@@ -1137,10 +1137,10 @@ export function QuestPlayer({
   const [answers, setAnswers] = useState<(number | boolean | null)[] | null>(null);
   const [quizQuestion, setQuizQuestion] = useState(0);
   const [quizResult, setQuizResult] = useState<QuizSubmitResponse | null>(null);
-  // Flag pour ne reprendre le state local (sessionStorage) qu'une seule fois
-  // par mount de quête. Évite d'écraser l'input utilisateur pendant la session.
-  // On stocke le code hydraté plutôt qu'un bool : la navigation entre quêtes
-  // re-déclenche naturellement l'hydratation sans useEffect reset dédié.
+  // Flag to restore local (sessionStorage) state only once per quest mount.
+  // Avoids overwriting user input during the session.
+  // We store the hydrated code rather than a bool: navigating between quests
+  // re-triggers hydration naturally without a dedicated reset useEffect.
   const [localHydratedCode, setLocalHydratedCode] = useState<string | null>(null);
   const localHydrated = localHydratedCode === code;
   const [challenge, setChallenge] = useState<Record<string, unknown> | null>(null);
@@ -1178,15 +1178,15 @@ export function QuestPlayer({
   }
 
   // Hydratation sessionStorage : reprend step/sectionIndex/quizQuestion/answers
-  // là où l'utilisateur en était avant un refresh ou un changement de page.
-  // Clé scope par questCode uniquement — sessionStorage est déjà scope par onglet
-  // (donc par navigateur + session + onglet, ce qui matche implicitement l'user).
-  // On ne reprend qu'une fois : les écritures ultérieures en session rôdent les
-  // données utilisateur sans jamais être écrasées par cette logique.
+  // where the user was before a refresh or a page change.
+  // Scope key by questCode only: sessionStorage is already scoped per tab
+  // (hence per browser + session + tab, which implicitly matches the user).
+  // We restore only once: later session writes rotate the
+  // user data without ever being overwritten by this logic.
   //
-  // Les setState() dans cet effet sont des hydratations initiales (one-shot
-  // gated by `localHydrated`) — pattern légitime pour synchroniser un state
-  // React avec un storage externe au premier render.
+  // The setState() calls in this effect are initial hydrations (one-shot,
+  // gated by `localHydrated`), a legitimate pattern to sync state
+  // React with an external store on first render.
   useEffect(() => {
     if (localHydrated || hydratedCode !== code || !detail) return;
     try {
@@ -1200,7 +1200,7 @@ export function QuestPlayer({
           quizQuestion?: number;
           answers?: (number | boolean | null)[];
         };
-        // Garde-fou : taille answers doit matcher le quiz courant, sinon stale.
+        // Guard: answers size must match the current quiz, otherwise stale.
         if (saved.answers && saved.answers.length === quiz.length) {
           setAnswers(saved.answers);
         }
@@ -1222,7 +1222,7 @@ export function QuestPlayer({
           setStep(saved.step);
         }
       } else if (detail.progress) {
-        // Pas de sauvegarde locale : reprends au bon endroit depuis le serveur.
+        // No local save: resume from the right place on the server.
         const p = detail.progress;
         const theoryTotal = detail.quest.theorySections.length;
         const theoryDoneServer = p.sectionsRead >= theoryTotal;
@@ -1238,14 +1238,14 @@ export function QuestPlayer({
         }
       }
     } catch {
-      // sessionStorage inaccessible (SSR / mode privé / corruption) : no-op silencieux.
+      // sessionStorage unavailable (SSR / private mode / corruption): silent no-op.
     }
     setLocalHydratedCode(code);
   }, [localHydrated, hydratedCode, code, detail, quiz.length]);
 
-  // Persistance : écrit l'état courant dans sessionStorage à chaque changement
-  // significatif. Débouncé implicitement par React batching ; la sérialisation
-  // JSON + setItem est bon marché pour ces volumes.
+  // Persistence: writes the current state to sessionStorage on every
+  // significant change. Implicitly debounced by React batching; the JSON
+  // serialization + setItem is cheap for these volumes.
   useEffect(() => {
     if (!localHydrated || typeof window === "undefined") return;
     try {
@@ -1254,7 +1254,7 @@ export function QuestPlayer({
         JSON.stringify({ step, sectionIndex, quizQuestion, answers }),
       );
     } catch {
-      // quota exceeded / disabled : on ignore, l'app continue à fonctionner en RAM.
+      // quota exceeded / disabled: ignore, the app keeps running in RAM.
     }
   }, [localHydrated, code, step, sectionIndex, quizQuestion, answers]);
 
@@ -1371,7 +1371,7 @@ export function QuestPlayer({
     setAnswers(Array(quiz.length).fill(null));
   };
 
-  /* ---------- Déblocage des étapes ---------- */
+  /* ---------- Step unlocking ---------- */
 
   const unlocked: Record<Step, boolean> = {
     intro: true,

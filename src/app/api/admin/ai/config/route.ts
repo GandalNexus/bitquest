@@ -1,6 +1,6 @@
 /**
- * GET /api/admin/ai/config — liste la config scheduler pour les 4 types.
- * POST /api/admin/ai/config — upsert la config d'un type.
+ * GET /api/admin/ai/config: lists the scheduler config for the 4 types.
+ * POST /api/admin/ai/config: upserts the config of one type.
  */
 import { db } from "@/lib/db";
 import { requireRoleAndCsrf } from "@/lib/auth/guard";
@@ -11,7 +11,7 @@ import { AIConfigPostSchema } from "@/lib/ai/schemas";
 import { parseJsonBody } from "@/lib/validation/schemas";
 
 export async function GET(req: Request) {
-  // GET read-only — pas de CSRF.
+  // GET read-only, no CSRF.
   const guard = await requireRole(req, "EDITOR");
   if (!guard.ok) return guard.response;
 

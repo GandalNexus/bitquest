@@ -1,8 +1,8 @@
 import { Loader2 } from "lucide-react";
 
 /**
- * Loading skeleton partagé pour toutes les routes du groupe (app).
- * Évite le flash blanc pendant la navigation client-side.
+ * Loading skeleton shared by every route in the (app) group.
+ * Avoids the white flash during client-side navigation.
  */
 export default function AppLoading() {
   return (

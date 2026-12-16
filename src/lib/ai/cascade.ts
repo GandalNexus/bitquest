@@ -1,14 +1,14 @@
 /**
- * Cascade de génération : à partir d'un chapitre + liste de titres de leçons,
- * déclenche une génération LESSON par item. Idempotent : skip les titres déjà
- * couverts par un AIDraft PENDING/APPROVED ou une Lesson publiée.
+ * Generation cascade: given a chapter + list of lesson titles, triggers one
+ * LESSON generation per item. Idempotent: skips titles already covered by a
+ * PENDING/APPROVED AIDraft or a published Lesson.
  *
- * Design :
- *   - Déduplication robuste : on compare les titres normalisés (lowercase +
- *     trim + accents strippés) — l'IA peut varier légèrement.
- *   - Séquentiel : une leçon à la fois pour tenir compte de la précédente
- *     dans le contexte de la suivante (évite doublons sémantiques).
- *   - Non-bloquant : si une leçon échoue, on continue les autres.
+ * Design:
+ *   - Robust dedup: compare normalized titles (lowercase +
+ *     trim + accents stripped), since the AI may vary slightly.
+ *   - Sequential: one lesson at a time so the previous one feeds
+ *     the next one's context (avoids semantic duplicates).
+ *   - Non-blocking: if one lesson fails, continue with the others.
  */
 import { db } from "@/lib/db";
 import { generateDraft } from "./generate";
@@ -59,7 +59,7 @@ export async function runLessonCascade(opts: CascadeOptions): Promise<CascadeRes
   });
   if (!chapter) throw new Error(`Chapitre introuvable : ${opts.chapterId}`);
 
-  // Ensemble des titres déjà couverts (publiés ou drafts PENDING/APPROVED).
+  // Set of titles already covered (published or PENDING/APPROVED drafts).
   const publishedTitles = new Set(chapter.lessons.map((l) => normalize(l.title)));
   const existingDrafts = await db.aIDraft.findMany({
     where: {
@@ -83,7 +83,7 @@ export async function runLessonCascade(opts: CascadeOptions): Promise<CascadeRes
   const items: CascadeItemResult[] = [];
   const skipExisting = opts.skipExisting !== false; // default true
 
-  // Charge taxonomy une seule fois (immuable sur la durée de la cascade).
+  // Load taxonomy only once (immutable for the duration of the cascade).
   const taxonomy = await loadTaxonomy("LESSON");
 
   for (const rawTitle of opts.titles) {
@@ -151,8 +151,8 @@ export async function runLessonCascade(opts: CascadeOptions): Promise<CascadeRes
         },
       });
 
-      // Enregistre côté dédoublonnage pour les prochaines itérations
-      // (évite de regénérer la même leçon si deux titres se recoupent).
+      // Register for dedup in the next iterations
+      // (avoids regenerating the same lesson if two titles overlap).
       draftTitles.set(normalize(result.draft.title), { id: draft.id, status: "PENDING" });
       items.push({ title, status: "generated", draftId: draft.id });
     } catch (err) {
@@ -179,8 +179,8 @@ export async function runLessonCascade(opts: CascadeOptions): Promise<CascadeRes
 }
 
 /**
- * Récupère le plan d'un chapitre depuis son AIDraft d'origine, s'il existe.
- * Retourne un array de titres suggérés par Claude lors de la génération.
+ * Fetches a chapter's plan from its original AIDraft, if it exists.
+ * Returns the array of titles suggested by Claude during generation.
  */
 export async function loadChapterPlan(chapterId: string): Promise<string[]> {
   const draft = await db.aIDraft.findFirst({
@@ -204,8 +204,8 @@ export async function loadChapterPlan(chapterId: string): Promise<string[]> {
 }
 
 /**
- * Status de chaque titre vis-à-vis du chapitre courant.
- * Utilisé par l'UI pour afficher un badge par ligne.
+ * Status of each title with respect to the current chapter.
+ * Used by the UI to display a badge per row.
  */
 export interface PlanItemStatus {
   title: string;
@@ -240,7 +240,7 @@ export async function loadPlanStatuses(
       const parsed = JSON.parse(d.payload) as Partial<LessonDraft>;
       if (parsed.chapterSlug === chapter.slug && typeof parsed.title === "string") {
         const key = normalize(parsed.title);
-        // Prend le plus récent seulement.
+        // Keep only the most recent one.
         if (!draftByTitle.has(key)) draftByTitle.set(key, { id: d.id, status: d.status });
       }
     } catch {

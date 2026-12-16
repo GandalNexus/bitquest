@@ -8,8 +8,8 @@ import type { Role } from "@/lib/bitquest/client";
 const ROLES: Role[] = ["APPRENTICE", "EDITOR", "ADMIN"];
 
 /**
- * Formulaire inline de changement de rôle pour une ligne de la table users.
- * Désactivé pour l'utilisateur courant (prévention self-demote côté UI).
+ * Inline role-change form for a row of the users table.
+ * Disabled for the current user (UI-side self-demote prevention).
  */
 export function RoleForm({
   userId,

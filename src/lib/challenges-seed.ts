@@ -1,13 +1,13 @@
 /**
- * Défis du jour BitQuest — contenu pédagogique léger.
+ * BitQuest daily challenges: lightweight educational content.
  *
- * On seede 7 défis offsets 0..6 depuis la date de référence passée au seed
- * (par défaut UTC today). L'upsert est idempotent : on utilise la date
- * calculée comme clé unique.
+ * We seed 7 challenges at offsets 0..6 from the reference date passed
+ * to the seed (default UTC today). The upsert is idempotent: the
+ * computed date is used as the unique key.
  */
 
 export interface DailyChallengeSeed {
-  dayOffset: number; // 0 = aujourd'hui, 1 = demain, …
+  dayOffset: number; // 0 = today, 1 = tomorrow, …
   title: string;
   prompt: string;
   xpReward: number;
@@ -73,7 +73,7 @@ export const dailyChallengesSeed: DailyChallengeSeed[] = [
   },
 ];
 
-/** Décale une date ISO day par N jours UTC. */
+/** Shifts an ISO day date by N UTC days. */
 export function offsetIsoDay(baseIso: string, days: number): string {
   const d = new Date(`${baseIso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

@@ -1,5 +1,5 @@
 /**
- * Tests GET /api/me/attestations — LOT 26.
+ * Tests for GET /api/me/attestations: LOT 26.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -87,7 +87,7 @@ describe("GET /api/me/attestations", () => {
         issuedAt: new Date(),
       },
     ]);
-    dbMock.quest.findMany.mockResolvedValue([]); // Quest supprimée
+    dbMock.quest.findMany.mockResolvedValue([]); // Quest deleted
     const res = await GET(makeReq());
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
@@ -130,7 +130,7 @@ describe("GET /api/me/attestations", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { items: unknown[] };
     expect(body.items).toEqual([]);
-    // Pas d'appel quest.findMany si aucun code à enrichir
+    // No quest.findMany call when there is no code to enrich
     expect(dbMock.quest.findMany).not.toHaveBeenCalled();
   });
 });

@@ -1,17 +1,17 @@
 /**
- * Validateur d'environnement production.
+ * Production environment validator.
  *
- * Exécute une série de checks sur `process.env` et renvoie la liste des
- * problèmes trouvés. Jamais de valeur secrète dans les retours — seulement
- * présence, longueur, format.
+ * Runs a series of checks on `process.env` and returns the list of
+ * found problems. Never includes secret values in results: only
+ * presence, length, format.
  *
- * Deux modes :
- *   - `development` : les erreurs sont loggées mais n'empêchent pas le boot.
- *   - `production`  : les erreurs critiques sont retournées pour que l'appelant
- *     puisse faire crash le process au boot (`validateOrThrow()`).
+ * Two modes:
+ *   - `development`: errors are logged but do not block boot.
+ *   - `production`: critical errors are returned so the caller
+ *     can crash the process at boot (`validateOrThrow()`).
  *
- * Utilisation côté runtime : importé par `instrumentation.ts` ou tooling CI.
- * Utilisation CLI : `npm run validate:env`.
+ * Runtime usage: imported by `instrumentation.ts` or CI tooling.
+ * CLI usage: `npm run validate:env`.
  */
 
 export type Severity = "critical" | "warning" | "info";
@@ -47,7 +47,7 @@ interface Spec {
   description: string;
 }
 
-/** Spécifications des variables d'environnement. */
+/** Environment variable specifications. */
 const SPECS: Spec[] = [
   {
     key: "DATABASE_URL",
@@ -192,7 +192,7 @@ function checkFormat(key: string, value: string, format: Spec["format"]): EnvIss
   }
 }
 
-/** Retourne la liste exhaustive des issues. */
+/** Returns the exhaustive list of issues. */
 export function validateEnv(): EnvIssue[] {
   const env = currentEnv();
   const issues: EnvIssue[] = [];
@@ -233,7 +233,7 @@ export function validateEnv(): EnvIssue[] {
     if (fmtIssue) issues.push(fmtIssue);
   }
 
-  // Check additionnel : secrets uniques entre eux (pas de réutilisation).
+  // Extra check: secrets unique among themselves (no reuse).
   const secrets: Record<string, string | undefined> = {
     CSRF_SECRET: process.env.CSRF_SECRET,
     BITLAB_JWT_SECRET: process.env.BITLAB_JWT_SECRET,
@@ -254,7 +254,7 @@ export function validateEnv(): EnvIssue[] {
     }
   }
 
-  // Cohérence Redis strict :
+  // Strict Redis consistency:
   if (env === "production" && process.env.REDIS_REQUIRED === "0") {
     issues.push({
       key: "REDIS_REQUIRED",
@@ -266,7 +266,7 @@ export function validateEnv(): EnvIssue[] {
   return issues;
 }
 
-/** Variante CLI/boot : log puis throw si critique en prod. */
+/** CLI/boot variant: log, then throw on critical issues in prod. */
 export function validateOrThrow(logger?: {
   info(o: unknown, m?: string): void;
   warn(o: unknown, m?: string): void;

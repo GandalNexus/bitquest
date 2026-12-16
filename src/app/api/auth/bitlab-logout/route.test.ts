@@ -1,13 +1,13 @@
 /**
- * Tests de sécurité de la route GET /api/auth/bitlab-logout.
+ * Security tests for the GET /api/auth/bitlab-logout route.
  *
- * Miroir top-level de /api/auth/bitlab-sso pour la déconnexion globale.
- * Scénarios couverts :
- *   - 400 returnTo absent / malformé / dangereux.
- *   - 400 returnTo hors allowlist BITLAB_ALLOWED_ORIGINS.
- *   - 302 avec session → rotation du token + cookies clear + redirect.
- *   - 302 sans session → cookies clear + redirect idempotent.
- *   - Rate-limit IP.
+ * Top-level mirror of /api/auth/bitlab-sso for global logout.
+ * Covered scenarios:
+ *   - 400 missing / malformed / dangerous returnTo.
+ *   - 400 returnTo outside the BITLAB_ALLOWED_ORIGINS allowlist.
+ *   - 302 with session: token rotation + cookie clearing + redirect.
+ *   - 302 without session: idempotent cookie clearing + redirect.
+ *   - IP rate limit.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -126,13 +126,13 @@ describe("GET /api/auth/bitlab-logout — redirects", () => {
     expect(url.origin + url.pathname).toBe("http://localhost:3001/bitlab");
     expect(url.searchParams.get("logged_out")).toBe("1");
 
-    // Le clear des cookies est délégué à buildClearSessionCookie /
-    // buildClearCsrfCookie, dont les tests unitaires couvrent la forme.
-    // En runtime Node prod, les Set-Cookie sont bien émis ; en vitest
-    // (jsdom), la Response(null, 302) les filtre comme headers interdits.
-    // On se concentre ici sur la rotation du token.
+    // Cookie clearing is delegated to buildClearSessionCookie /
+    // buildClearCsrfCookie, whose unit tests cover their shape.
+    // In the prod Node runtime the Set-Cookie headers are emitted;
+    // in vitest (jsdom) Response(null, 302) filters them out as
+    // forbidden headers. We focus here on token rotation.
 
-    // Token roté.
+    // Token rotated.
     expect(dbMock.user.update).toHaveBeenCalledOnce();
     const call = dbMock.user.update.mock.calls[0]?.[0] as {
       where: { id: string };

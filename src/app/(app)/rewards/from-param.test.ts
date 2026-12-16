@@ -15,7 +15,7 @@ describe("parseQuestCodeHint", () => {
   it("rejette undefined / null / non-string", () => {
     expect(parseQuestCodeHint(undefined)).toBeNull();
     expect(parseQuestCodeHint(null)).toBeNull();
-    // @ts-expect-error — vérifie la défense runtime
+    // @ts-expect-error: checks the runtime defense
     expect(parseQuestCodeHint(42)).toBeNull();
     // @ts-expect-error
     expect(parseQuestCodeHint({})).toBeNull();

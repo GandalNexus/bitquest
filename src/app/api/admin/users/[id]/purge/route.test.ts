@@ -1,13 +1,13 @@
 /**
  * Tests de /api/admin/users/[id]/purge (POST).
  *
- * Scénarios :
- *   - 401 non authentifié
- *   - 403 rôle insuffisant
+ * Scenarios:
+ *   - 401 unauthenticated
+ *   - 403 insufficient role
  *   - 404 target introuvable
- *   - 400 auto-purge refusée
- *   - 400 si target pas encore soft-deleted
- *   - 200 : hard delete + nettoyage audit orphelin + USER_PURGE loggé
+ *   - 400 self-purge refused
+ *   - 400 target not soft-deleted yet
+ *   - 200: hard delete + orphan audit cleanup + USER_PURGE logged
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,9 +1,9 @@
 "use client";
 
-// Boundary d'erreur de niveau racine (Next.js App Router).
-// Volontairement MINIMAL et autonome : aucun hook de contexte, aucun provider,
-// aucun composant partagé avec le reste de l'app. Objectif : pouvoir s'afficher
-// même si les providers (QueryClient, Theme, Toast) ont planté.
+// Root-level error boundary (Next.js App Router).
+// Deliberately MINIMAL and self-contained: no context hooks, no providers,
+// no components shared with the rest of the app. Goal: stay renderable
+// even if the providers (QueryClient, Theme, Toast) crashed.
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };

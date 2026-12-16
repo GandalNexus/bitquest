@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminQuestUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/quests/[code] — met à jour les métadonnées d'une quête. */
+/** PATCH /api/admin/quests/[code]: updates a quest's metadata. */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ code: string }> },
@@ -45,17 +45,17 @@ export async function PATCH(
 }
 
 /**
- * DELETE /api/admin/quests/[code] — supprime une quête.
+ * DELETE /api/admin/quests/[code]: deletes a quest.
  *
- * Refuse si la quête est référencée par un chapitre (ChapterQuest.quest a
- * `onDelete: Restrict`). L'admin doit délier les chapitres avant. Les
+ * Refuses when the quest is referenced by a chapter (ChapterQuest.quest uses
+ * `onDelete: Restrict`). The admin must unlink the chapters first. The
  * `UserQuestProgress` et `QuizQuestion` se cascade-cleanent.
  *
- * Side-effects acceptés :
- *   - Les badges `QUEST_COMPLETE` qui ciblaient cette quête par `code`
- *     ne seront plus décernables (`evaluateBadges` renverra false).
- *   - Les `BitLabProof` / `MissionAttempt` référençant `questCode` restent
- *     en base mais pointent vers une ancre morte (trace d'audit historique).
+ * Accepted side effects:
+ *   - `QUEST_COMPLETE` badges targeting this quest by `code`
+ *     will no longer be awardable (`evaluateBadges` returns false).
+ *   - `BitLabProof` / `MissionAttempt` rows referencing `questCode` stay
+ *     in the DB but point at a dead anchor (historical audit trace).
  */
 export async function DELETE(
   req: Request,

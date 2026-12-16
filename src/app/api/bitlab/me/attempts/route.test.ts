@@ -1,12 +1,12 @@
 /**
- * Tests de /api/bitlab/me/attempts — endpoint CORS user-scoped pour BitLab.
+ * Tests for /api/bitlab/me/attempts: user-scoped CORS endpoint for BitLab.
  *
  * Verrouille :
- *   - OPTIONS CORS préflight.
- *   - 401 sans Bearer session token.
+ *   - OPTIONS CORS preflight.
+ *   - 401 without a Bearer session token.
  *   - 401 si token audience mismatch (ex. launch_token au lieu de session).
- *   - 200 avec token valide : scope userId, enrichissement questTitle.
- *   - CORS headers présents sur toutes les réponses.
+ *   - 200 with a valid token: userId scope, questTitle enrichment.
+ *   - CORS headers present on every response.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -120,7 +120,7 @@ describe("GET /api/bitlab/me/attempts — CORS user-scoped", () => {
     expect(body.attempts).toHaveLength(1);
     expect(body.attempts[0].questTitle).toBe("Anatomie d'une transaction");
     expect(body.attempts[0].result).toEqual({ xpEarned: 50 });
-    // Scope userId vérifié côté DB call.
+    // userId scope verified via the DB call.
     const call = dbMock.missionAttempt.findMany.mock.calls[0][0];
     expect(call.where.userId).toBe("u1");
   });

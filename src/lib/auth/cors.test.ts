@@ -69,7 +69,7 @@ describe("cors.isOriginAllowed", () => {
     vi.stubEnv("BITLAB_ALLOWED_ORIGINS", "https://bitlab.io");
     expect(isOriginAllowed("https://bitlab.io")).toBe(true);
     expect(isOriginAllowed("https://attacker.io")).toBe(false);
-    expect(isOriginAllowed("https://bitlab.io/")).toBe(false); // trailing slash rejeté
+    expect(isOriginAllowed("https://bitlab.io/")).toBe(false); // trailing slash rejected
   });
 
   it("prod refuse null", () => {
@@ -114,9 +114,9 @@ describe("cors.corsHeaders", () => {
 });
 
 describe("cors.preflight", () => {
-  // Note : undici Request strips "Origin" (forbidden fetch header). On passe
-  // un stub minimal qui expose uniquement .headers.get() — c'est tout ce
-  // que preflight utilise côté runtime.
+  // Note: undici Request strips "Origin" (forbidden fetch header). We pass
+  // a minimal stub exposing only .headers.get() — that is all
+  // preflight uses at runtime.
   function makeReq(origin: string | null): Request {
     return {
       headers: { get: (name: string) => (name.toLowerCase() === "origin" ? origin : null) },

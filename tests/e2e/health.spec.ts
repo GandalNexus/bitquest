@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Health check — endpoint public utilisé par les load balancers.
- * Zéro auth, zéro CSRF, toujours accessible.
+ * Health check: public endpoint used by load balancers.
+ * Zero auth, zero CSRF, always accessible.
  */
 test("GET /api/health renvoie 200 avec DB et Redis OK", async ({ request }) => {
   const res = await request.get("/api/health");

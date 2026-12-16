@@ -1,17 +1,17 @@
 /**
- * Niveaux de vérification CHANNEL pour `/api/bitlab/proof` — P2.4.
+ * CHANNEL verification levels for `/api/bitlab/proof`: P2.4.
  *
- * Deux niveaux déclarés par quête via `missionConfig.channelVerifyLevel` :
+ * Two levels declared per quest via `missionConfig.channelVerifyLevel`:
  *
- *   - `ONCHAIN` (default) : lookup via LND REST (testnet4/signet/regtest)
- *     ou mempool.space (mainnet, hors scope v1). Vérification forte.
- *   - `DECLARATIVE` : l'apprenant saisit un scid valide (regex),
- *     aucun appel réseau. Utile pour les quêtes pédagogiques en testnet
- *     sans infra LND disponible. La preuve est marquée explicitement
- *     `verifyLevel: "DECLARATIVE"` pour la distinguer des preuves fortes.
+ *   - `ONCHAIN` (default): lookup via LND REST (testnet4/signet/regtest)
+ *     or mempool.space (mainnet, out of v1 scope). Strong verification.
+ *   - `DECLARATIVE`: the learner enters a valid scid (regex),
+ *     no network call. Useful for educational quests on testnet
+ *     without LND infra available. The proof is explicitly marked
+ *     `verifyLevel: "DECLARATIVE"` to distinguish it from strong proofs.
  *
- * Ne JAMAIS utiliser `DECLARATIVE` pour une quête où l'on attribue des
- * récompenses réelles (sats). Réservé aux récompenses pédagogiques (XP).
+ * NEVER use `DECLARATIVE` for a quest that grants real
+ * rewards (sats). Reserved for educational rewards (XP).
  */
 
 export const CHANNEL_VERIFY_LEVELS = ["ONCHAIN", "DECLARATIVE"] as const;
@@ -20,8 +20,8 @@ export type ChannelVerifyLevel = (typeof CHANNEL_VERIFY_LEVELS)[number];
 export const DEFAULT_CHANNEL_VERIFY_LEVEL: ChannelVerifyLevel = "ONCHAIN";
 
 /**
- * Lit le niveau de vérification channel attendu depuis la missionConfig.
- * Robuste à un JSON invalide ou un champ absent.
+ * Reads the expected channel verification level from the missionConfig.
+ * Robust to invalid JSON or a missing field.
  */
 export function parseChannelVerifyLevel(
   missionConfigRaw: string | null | undefined,

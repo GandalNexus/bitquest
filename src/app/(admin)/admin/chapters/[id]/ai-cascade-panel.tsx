@@ -90,16 +90,16 @@ export function ChapterCascadePanel({
   const [objective, setObjective] = useState("");
   const [busy, setBusy] = useState<{ kind: string; label?: string } | null>(null);
   /**
-   * Erreurs par titre depuis le dernier run (local state → perdu au refresh,
-   * mais la cascade est idempotente donc rejouer "Générer les N restantes"
-   * finirait par retenter. Le bouton explicite "Retry errors" évite d'attendre
-   * de deviner quoi relancer et n'invoque Claude que sur les titres en erreur.
+   * Errors per title since the last run (local state, lost on refresh,
+   * but the cascade is idempotent so replaying "Generate the N missing"
+   * would eventually retry them. The explicit "Retry errors" button avoids
+   * guessing what to relaunch and only invokes Claude for failing titles.
    */
   const [lastRunErrors, setLastRunErrors] = useState<
     Array<{ title: string; reason: string }>
   >([]);
 
-  // Map statuses par titre (normalisé) pour affichage.
+  // Map statuses by title (normalized) for display.
   const statusByTitle = useMemo(() => {
     const map = new Map<string, PlanItemStatus>();
     for (const s of initialStatuses) map.set(s.title, s);
@@ -238,7 +238,7 @@ export function ChapterCascadePanel({
         description: `Générées : ${r.generated} · Skippées : ${r.skipped} · Erreurs : ${r.errored} (sur ${r.totalPlan})`,
         variant: r.errored > 0 ? "destructive" : undefined,
       });
-      // Met à jour la liste d'erreurs locales pour permettre le retry.
+      // Updates the local error list to allow retry.
       const newErrors = r.items
         .filter((i) => i.status === "error")
         .map((i) => ({ title: i.title, reason: i.reason ?? "Erreur inconnue." }));
@@ -280,7 +280,7 @@ export function ChapterCascadePanel({
           titles,
           audience,
           objective: objective.trim() || undefined,
-          skipExisting: true, // sécurité : si entre-temps un draft existe, skip
+          skipExisting: true, // safety: skip if a draft appeared meanwhile
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -299,7 +299,7 @@ export function ChapterCascadePanel({
         description: `Générées : ${r.generated} · Skippées : ${r.skipped} · Erreurs restantes : ${r.errored}`,
         variant: r.errored > 0 ? "destructive" : undefined,
       });
-      // Reconstruit la liste erreurs à partir du retry seul (ignore l'ancien état).
+      // Rebuilds the error list from the retry alone (ignores the old state).
       const remainingErrors = r.items
         .filter((i) => i.status === "error")
         .map((i) => ({ title: i.title, reason: i.reason ?? "Erreur inconnue." }));
@@ -514,7 +514,7 @@ export function ChapterCascadePanel({
           </div>
         </div>
 
-        {/* Erreurs du dernier run — retry granular */}
+        {/* Last run errors: granular retry */}
         {lastRunErrors.length > 0 && (
           <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">
             <div className="flex items-center justify-between gap-2">

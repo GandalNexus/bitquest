@@ -8,11 +8,11 @@ import { SchedulerConfigPanel } from "./scheduler-config-panel";
 export const dynamic = "force-dynamic";
 
 /**
- * Admin — Usage IA (tokens, coûts estimés) + scheduler config.
+ * Admin: AI usage (tokens, estimated costs) + scheduler config.
  *
- * Tarifs Claude Opus 4.7 : input 5$/1M, output 25$/1M. Les tokens cacheRead
- * sont comptés comme input (dans `tokensInput` — cf. generate.ts), donc
- * l'estimation est pessimiste (surestime légèrement si beaucoup de cache hit).
+ * Claude Opus 4.7 pricing: input $5/1M, output $25/1M. cacheRead tokens
+ * are counted as input (in `tokensInput`, see generate.ts), so
+ * the estimate is pessimistic (slightly overestimates on many cache hits).
  */
 const PRICE_INPUT_PER_M = 5;
 const PRICE_OUTPUT_PER_M = 25;
@@ -49,7 +49,7 @@ export default async function AIUsagePage() {
   const estimatedUSD =
     (totalIn * PRICE_INPUT_PER_M + totalOut * PRICE_OUTPUT_PER_M) / 1_000_000;
 
-  // Config pour SchedulerConfigPanel : fallback vides si absente.
+  // Config for SchedulerConfigPanel: empty fallback when absent.
   const TYPES = ["QUEST", "LESSON", "CHAPTER", "CHALLENGE"] as const;
   const configMap = new Map(configs.map((c) => [c.type, c]));
   const fullConfigs = TYPES.map((t) => {

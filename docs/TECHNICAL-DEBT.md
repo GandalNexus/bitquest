@@ -1,9 +1,9 @@
-# TECHNICAL DEBT — GandalNexus
+# TECHNICAL DEBT: GandalNexus
 
 > Technical debt status as of 2026-11-14 · LOT 14.
 > Classification: **blocker** · **important** · **minor** · **acceptable**.
 
-## 1. Blocker (P0 — to address before serious prod deployment)
+## 1. Blocker (P0: to address before serious prod deployment)
 
 No unaddressed blocker as of 2026-11-14. The P0 gaps identified during
 the audit have been closed by LOT 14:
@@ -14,7 +14,7 @@ the audit have been closed by LOT 14:
 - ~~Missing BitLab → BitQuest global logout~~ → route
   `/api/auth/bitlab-logout` + `?logged_out=1` branch delivered.
 
-## 2. Important (P1 — to address before public release)
+## 2. Important (P1: to address before public release)
 
 ### BitLab · At-rest key encryption
 
@@ -43,7 +43,7 @@ the audit have been closed by LOT 14:
 - Contextual banner on `/rewards` with strict anti-injection regex
   (`parseQuestCodeHint`).
 - Conservative decision: no server-side invoice auto-generation
-  — the user always pastes their own BOLT11 (non-custodial).
+ , the user always pastes their own BOLT11 (non-custodial).
 
 ### ~~BitQuest · Incomplete Wolof~~ → **resolved LOT 59-69 (100%)**
 
@@ -60,7 +60,7 @@ the audit have been closed by LOT 14:
   warning-flagged blocks (~315 keys) fall under editorial governance:
   native proofreading to refine the pedagogical tone, out of scope v1 code.
 
-## 3. Minor (P2 — if time available)
+## 3. Minor (P2: if time available)
 
 ### Missing search on several admin CRUDs
 
@@ -106,7 +106,7 @@ the audit have been closed by LOT 14:
 
 - Historical product doc mentioned `LEARNER / AUTHOR`. The code
   uses `APPRENTICE / EDITOR`. Identical semantics, no real
-  debt — just harmonize the prose when touching product
+  debt, just harmonize the prose when touching product
   docs.
 
 ### Legacy fallback deep-link without `v`
@@ -120,7 +120,7 @@ the audit have been closed by LOT 14:
 
 - The `User.token` rotation (global logout) cuts all tokens
   in practice (BitQuest-side requests fail), but JWTs remain
-  valid until expiry. Acceptable for v1 — if one day we want granular
+  valid until expiry. Acceptable for v1, if one day we want granular
   revocation, use `jti` + Redis list.
 
 ## 5. Documentation Debt
@@ -136,7 +136,7 @@ the audit have been closed by LOT 14:
 
 | Dependency | Status | Fallback | Action |
 |---|---|---|---|
-| Postgres 16 | Prod ready | — | Monitor vacuum, backup cron |
+| Postgres 16 | Prod ready | n/a | Monitor vacuum, backup cron |
 | Redis | Prod ready | In-memory (dev only) | Monitor availability |
 | mempool.space | Public external | blockstream.info | Nothing to do, double fallback OK |
 | LND REST | Opt-in | DECLARATIVE mode | Documented, not mandatory |

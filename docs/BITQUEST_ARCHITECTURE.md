@@ -1,4 +1,4 @@
-# Target BitQuest architecture — 2026-11-09
+# Target BitQuest architecture: 2026-11-09
 
 > Proposed **target** functional and technical architecture, derived from the specifications (`../cdc-bitquest.pdf`) and the manifesto (`../gandalnexus-manifesto.pdf`), aligned with the existing codebase audited in `BITQUEST_AUDIT.md`. The goal is to **preserve the business core already written** and to **build around it** the missing bricks.
 
@@ -103,13 +103,13 @@ Three steps:
 2. **Generate an initial Postgres migration** from the current schema: `prisma migrate dev --name init`. Also solves the "no versioned migrations" problem.
 3. **Convert stringified JSON fields to native `Json`** in a second migration.
 
-`docker-compose.yml` is already configured for Postgres 16 — we use it as-is in dev.
+`docker-compose.yml` is already configured for Postgres 16, we use it as-is in dev.
 
 ---
 
 ## 4. Authentication and sessions
 
-### Phase 1 (short term — preserve the existing, harden)
+### Phase 1 (short term: preserve the existing, harden)
 
 - Keep `scrypt` + random token on the server side.
 - **Replace `localStorage` with a `httpOnly; Secure; SameSite=Lax` cookie.** The `middleware.ts` middleware then becomes operational. The API route reads the cookie and no longer custom headers.
@@ -118,13 +118,13 @@ Three steps:
 - Introduce a `User.role` field and a `requireRole("ADMIN")` helper used by all sensitive routes.
 - Persistent rate limiting via Redis (Upstash in prod, local image in dev).
 
-### Phase 2 (medium term — if we target OAuth / Nostr)
+### Phase 2 (medium term: if we target OAuth / Nostr)
 
 - Introduce **NextAuth v5** (or Auth.js): already in dependency in `package.json` (next-auth v4 to be updated). Providers: credentials (current), Nostr NIP-07, email magic link.
-- **Guest mode** preserved — anonymous session, purgeable data.
+- **Guest mode** preserved, anonymous session, purgeable data.
 - **Two overlapping sessions** possible: anonymous learner who "upgrades" later to a permanent account without losing their progression.
 
-### Phase 3 (long term — BitLab integration)
+### Phase 3 (long term: BitLab integration)
 
 - BitQuest → BitLab identity sharing via **short-lived JWT signed by BitQuest** passed in query string during deep-link. BitLab does not authenticate, it simply transmits this ID in the returned proof.
 
@@ -141,7 +141,7 @@ Three steps:
 
 ### 5.2 Mission engine
 
-- Keep `generateMission` / `validateMission` for **simulated missions** (phase 1 — already functional).
+- Keep `generateMission` / `validateMission` for **simulated missions** (phase 1, already functional).
 - Add in phase 2 a second mission type: **BitLab mission**, whose validation no longer goes through an "expected == answer" comparison but through **public proof verification**:
   - `verifyTxid(network, txid, criteria)` → request `mempool.space/{network}/api/tx/{txid}`.
   - `verifyBolt11(network, bolt11, criteria)` → `bolt11` decoding + amount/description verification.
@@ -272,7 +272,7 @@ src/app/
 
 ---
 
-## 9. BitLab integration (summary — details in `BITQUEST_INTEGRATION_BITLAB.md`)
+## 9. BitLab integration (summary: details in `BITQUEST_INTEGRATION_BITLAB.md`)
 
 Chosen approach: **Deep-link + JWT challenge/response + server-side validation**.
 
@@ -291,7 +291,7 @@ Chosen approach: **Deep-link + JWT challenge/response + server-side validation**
 ## 10. Observability and operations
 
 - **Structured logs**: `pino` on server side, JSON logs.
-- **Errors**: Sentry (self-hosted or cloud) — plan to be decided.
+- **Errors**: Sentry (self-hosted or cloud), plan to be decided.
 - **Metrics**: `/api/metrics` Prometheus-compatible endpoint.
 - **Health checks**: `/api/health` (DB + Redis).
 - **Backups**: daily Postgres snapshot, 7-day retention.
@@ -364,7 +364,7 @@ Chosen approach: **Deep-link + JWT challenge/response + server-side validation**
 2. **Postgres via Docker in dev**, serverless hosting in prod to be defined (Neon, Supabase, Railway…).
 3. **Two separate domains** `bitquest.gandalnexus.io` and `bitlab.gandalnexus.io`, no monorepo at first.
 4. **No real Lightning rewards in phase 1.**
-5. **Content i18n** via typed locale fields (`title_fr`, `title_en`) rather than `LocaleString` table — simpler, fewer joins.
+5. **Content i18n** via typed locale fields (`title_fr`, `title_en`) rather than `LocaleString` table, simpler, fewer joins.
 6. **Monorepo deferred.** To be re-evaluated after the joint BitQuest + BitLab production launch.
 
 ---

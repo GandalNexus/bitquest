@@ -1,9 +1,9 @@
 /**
- * Helper strict pour normaliser le query param `?from=` sur `/rewards`.
- * Le code de quête vient d'une bannière de redirection (CTA depuis la
- * RewardsStep du quest-player) — il doit absolument matcher le pattern
- * slug Prisma (a-z, 0-9, _, -) et avoir une longueur raisonnable, sinon
- * on l'ignore (défense anti-XSS / injection URL arbitraire).
+ * Strict helper normalizing the `?from=` query param on `/rewards`.
+ * The quest code comes from a redirect banner (CTA in the quest
+ * player's RewardsStep): it must match the Prisma slug pattern
+ * (a-z, 0-9, _, -) with a reasonable length, otherwise it is
+ * ignored (anti-XSS / arbitrary URL injection defense).
  */
 const QUEST_CODE_RE = /^[a-z0-9_-]{1,40}$/;
 

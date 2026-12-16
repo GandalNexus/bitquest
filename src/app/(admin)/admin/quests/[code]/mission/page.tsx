@@ -25,8 +25,8 @@ function isMissionType(value: string): value is MissionType {
 }
 
 /**
- * Déconstruit missionConfig stocké en DB en {brief, hint, config}.
- * `brief` et `hint` sont des clés réservées ; le reste va dans `config`.
+ * Decomposes the missionConfig stored in the DB into {brief, hint, config}.
+ * `brief` and `hint` are reserved keys; the rest goes into `config`.
  */
 function splitMissionConfig(raw: string): {
   brief: string;

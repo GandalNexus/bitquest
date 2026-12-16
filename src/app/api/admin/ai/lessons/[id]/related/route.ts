@@ -1,14 +1,14 @@
 /**
- * POST /api/admin/ai/lessons/[id]/related — génère un contenu annexe lié
- * à une leçon (quête pratique ou défi quotidien). Le contexte complet de la
- * leçon (titre + résumé + contenu + chapitre + cours) est injecté dans le
- * brief pour que l'IA produise un contenu cohérent avec le concept enseigné.
+ * POST /api/admin/ai/lessons/[id]/related: generates related content
+ * for a lesson (practical quest or daily challenge). The full lesson
+ * context (title + summary + content + chapter + course) is injected
+ * into the brief so the AI produces content consistent with the concept taught.
  *
  * Body : { kind: "QUEST" | "CHALLENGE", subject?: string, audience?, challengeFormat? }
  *
- * Auto-link : si kind=QUEST, injecte `_bitquestMeta.linkChapterId` dans le
- * payload → l'approve endpoint créera la relation ChapterQuest (le chapitre
- * est celui de la leçon).
+ * Auto-link: when kind=QUEST, injects `_bitquestMeta.linkChapterId` into the
+ * payload, so the approve endpoint creates the ChapterQuest relation (the
+ * chapter is the lesson's).
  */
 import { db } from "@/lib/db";
 import { requireRoleAndCsrf } from "@/lib/auth/guard";
@@ -52,7 +52,7 @@ export async function POST(
   const body = parsed.data;
   const kind: Kind = body.kind;
 
-  // Troncation du contenu pour tenir dans le brief.
+  // Truncate the content to fit the brief.
   const lessonExcerpt =
     lesson.content.length > 800 ? lesson.content.slice(0, 800) + "…" : lesson.content;
 
@@ -112,7 +112,7 @@ ${lessonExcerpt}`;
   }
   const warnings = issues.filter((i) => i.severity === "warning");
 
-  // Auto-link QUEST → chapter de la leçon (même pattern que chapter/related).
+  // Auto-link QUEST to the lesson's chapter (same pattern as chapter/related).
   const payloadWithMeta =
     kind === "QUEST"
       ? { ...result.draft, _bitquestMeta: { linkChapterId: lesson.chapter.id } }

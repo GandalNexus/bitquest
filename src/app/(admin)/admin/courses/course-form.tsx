@@ -18,9 +18,9 @@ interface CourseInitial {
 }
 
 /**
- * Formulaire partagé create / edit. En mode create (`id` absent) → POST ;
- * sinon PATCH. Le champ publishedAt est une checkbox (publié = timestamp
- * courant, non publié = null).
+ * Shared create / edit form. In create mode (no `id`), POST;
+ * otherwise PATCH. publishedAt is a checkbox (published = current
+ * timestamp, unpublished = null).
  */
 export function CourseForm({
   initial,

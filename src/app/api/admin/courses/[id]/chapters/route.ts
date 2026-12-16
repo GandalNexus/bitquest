@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminChapterCreateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** POST /api/admin/courses/[id]/chapters — crée un chapitre sous un cours. */
+/** POST /api/admin/courses/[id]/chapters: creates a chapter under a course. */
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

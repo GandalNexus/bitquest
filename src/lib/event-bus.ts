@@ -5,25 +5,24 @@ const log = logger("event-bus");
 /* ============================================================
  * EventBus GandalNexus (P3).
  *
- * Bus de domaine in-process, sans dépendance externe. Objectif :
- * permettre à des modules futurs (analytics, Nostr, email, badges)
- * de s'abonner aux évènements métier (quête complétée, badge
- * débloqué, launch token émis, …) sans que le producteur les
- * connaisse.
+ * In-process domain bus, no external dependency. Goal: let future
+ * modules (analytics, Nostr, email, badges) subscribe to business
+ * events (quest completed, badge unlocked, launch token issued, …)
+ * without the producer knowing about them.
  *
- * Non :
- *   - Pas de persistance (si le process redémarre, les évènements
- *     émis sont perdus → ne pas l'utiliser pour des side-effects
- *     critiques tant que la persistance n'est pas ajoutée).
- *   - Pas de Kafka / Redis Streams — c'est délibéré, YAGNI à ce stade.
- *   - Pas de retry : les handlers qui throw sont loggés en warn et
- *     ignorés. L'émetteur ne bloque jamais.
+ * Non-goals:
+ *   - No persistence (if the process restarts, emitted events are
+ *     lost → do not use it for critical side effects until
+ *     persistence is added).
+ *   - No Kafka / Redis Streams: deliberate, YAGNI at this stage.
+ *   - No retry: throwing handlers are logged as warn and ignored.
+ *     The emitter never blocks.
  *
- * Signature volontairement strict-typé par évènement : permet au
- * compilateur de refuser un payload mal formé.
+ * Deliberately strict-typed signature per event: lets the compiler
+ * reject a malformed payload.
  * ============================================================ */
 
-/** Catalogue des évènements. Ajoute une entrée pour émettre un nouveau type. */
+/** Event catalogue. Add an entry to emit a new type. */
 export interface EventPayloadMap {
   "quest.completed": { userId: string; questCode: string; xpEarned: number; satsEarned: number };
   "badge.earned": { userId: string; badgeCode: string };
@@ -36,12 +35,12 @@ export type EventName = keyof EventPayloadMap;
 
 type Handler<E extends EventName> = (payload: EventPayloadMap[E]) => void | Promise<void>;
 
-/** Une instance partagée process-wide. */
+/** One process-wide shared instance. */
 const handlers: Map<EventName, Set<Handler<EventName>>> = new Map();
 
 /**
- * Abonne un handler à un évènement. Retourne une fonction de
- * désabonnement (pratique pour les hooks React / cleanup de tests).
+ * Subscribes a handler to an event. Returns an unsubscribe function
+ * (handy for React hooks / test cleanup).
  */
 export function on<E extends EventName>(event: E, handler: Handler<E>): () => void {
   const set = handlers.get(event) ?? new Set();
@@ -53,13 +52,12 @@ export function on<E extends EventName>(event: E, handler: Handler<E>): () => vo
 }
 
 /**
- * Émet un évènement. Appelle chaque handler en try/catch : un handler
- * qui throw ne bloque pas les autres. Retourne le nombre de handlers
- * invoqués (utile pour les tests + observabilité).
+ * Emits an event. Calls each handler in try/catch: a throwing
+ * handler does not block the others. Returns the number of handlers
+ * invoked (useful for tests + observability).
  *
- * Les handlers sont lancés en parallèle via Promise.allSettled. Si tu
- * as besoin d'un ordre, abonne-toi à un évènement « parent » qui
- * ré-émet en séquence.
+ * Handlers run in parallel via Promise.allSettled. If you need
+ * ordering, subscribe to a "parent" event that re-emits in sequence.
  */
 export async function emit<E extends EventName>(
   event: E,
@@ -83,8 +81,8 @@ export async function emit<E extends EventName>(
 }
 
 /**
- * Désabonne tous les handlers d'un évènement. Utile pour les tests
- * (`afterEach(() => clearAll())`). Ne jamais appeler en runtime.
+ * Unsubscribes all handlers of an event. Useful in tests
+ * (`afterEach(() => clearAll())`). Never call in runtime.
  */
 export function clearAll(): void {
   handlers.clear();

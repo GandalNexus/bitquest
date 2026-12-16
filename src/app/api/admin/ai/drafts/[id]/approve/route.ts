@@ -1,14 +1,14 @@
 /**
- * POST /api/admin/ai/drafts/[id]/approve — publie un brouillon IA v2.
+ * POST /api/admin/ai/drafts/[id]/approve: publishes an AI v2 draft.
  *
  * Mapping riche → DB :
  *   - QUEST : scenario+description → subtitle+description. objectives+steps+successCriteria
  *     → theorySections. mission+steps → missionConfig (brief/hint).
  *   - LESSON : intro+objectives+sections+keypoints+conclusion rendus en MDX
- *     stocké dans Lesson.content. questions → ignore (hors scope DB V1).
- *   - CHAPTER : objective ignoré (pas de colonne), lessonsPlan stocké dans
+ *     stored in Lesson.content. questions: ignored (out of V1 DB scope).
+ *   - CHAPTER: objective ignored (no column), lessonsPlan stored in
  *     summary (suffixe).
- *   - CHALLENGE : format+difficulty+expectedAnswer intégrés dans prompt.
+ *   - CHALLENGE: format+difficulty+expectedAnswer merged into prompt.
  */
 import { db } from "@/lib/db";
 import { requireRoleAndCsrf } from "@/lib/auth/guard";
@@ -47,9 +47,9 @@ export async function POST(
   const raw = JSON.parse(draft.payload) as Record<string, unknown>;
   const merged = body.overrides ? { ...raw, ...body.overrides } : raw;
 
-  // Extrait la meta BitQuest (injectée par certains endpoints — ex: related
-  // depuis une page chapitre pour auto-link). Pop AVANT Zod car Zod en strict
-  // mode strip les champs inconnus mais on garde l'info côté serveur ici.
+  // Extract the BitQuest meta (injected by some endpoints, e.g. related
+  // from a chapter page for auto-link). Pop BEFORE Zod because Zod is in strict
+  // mode and would strip unknown fields, but we keep the info server-side here.
   const meta = extractMeta(merged);
   delete merged._bitquestMeta;
 
@@ -94,7 +94,7 @@ interface BitquestMeta {
   linkChapterId?: string;
 }
 
-/** Extrait et supprime `_bitquestMeta` du payload. Null si absent/invalide. */
+/** Extracts and removes `_bitquestMeta` from the payload. Null if absent/invalid. */
 function extractMeta(obj: Record<string, unknown>): BitquestMeta | null {
   const m = obj._bitquestMeta;
   if (typeof m !== "object" || m === null) return null;
@@ -106,8 +106,8 @@ function extractMeta(obj: Record<string, unknown>): BitquestMeta | null {
 }
 
 /**
- * Lie une quête à un chapitre via ChapterQuest. Idempotent : si la relation
- * existe déjà (PK composite), retourne la ligne existante. Order auto = max+1.
+ * Links a quest to a chapter via ChapterQuest. Idempotent: if the relation
+ * already exists (composite PK), returns the existing row. Auto order = max+1.
  */
 async function linkQuestToChapter(
   questId: string,
@@ -118,7 +118,7 @@ async function linkQuestToChapter(
     select: { id: true },
   });
   if (!chapter) {
-    // Chapitre a pu être supprimé entre génération et approve — pas bloquant.
+    // The chapter may have been deleted between generation and approve: not blocking.
     return { chapterId, order: -1 };
   }
 
@@ -152,7 +152,7 @@ async function applyDraft(
 
       // Mapping rich → DB.
       // theorySections : 1 section "Contexte" (scenario+objectives) + 1 section
-      // "Étapes" (steps+successCriteria) + intro détaillée.
+      // "Etapes" (steps+successCriteria) + detailed intro.
       const theorySections = [
         {
           title: "Contexte",
@@ -201,7 +201,7 @@ async function applyDraft(
       });
       if (existing) throw new Error("Une leçon existe déjà avec ce slug dans ce chapitre.");
 
-      // Mapping rich → MDX dans Lesson.content.
+      // Mapping rich to MDX in Lesson.content.
       const mdx = renderLessonToMDX(data);
 
       const lesson = await db.lesson.create({
@@ -227,13 +227,13 @@ async function applyDraft(
       });
       if (existing) throw new Error("Un chapitre existe déjà avec ce slug dans ce cours.");
 
-      // Mapping : objective + plan intégrés dans summary (séparateur \n\n).
+      // Mapping: objective + plan merged into summary (separator \n\n).
       const summary = [
         data.summary,
         "",
         `**Objectif :** ${data.objective}`,
         "",
-        "**Plan de leçons :**",
+        "**Plan de lecons :**",
         ...data.lessonsPlan.map((l, i) => `${i + 1}. ${l}`),
       ].join("\n");
 
@@ -254,8 +254,8 @@ async function applyDraft(
       const existing = await db.dailyChallenge.findUnique({ where: { date: data.date } });
       if (existing) throw new Error(`Un défi existe déjà pour le ${data.date}.`);
 
-      // Prompt enrichi avec format + difficulté. expectedAnswer gardé hors DB
-      // (visible uniquement côté admin review via AIDraft.payload).
+      // Prompt enriched with format + difficulty. expectedAnswer kept out of
+      // the DB (visible only on the admin review side via AIDraft.payload).
       const prompt = [
         `**[${data.format}]** ${data.prompt}`,
         "",
@@ -276,7 +276,7 @@ async function applyDraft(
   }
 }
 
-/** Rend un LessonDraft riche en MDX stable (ordre fixe des sections). */
+/** Renders a rich LessonDraft to stable MDX (fixed section order). */
 function renderLessonToMDX(l: ReturnType<typeof LessonDraftSchema.parse>): string {
   const parts: string[] = [];
   parts.push(l.intro);

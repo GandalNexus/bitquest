@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# init-wallet.sh — Initialise le wallet du container bitquest-lnd (one-time).
+# init-wallet.sh: initializes the bitquest-lnd container wallet (one-time).
 #
-# LND démarre sans wallet : on doit créer un wallet via `lncli create` avant
-# qu'il ne devienne opérationnel (/v1/getinfo renvoie 404 sans wallet). Ce
-# script automatise la création avec un password dev (NON production).
+# LND starts without a wallet: one must be created via `lncli create` before
+# it becomes operational (/v1/getinfo returns 404 without a wallet). This
+# script automates creation with a dev password (NOT production).
 #
-# Idempotent : si le wallet existe déjà, affiche juste les infos.
+# Idempotent: if the wallet already exists, it just prints the info.
 #
-# Usage (depuis le host) :
+# Usage (from the host):
 #   bash scripts/lnd/init-wallet.sh
 
 set -euo pipefail
@@ -21,7 +21,7 @@ if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER}$"; then
   exit 1
 fi
 
-# Attend que tls.cert soit généré (lnd démarre et crée le cert avant le wallet).
+# Wait for tls.cert to be generated (lnd creates the cert at startup, before the wallet).
 echo "⏳ Attente de tls.cert..."
 for i in $(seq 1 30); do
   if docker exec "${CONTAINER}" test -f /root/.lnd/tls.cert; then
@@ -34,7 +34,7 @@ for i in $(seq 1 30); do
   fi
 done
 
-# Si le wallet existe déjà, on s'arrête ici.
+# If the wallet already exists, stop here.
 if docker exec "${CONTAINER}" test -f /root/.lnd/data/chain/bitcoin/testnet/wallet.db; then
   echo "✅ Wallet déjà créé ; nothing to do."
   echo "   Tente : docker exec ${CONTAINER} lncli --network=testnet getinfo"
@@ -43,17 +43,17 @@ fi
 
 echo "🔨 Création du wallet via REST /v1/initwallet..."
 
-# Génère un cipher seed vide (LND acceptera avec --noseedbackup).
-# On passe par l'API REST car `lncli create` est interactif (stdin TTY).
-# Encodage base64 du password pour l'API.
+# Generates an empty cipher seed (LND will accept it with --noseedbackup).
+# We use the REST API because `lncli create` is interactive (stdin TTY).
+# Base64 encoding of the password for the API.
 PW_B64=$(printf '%s' "${WALLET_PASSWORD}" | base64 | tr -d '\n')
 
-# Récupère le seed d'abord (API /v1/genseed).
+# Fetch the seed first (/v1/genseed API).
 SEED_JSON=$(docker exec "${CONTAINER}" sh -c \
   "wget -q -O - --no-check-certificate --header='Content-Type: application/json' \
    https://localhost:8080/v1/genseed")
 
-# Extrait le cipher_seed_mnemonic en JSON array stringifié.
+# Extract cipher_seed_mnemonic as a stringified JSON array.
 MNEMONIC=$(printf '%s' "${SEED_JSON}" | docker exec -i "${CONTAINER}" sh -c \
   "cat | sed -n 's/.*\"cipher_seed_mnemonic\":\[\([^]]*\)\].*/[\1]/p'")
 
@@ -63,7 +63,7 @@ if [ -z "${MNEMONIC}" ]; then
   exit 1
 fi
 
-# POST /v1/initwallet pour créer le wallet.
+# POST /v1/initwallet to create the wallet.
 INIT_BODY="{\"wallet_password\":\"${PW_B64}\",\"cipher_seed_mnemonic\":${MNEMONIC}}"
 INIT_RES=$(docker exec -i "${CONTAINER}" sh -c \
   "wget -q -O - --no-check-certificate --header='Content-Type: application/json' \

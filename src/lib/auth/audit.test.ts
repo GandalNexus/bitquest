@@ -38,7 +38,7 @@ describe("logAdminAction", () => {
 
   it("n'avale pas l'exception mais ne la relance pas", async () => {
     createMock.mockRejectedValueOnce(new Error("boom"));
-    // Le logger pino écrit sur stdout — on vérifie juste la promesse résolue.
+    // The pino logger writes to stdout: just check the promise resolves.
     await expect(
       logAdminAction("actor-3", "LESSON_DELETE", "lesson:x", { why: "orphan" }),
     ).resolves.toBeUndefined();

@@ -1,8 +1,8 @@
 /**
- * Client Anthropic partagé (lazy singleton).
+ * Shared Anthropic client (lazy singleton).
  *
- * Lève une erreur claire si `ANTHROPIC_API_KEY` est absent plutôt que de
- * laisser le SDK retourner une 401 cryptique au premier call.
+ * Throws a clear error when `ANTHROPIC_API_KEY` is missing instead of
+ * letting the SDK return a cryptic 401 on the first call.
  */
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -21,13 +21,13 @@ export function getAnthropicClient(): Anthropic {
 }
 
 /**
- * Kill-switch global : la génération IA n'est active que si `AI_GENERATION_ENABLED=1`.
- * Sépare la décision produit (feature flag) de la décision ops (vraiment ouvrir
- * les paiements tokens). Pattern identique à `LND_SEND_REWARDS_LIVE`.
+ * Global kill-switch: AI generation is only active when `AI_GENERATION_ENABLED=1`.
+ * Separates the product decision (feature flag) from the ops decision (actually
+ * opening token payments). Same pattern as `LND_SEND_REWARDS_LIVE`.
  */
 export function isAIGenerationLive(): boolean {
   return process.env.AI_GENERATION_ENABLED === "1";
 }
 
-/** Modèle par défaut pour les générateurs de contenu. */
+/** Default model for content generators. */
 export const DEFAULT_GENERATION_MODEL = "claude-opus-4-7" as const;

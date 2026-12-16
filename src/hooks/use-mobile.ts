@@ -3,7 +3,7 @@ import * as React from "react";
 const MOBILE_BREAKPOINT = 768;
 
 export function useIsMobile() {
-  // Initialise directement depuis window si disponible (évite un setState synchrone dans useEffect)
+  // Initialize directly from window when available (avoids a sync setState in useEffect)
   const [isMobile, setIsMobile] = React.useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.innerWidth < MOBILE_BREAKPOINT;

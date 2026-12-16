@@ -110,7 +110,7 @@ const fadeUp = {
 /* ============ Sous-composants additifs (Sprint 1A) ============ */
 
 /**
- * D2 — Tuile Académie : lien vers le module Académie (Sprint 1B).
+ * D2: Academy tile, link to the Academy module (Sprint 1B).
  */
 function AcademyTeaser() {
   const titleId = "dashboard-academy-title";
@@ -159,20 +159,20 @@ function AcademyTeaser() {
 }
 
 /**
- * I4 — Tuile "Missions pratiques" : rend visible l'activité BitLab
- * (laboratoire pratique) directement dans le dashboard BitQuest pour
- * matérialiser l'intégration GandalNexus unifiée. L'utilisateur voit
- * son nombre de preuves vérifiées, sa dernière mission et un accès
- * direct à BitLab.
+ * I4: "Missions pratiques" tile, surfaces BitLab activity
+ * (hands-on lab) directly inside the BitQuest dashboard to
+ * materialize the unified GandalNexus integration. The user sees
+ * their number of verified proofs, their latest mission and direct
+ * access to BitLab.
  *
- * Silencieux en cas d'erreur réseau (ne doit pas casser le dashboard).
+ * Silent on network errors (must not break the dashboard).
  */
 /* ============================================================
- * LOT 27 — Tuile Attestations
+ * LOT 27: Attestations tile
  *
- * Expose le compteur d'Attestations immuables de l'utilisateur, créées
- * automatiquement par le handler event-bus LOT 25. Masquée si aucune
- * (zéro bruit UI pour les nouveaux comptes).
+ * Exposes the user's immutable Attestation counter, created
+ * automatically by the LOT 25 event-bus handler. Hidden when there
+ * are none (zero UI noise for new accounts).
  * ============================================================ */
 function AttestationsTile() {
   const titleId = "dashboard-attestations-title";
@@ -180,7 +180,7 @@ function AttestationsTile() {
 
   if (isError) return null;
   const count = data?.items.length ?? 0;
-  if (!isLoading && count === 0) return null; // Pas de tuile si zéro
+  if (!isLoading && count === 0) return null; // No tile when zero
 
   const last = data?.items[0];
   return (
@@ -247,8 +247,8 @@ function BitlabActivityTile() {
   const bitlabUrl = process.env.NEXT_PUBLIC_BITLAB_URL ?? null;
   const withTheme = useAppendTheme();
 
-  // En cas d'erreur, on masque la tuile — comportement non bloquant
-  // (c'est un ajout d'intégration, pas un module critique).
+  // On error, hide the tile: non-blocking behavior
+  // (an integration add-on, not a critical module).
   if (isError) return null;
 
   const proofCount = data?.proofCount ?? 0;
@@ -331,17 +331,17 @@ function BitlabActivityTile() {
 }
 
 /* ============================================================
- * LOT 4B — Tuile "Missions en cours"
+ * LOT 4B: "Missions en cours" tile
  *
- * Affiche jusqu'à 3 tentatives actives (CREATED, IN_PROGRESS,
- * PROOF_PENDING, VERIFYING) avec un bouton "Reprendre dans BitLab".
- * Si aucune active, retombe sur les 3 dernières terminées pour nourrir
- * la vue "historique récent".
+ * Shows up to 3 active attempts (CREATED, IN_PROGRESS,
+ * PROOF_PENDING, VERIFYING) with a "Reprendre dans BitLab" button.
+ * When none is active, falls back to the 3 latest completed to feed
+ * the "recent history" view.
  *
- * Non bloquant : erreur réseau → tuile masquée (comme BitlabActivityTile).
+ * Non-blocking: network error hides the tile (like BitlabActivityTile).
  * ============================================================ */
 
-/** Métadonnées d'affichage par état d'attempt. */
+/** Display metadata per attempt state. */
 const ATTEMPT_STATE_META: Record<
   string,
   { label: string; icon: LucideIcon; classes: string }
@@ -379,8 +379,8 @@ function ActiveMissionsTile() {
     .filter((a) => ["COMPLETED", "FAILED", "EXPIRED", "ABANDONED"].includes(a.state))
     .slice(0, 3);
 
-  // Masque la tuile si rien à montrer ET pas en cours de chargement
-  // (évite une tuile fantôme sur un compte sans activité BitLab).
+  // Hide the tile when there is nothing to show AND no loading in progress
+  // (avoids a ghost tile on accounts without BitLab activity).
   if (!isLoading && activeAttempts.length === 0 && recentCompleted.length === 0) {
     return null;
   }
@@ -494,8 +494,8 @@ function ActiveMissionsTile() {
 }
 
 /**
- * D3 — Bannière d'onboarding pour les comptes tout neufs (0 XP, 0 événement, 0 quête terminée).
- * Rappelle la boucle d'apprentissage avant de laisser l'utilisateur plonger dans la quête Genesis.
+ * D3: onboarding banner for brand-new accounts (0 XP, 0 event, 0 completed quest).
+ * Recalls the learning loop before letting the user dive into the Genesis quest.
  */
 function OnboardingBanner({ onStart }: { onStart: () => void }) {
   const titleId = "dashboard-onboarding-title";
@@ -555,11 +555,11 @@ function OnboardingBanner({ onStart }: { onStart: () => void }) {
   );
 }
 
-/* ============ Tuile contextuelle par rôle (EDITOR / ADMIN) ============ */
+/* ============ Role-specific tile (EDITOR / ADMIN) ============ */
 
 /**
- * Tuile « Studio » ou « Admin » affichée uniquement si le user a un rôle
- * élevé. Rend immédiatement visible depuis le dashboard ce qu'un éditeur
+ * "Studio" or "Admin" tile shown only when the user has an elevated
+ * role. Makes visible from the dashboard what an editor
  * ou admin peut faire en plus d'un apprenant.
  */
 function RoleActionsTile() {
@@ -618,8 +618,8 @@ function RoleActionsTile() {
 /* ============ Dashboard ============ */
 
 /**
- * Dashboard — utilisable à la fois en mode SPA (via props onOpenQuest/onNavigate)
- * et en mode routes (sans props : navigation via Link / router.push).
+ * Dashboard: usable both in SPA mode (via onOpenQuest/onNavigate props)
+ * and in routes mode (no props: navigation via Link / router.push).
  */
 export function Dashboard({
   onOpenQuest,
@@ -664,18 +664,18 @@ export function Dashboard({
   const recentBadges = meQuery.data.badges.slice(0, 4);
   const recentEvents = meQuery.data.events.slice(0, 8);
 
-  /** D3 — compte tout neuf : affiche la bannière d'onboarding en plus du Hero. */
+  /** D3: brand-new account: shows the onboarding banner on top of the Hero. */
   const showOnboarding = isNewUser({
     completedCount: completedQuests.length,
     eventCount: meQuery.data.events.length,
     xp: me.xp,
   });
 
-  /** Code de la première quête disponible pour l'onboarding (toujours Genesis dans le seed actuel). */
+  /** Code of the first available quest for onboarding (always Genesis in the current seed). */
   const firstAvailableCode =
     quests.find((q) => q.status === "AVAILABLE" && !q.locked)?.code ?? "genesis";
 
-  /* --- Identifiants pour aria-labelledby (D6) --- */
+  /* --- IDs for aria-labelledby (D6) --- */
   const heroId = "dashboard-hero-title";
   const statsId = "dashboard-stats-title";
   const nextQuestId = "dashboard-next-title";
@@ -734,10 +734,10 @@ export function Dashboard({
         </Card>
       </motion.section>
 
-      {/* ===== Onboarding (D3 — nouveaux comptes uniquement) ===== */}
+      {/* ===== Onboarding (D3, new accounts only) ===== */}
       {showOnboarding && <OnboardingBanner onStart={() => openQuest(firstAvailableCode)} />}
 
-      {/* ===== Défi du jour (Phase 2.8) ===== */}
+      {/* ===== Daily challenge (Phase 2.8) ===== */}
       <DailyChallengeTile />
 
       {/* ===== StatCards ===== */}
@@ -895,16 +895,16 @@ export function Dashboard({
             </Card>
           </motion.section>
 
-          {/* D2 — Tuile Académie "Bientôt disponible" */}
+          {/* D2: Academy tile "Coming soon" */}
           <AcademyTeaser />
 
-          {/* I4 — Tuile Missions pratiques (intégration BitLab unifiée) */}
+          {/* I4: Missions pratiques tile (unified BitLab integration) */}
           <BitlabActivityTile />
 
-          {/* LOT 4B — Tuile Missions en cours (reprise + historique) */}
+          {/* LOT 4B: Missions en cours tile (resume + history) */}
           <ActiveMissionsTile />
 
-          {/* LOT 27 — Tuile Attestations (socle preuve exportable Nostr) */}
+          {/* LOT 27: Attestations tile (exportable Nostr proof base) */}
           <AttestationsTile />
 
           {/* Tuile contextuelle Studio / Admin (visible uniquement si EDITOR+) */}
@@ -913,7 +913,7 @@ export function Dashboard({
 
         {/* --- Colonne droite --- */}
         <div className="space-y-4">
-          {/* Badges récents */}
+          {/* Recent badges */}
           <motion.section
             {...fadeUp}
             transition={{ duration: 0.35, delay: 0.2 }}
@@ -971,7 +971,7 @@ export function Dashboard({
             </Card>
           </motion.section>
 
-          {/* Activité récente */}
+          {/* Recent activity */}
           <motion.section
             {...fadeUp}
             transition={{ duration: 0.35, delay: 0.25 }}

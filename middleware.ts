@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 /**
- * L'authentification BitQuest est entièrement client-side (localStorage + x-gn-user-id
- * / x-gn-token). Les pages client affichent AuthScreen lorsqu'aucune session n'est
- * détectée ; aucun redirect côté middleware n'est nécessaire pour l'instant.
+ * BitQuest authentication is fully client-side (localStorage + x-gn-user-id
+ * / x-gn-token). Client pages render AuthScreen when no session is
+ * detected; no middleware-side redirect is needed for now.
  *
- * Ce middleware est conservé comme point d'ancrage pour la Phase 1 sécurité
- * (cookies signés, protection CSRF, etc.).
+ * This middleware is kept as an anchor point for Phase 1 security
+ * work (signed cookies, CSRF protection, etc.).
  */
 export function middleware(_request: NextRequest) {
   return NextResponse.next();

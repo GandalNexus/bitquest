@@ -60,7 +60,7 @@ function yesterdayStr(): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Met à jour le streak de l'utilisateur (appelé à chaque activité authentifiée). */
+/** Updates the user's streak (called on every authenticated activity). */
 export function updateStreak(user: { streak: number; lastActiveDate: string | null }): {
   streak: number;
   changed: boolean;
@@ -116,7 +116,7 @@ export async function awardSats(userId: string, amount: number, streak: number, 
 
 export type NewBadge = { code: string; name: string; description: string; icon: string; rarity: string };
 
-/** Évalue toutes les conditions de badges et débloque ceux qui sont mérités. */
+/** Evaluates all badge conditions and unlocks the earned ones. */
 export async function evaluateBadges(userId: string): Promise<NewBadge[]> {
   const [user, allBadges, owned, progress, allQuests] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId } }),

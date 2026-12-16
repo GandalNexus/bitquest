@@ -6,19 +6,19 @@ import { captureBusinessWarning } from "@/lib/obs/sentry";
 const log = logger("attestations");
 
 /**
- * Handler event-bus : crée automatiquement une `Attestation` immuable
- * dès qu'une quête est complétée (payload `quest.completed`). P3
+ * Event-bus handler: automatically creates an immutable `Attestation`
+ * whenever a quest is completed (`quest.completed` payload). P3
  * schema LOT 11 T4.
  *
- * Idempotent via la contrainte `@@unique([userId, kind, targetCode])`
- * du modèle : si l'attestation existe déjà, Prisma lève P2002 → on
- * log silencieusement et renvoie 0 côté handler (manifesto : jamais
- * bloquer le flux principal).
+ * Idempotent via the model's `@@unique([userId, kind, targetCode])`
+ * constraint: if the attestation already exists, Prisma raises P2002 →
+ * we log silently and return 0 on the handler side (manifesto: never
+ * block the main flow).
  *
- * Métadonnées persistées :
+ * Persisted metadata:
  *   { xpEarned, satsEarned, questCode, issuedAtEpoch }
  *
- * Le module nostr/NIP arrivera plus tard, l'Attestation est le socle.
+ * The nostr/NIP module comes later; the Attestation is the foundation.
  */
 
 interface QuestCompletedPayload {
@@ -51,7 +51,7 @@ async function createQuestAttestation(payload: QuestCompletedPayload): Promise<s
   } catch (err) {
     const code = (err as { code?: string }).code;
     if (code === "P2002") {
-      // Unique violation = replay, comportement attendu (idempotent).
+      // Unique violation = replay, expected behavior (idempotent).
       log.info(
         { userId: payload.userId, questCode: payload.questCode },
         "attestation QUEST déjà existante — idempotent",
@@ -68,8 +68,8 @@ async function createQuestAttestation(payload: QuestCompletedPayload): Promise<s
       },
       "création attestation QUEST échouée (ignorée)",
     );
-    // LOT 38 : erreurs non-P2002 (P1001 DB down, throw arbitraire…) =
-    // incident ops à investiguer. On remonte dans Sentry sans bloquer.
+    // LOT 38: non-P2002 errors (P1001 DB down, arbitrary throw…) are
+    // an ops incident to investigate. Report to Sentry without blocking.
     captureBusinessWarning(
       "attestation QUEST create failed",
       { scope: "attestations", outcome: "CREATE_FAILED", prismaCode: code ?? "unknown" },
@@ -83,13 +83,13 @@ async function createQuestAttestation(payload: QuestCompletedPayload): Promise<s
   }
 }
 
-/** Branche le handler sur event-bus. Appelée au boot. Idempotente. */
+/** Wires the handler to the event bus. Called at boot. Idempotent. */
 let registered = false;
 export function registerAttestationHandlers(): void {
   if (registered) return;
-  // Wrap pour satisfaire le type Handler<"quest.completed"> qui veut
-  // `Promise<void>` — on perd juste l'id retourné (seuls les tests le
-  // consomment directement via createQuestAttestation).
+  // Wrap to satisfy the Handler<"quest.completed"> type, which wants
+  // `Promise<void>`: we only lose the returned id (only tests consume
+  // it directly via createQuestAttestation).
   on("quest.completed", async (payload) => {
     await createQuestAttestation(payload);
   });
@@ -97,5 +97,5 @@ export function registerAttestationHandlers(): void {
   log.info("handler attestations monté sur event-bus");
 }
 
-/** Export direct pour tests unitaires (sans brancher event-bus). */
+/** Direct export for unit tests (without wiring the event bus). */
 export { createQuestAttestation };

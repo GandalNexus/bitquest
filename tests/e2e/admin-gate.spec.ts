@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Guard /admin : seuls les ADMIN peuvent voir le contenu.
+ * /admin guard: only ADMINs can see the content.
  *
- * Note : le dev container n'a pas les libs X11/glib nécessaires pour lancer
- * Chromium, donc on vérifie le HTML rendu par le Server Component via
- * `request.get()` et on cherche le texte attendu. Les mêmes assertions
- * passent via page.goto() dans un environnement avec browser complet.
+ * Note: the dev container lacks the X11/glib libs required to run
+ * Chromium, so we check the HTML rendered by the Server Component
+ * via `request.get()` and look for the expected text. The same
+ * assertions run through page.goto() in a full-browser environment.
  */
 
 async function htmlContains(request: import("@playwright/test").APIRequestContext, path: string, text: string) {

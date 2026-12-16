@@ -5,13 +5,13 @@ import { hasAtLeastRole, type Role } from "./roles";
 import type { User } from "@prisma/client";
 
 /* ============================================================
- * Helpers auth côté Server Components / Route Handlers SSR.
+ * Auth helpers for Server Components / SSR Route Handlers.
  *
- * Pendant les Server Components, on ne reçoit pas de Request brute :
- * on utilise `cookies()` de next/headers pour lire la session.
+ * Inside Server Components we do not receive a raw Request:
+ * we use `cookies()` from next/headers to read the session.
  * ============================================================ */
 
-/** Charge l'utilisateur courant depuis le cookie `bq_session`. null si absent / invalide. */
+/** Loads the current user from the `bq_session` cookie. null if missing / invalid. */
 export async function getCurrentUser(): Promise<User | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
@@ -20,10 +20,10 @@ export async function getCurrentUser(): Promise<User | null> {
 }
 
 /**
- * Vérifie que l'utilisateur courant a au moins le rôle requis.
- * - `ok:true, user` si autorisé.
- * - `ok:false, reason:"unauthenticated"` si pas de session.
- * - `ok:false, reason:"forbidden"` si session mais rôle insuffisant.
+ * Checks that the current user has at least the required role.
+ * - `ok:true, user` if authorized.
+ * - `ok:false, reason:"unauthenticated"` if no session.
+ * - `ok:false, reason:"forbidden"` if session but insufficient role.
  */
 export async function requireRoleSsr(
   required: Role,

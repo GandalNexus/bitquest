@@ -1,9 +1,9 @@
 /**
- * Tests de la route GET /api/me/bitlab-stats (I4 — tuile "Missions
- * pratiques" du dashboard BitQuest).
+ * Tests for GET /api/me/bitlab-stats (I4, the "Missions
+ * pratiques" tile of the BitQuest dashboard).
  *
- * Même pattern que src/app/api/bitlab/flow.e2e.test.ts :
- *   - Mock DB hoisté
+ * Same pattern as src/app/api/bitlab/flow.e2e.test.ts:
+ *   - Hoisted DB mock
  *   - Auth via headers legacy x-gn-user-id / x-gn-token
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -71,7 +71,7 @@ describe("GET /api/me/bitlab-stats", () => {
       consumedCount: 0,
       lastProof: null,
     });
-    // Pas besoin de lookup quest quand pas de preuve
+    // No quest lookup needed when there is no proof
     expect(dbMock.quest.findUnique).not.toHaveBeenCalled();
   });
 
@@ -135,7 +135,7 @@ describe("GET /api/me/bitlab-stats", () => {
 
     await bitlabStatsGET(makeReq());
 
-    // Les 2 count + 1 findFirst doivent tous filtrer sur userId
+    // Both counts + 1 findFirst must all filter on userId
     expect(dbMock.bitLabProof.count).toHaveBeenNthCalledWith(1, {
       where: { userId: USER_ID },
     });

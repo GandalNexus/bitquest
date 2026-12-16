@@ -9,15 +9,15 @@ import { db } from "@/lib/db";
 import { jsonWithProtocolVersion } from "@/lib/bitlab/response";
 
 /**
- * POST /api/auth/verify-launch-token — vérifie un launch token émis par
- * BitQuest. Appelé depuis le serveur BitLab (CORS), jamais depuis le navigateur.
+ * POST /api/auth/verify-launch-token: verifies a launch token issued
+ * by BitQuest. Called from the BitLab server (CORS), never the browser.
  *
- * Retourne le profil minimal de l'utilisateur après vérif JWT + nonce.
- * Public (pas d'auth BitQuest requise), mais rate-limité IP strict et
- * consommation du nonce (replay-safe).
+ * Returns the minimal user profile after JWT + nonce verification.
+ * Public (no BitQuest auth required) but with a strict IP rate limit
+ * and nonce consumption (replay-safe).
  *
- * CORS : les origines autorisées sont lues depuis BITLAB_ALLOWED_ORIGINS
- * (liste séparée par virgules, défaut "*" permissif en dev).
+ * CORS: allowed origins are read from BITLAB_ALLOWED_ORIGINS
+ * (comma-separated list, permissive "*" default in dev).
  */
 
 import { corsHeaders, preflight } from "@/lib/auth/cors";
@@ -29,7 +29,7 @@ export async function OPTIONS(req: Request) {
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   const extraHeaders = corsHeaders(origin);
-  // Rate-limit IP strict : la route est publique.
+  // Strict IP rate limit: the route is public.
   if (!(await rateLimit(`verify-launch-ip:${clientIp(req)}`, 60, 60_000))) {
     return jsonWithProtocolVersion(
       { error: "Trop de requêtes depuis cette IP." },
@@ -39,8 +39,8 @@ export async function POST(req: Request) {
 
   const parsed = await parseJsonBody(req, verifyLaunchTokenSchema);
   if (!parsed.ok) {
-    // parseJsonBody renvoie déjà la Response — on la laisse telle quelle
-    // mais on ajoute les headers CORS pour que BitLab puisse lire l'erreur.
+    // parseJsonBody already returns the Response; pass it through
+    // but add the CORS headers so BitLab can read the error.
     const body = await parsed.response.clone().json().catch(() => ({}));
     return jsonWithProtocolVersion(body, {
       status: parsed.response.status,
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   }
 
   const { userId } = chk.claims;
-  // Confirme que l'utilisateur existe toujours et n'est pas soft-deleted.
+  // Confirm the user still exists and is not soft-deleted.
   const user = await db.user.findUnique({
     where: { id: userId },
     select: {
@@ -80,8 +80,8 @@ export async function POST(req: Request) {
     );
   }
 
-  // Émet un session token longue durée (2h) pour que BitLab puisse
-  // appeler les endpoints user-scoped read-only via Authorization: Bearer.
+  // Issues a long-lived (2h) session token so BitLab can call the
+  // read-only user-scoped endpoints via Authorization: Bearer.
   const { token: sessionToken, expiresAt: sessionExpiresAt } = await issueSessionToken({
     userId: user.id,
     pseudo: user.pseudo,

@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
 #
-# Bootstrap l'env de développement BitQuest (LOT 54).
-# Idempotent — relancer est sûr à tout moment.
+# Bootstrap the BitQuest development environment (LOT 54).
+# Idempotent: re-running is safe at any time.
 #
-# Étapes :
-#   1. Vérifie que docker + docker compose sont installés.
-#   2. Lance docker-compose.dev.yml (postgres + redis + app).
-#   3. Attend que postgres soit healthy (jusqu'à 60s).
-#   4. Applique les migrations Prisma.
-#   5. Seed la base avec le dataset dev (idempotent).
-#   6. Lance le smoke test routes.
+# Steps:
+#   1. Checks that docker + docker compose are installed.
+#   2. Starts docker-compose.dev.yml (postgres + redis + app).
+#   3. Waits for postgres to be healthy (up to 60s).
+#   4. Applies the Prisma migrations.
+#   5. Seeds the database with the dev dataset (idempotent).
+#   6. Runs the routes smoke test.
 #
 # Usage :
 #   ./scripts/setup-dev.sh
 #
-# Variables d'env optionnelles :
-#   SKIP_SEED=1   → ne pas seeder (utile si on veut partir d'une
-#                    base vide pour les tests E2E).
-#   BASE=<url>    → URL du smoke test (défaut http://localhost:3000).
+# Optional env variables:
+#   SKIP_SEED=1   → skip seeding (useful when starting from an
+#                   empty DB for E2E tests).
+#   BASE=<url>    → smoke test URL (default http://localhost:3000).
 
 set -eu
 

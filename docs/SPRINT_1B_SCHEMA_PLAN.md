@@ -1,4 +1,4 @@
-# SPRINT_1B — Academy schema + additive migration plan
+# SPRINT_1B: Academy schema + additive migration plan
 
 **Date**: 2026-11-09
 **Branch**: `phase-1-lot-1` (continues Sprint 1A, commit `00cce1e`)
@@ -162,21 +162,21 @@ model ChapterQuest {
 **Reasons for pivot vs optional `Quest.chapterId`:**
 - `Quest.chapterId` would add a column to the existing `Quest` table → non-additive schema modification (adding a column is acceptable but less clean).
 - A quest can be referenced by multiple chapters if the organization evolves.
-- If we don't use the feature at SPRINT_1B, the `ChapterQuest` table simply stays empty — no impact.
+- If we don't use the feature at SPRINT_1B, the `ChapterQuest` table simply stays empty, no impact.
 
 ### 3.6 Back-refs to add on existing models
 
-**Important**: these fields are **purely Prisma** (ORM side). They generate no additional column in SQLite — the FK lives only in the new tables.
+**Important**: these fields are **purely Prisma** (ORM side). They generate no additional column in SQLite, the FK lives only in the new tables.
 
 ```prisma
 model User {
   // … existing fields intact …
-  lessonProgress LessonProgress[]   // NEW — back-ref only
+  lessonProgress LessonProgress[]   // NEW, back-ref only
 }
 
 model Quest {
   // … existing fields intact …
-  chapters ChapterQuest[]           // NEW — back-ref only
+  chapters ChapterQuest[]           // NEW, back-ref only
 }
 ```
 
@@ -190,7 +190,7 @@ Insert at the end of `prisma/schema.prisma`, after `UserEvent` (line 123).
 
 ```prisma
 /* =============================================================
- * ACADEMY  — SPRINT_1B
+ * ACADEMY : SPRINT_1B
  * Structured pedagogical path (Course → Chapter → Lesson),
  * complementary to the gamified quest system.
  * ============================================================= */
@@ -286,13 +286,13 @@ model Quest {
 
 ---
 
-## 5. Migration Plan — 3 Options
+## 5. Migration Plan: 3 Options
 
 **Reminder**: the `db/custom.db` database exists but has **no versioned
 Prisma migration** (`prisma/migrations/` is absent). Current tables were
 created via `prisma db push` over time.
 
-### Option A — Baseline + migrate dev (the cleanest)
+### Option A: Baseline + migrate dev (the cleanest)
 
 Establishes Prisma Migrate discipline from now on, without touching existing data.
 
@@ -320,7 +320,7 @@ docker compose -f docker-compose.dev.yml exec -T bitquest-dev npx prisma migrate
 
 **Risk**: if an interactive answer is mishandled and accepts the reset, data loss. **Mitigation**: snapshot of `db/custom.db` before any command + manual execution (you at the keyboard).
 
-### Option B — `prisma db push` WITHOUT `--accept-data-loss`
+### Option B: `prisma db push` WITHOUT `--accept-data-loss`
 
 Simpler, less clean.
 
@@ -339,7 +339,7 @@ docker compose -f docker-compose.dev.yml exec -T bitquest-dev npx prisma db push
 
 **Risk**: low for this additive change. If the push still proposes a deletion, we refuse.
 
-### Option C — SQL by hand via sqlite3 CLI
+### Option C: SQL by hand via sqlite3 CLI
 
 ```sql
 CREATE TABLE Course ( ... );
@@ -374,7 +374,7 @@ I lean slightly toward **Option A** but both are acceptable.
    ```bash
    cp db/custom.db "db/custom.db.bak-$(date +%Y%m%d-%H%M%S)"
    ```
-2. **Manual execution** of Prisma commands that require confirmation (interactive migrate dev) — I won't launch them via `exec -T` which bypasses TTY.
+2. **Manual execution** of Prisma commands that require confirmation (interactive migrate dev), I won't launch them via `exec -T` which bypasses TTY.
 3. **Post-migration verification**:
    - `shasum -a 256 db/custom.db` (will note the legitimate change).
    - Count rows of each existing table → must be identical.
@@ -391,8 +391,8 @@ In order, once this plan is validated:
 2. **Apply the schema** (option A or B depending on your choice).
 3. **Verify** integrity of existing tables.
 4. **Regenerate the Prisma client** and re-run `typecheck + lint + test` (must stay green).
-5. **Write `prisma/seed.ts`** to add 1 "Bitcoin Fundamentals" course + 2 chapters × 3 lessons each in French. Run it **manually** (`npx prisma db seed` or dedicated script) — never destructive for existing tables.
-6. **Create `src/lib/bitquest/academy.ts`** — typed read functions (getCoursesSummary, getCourseTree, getLessonWithProgress, selectNextLessonInCourse) + Vitest tests on the pure logic.
+5. **Write `prisma/seed.ts`** to add 1 "Bitcoin Fundamentals" course + 2 chapters × 3 lessons each in French. Run it **manually** (`npx prisma db seed` or dedicated script), never destructive for existing tables.
+6. **Create `src/lib/bitquest/academy.ts`**, typed read functions (getCoursesSummary, getCourseTree, getLessonWithProgress, selectNextLessonInCourse) + Vitest tests on the pure logic.
 7. **API routes** `/api/academy/courses`, `/api/academy/courses/[slug]`, `/api/academy/lessons/[id]/complete`.
 8. **SSR pages** `/academy`, `/academy/[courseSlug]`, `/academy/[courseSlug]/[chapterSlug]/[lessonSlug]`.
 9. **Markdown reader** via `react-markdown` (lib already present).
@@ -404,7 +404,7 @@ In order, once this plan is validated:
 ## 9. Decisions to Confirm Before Execution
 
 1. Proposed schema (§4) OK or adjustments?
-2. Migration option — **A** or **B**? (I recommend A, but B is also acceptable.)
+2. Migration option, **A** or **B**? (I recommend A, but B is also acceptable.)
 3. Keep `ChapterQuest` (Chapter↔Quest pivot) in the same sprint, or defer to a later sprint?
 4. Confirmed `onDelete` policies (Cascade for LessonProgress/ChapterQuest, Restrict for Course→Chapter and Chapter→Lesson)?
 5. Authorization for the `.bak` snapshot versioned locally (ignored by git)?

@@ -80,7 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
       return Response.json({ progress: p, user: publicUser(user) });
     }
 
-    /* ---------- LECTURE DE SECTION THÉORIQUE ---------- */
+    /* ---------- THEORY SECTION READ ---------- */
     if (body.action === "read_section") {
       await touchStreak(user.id);
       let p = await ensureProgress();
@@ -98,7 +98,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
           data.status = "THEORY_DONE";
         }
         await db.userQuestProgress.update({ where: { id: p.id }, data });
-        // XP de lecture : uniquement pour les nouvelles sections
+        // Reading XP: only for new sections
         const newlyRead = newRead - alreadyRead;
         if (newlyRead > 0) {
           xp = await awardXp(user.id, XP_RULES.THEORY_SECTION * newlyRead, "theory");
@@ -112,7 +112,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
       });
     }
 
-    /* ---------- SOUMISSION DU QUIZ ---------- */
+    /* ---------- QUIZ SUBMISSION ---------- */
     if (body.action === "quiz_submit") {
       await touchStreak(user.id);
       let p = await ensureProgress();
@@ -175,7 +175,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
       });
     }
 
-    /* ---------- DÉMARRAGE MISSION BITLAB ---------- */
+    /* ---------- BITLAB MISSION START ---------- */
     if (body.action === "mission_start") {
       await touchStreak(user.id);
       const p = await ensureProgress();
@@ -221,13 +221,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
       }
 
       /**
-       * Phase 3 : les quêtes BITLAB_PROOF utilisent une vraie preuve
-       * (testnet/signet) persistée via /api/bitlab/proof. On consomme
-       * une BitLabProof non-consumed à la place du simulated validator.
+       * Phase 3: BITLAB_PROOF quests use a real proof
+       * (testnet/signet) persisted via /api/bitlab/proof. We consume
+       * a non-consumed BitLabProof instead of the simulated validator.
        *
        * Consommation atomique via `consumeBitlabProof` (updateMany conditionnel) :
-       * garantit qu'un replay de `mission_submit` ne crédite les récompenses
-       * qu'une seule fois, même en cas de requêtes concurrentes (P0.2).
+       * guarantees that replaying `mission_submit` credits the rewards
+       * only once, even with concurrent requests (P0.2).
        */
       let result: { success: boolean; feedback: string; proof?: Record<string, unknown> };
       if (quest.missionKind === "BITLAB_PROOF") {
@@ -250,8 +250,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
         }
 
         if (consumption.status === "DUPLICATE") {
-          // Replay après consommation. On NE crédite PAS les récompenses et on
-          // trace un outcome DUPLICATE dans l'audit log BitLab.
+          // Replay after consumption. We do NOT credit rewards and trace
+          // a DUPLICATE outcome in the BitLab audit log.
           const existing = consumption.existing;
           fireProofAttempt({
             userId: user.id,
@@ -327,11 +327,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
         });
       }
 
-      /* ---- Mission réussie : complétion atomique de la quête ----
-       * updateMany conditionnel sur `status != COMPLETED` garantit que les
-       * récompenses (XP mission, XP complétion, sats, events) ne sont
-       * attribuées qu'une seule fois même en cas de double soumission
-       * concurrente (P0.2 — idempotence stricte). */
+      /* ---- Mission success: atomic quest completion ----
+       * conditional updateMany on `status != COMPLETED` guarantees the
+       * rewards (mission XP, completion XP, sats, events) are granted
+       * only once even with a concurrent double submission
+       * (P0.2: strict idempotency). */
       const completion = await db.userQuestProgress.updateMany({
         where: { id: p.id, status: { not: "COMPLETED" } },
         data: {
@@ -359,7 +359,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
           },
         });
 
-        /* ---- Récompenses sats (plafond journalier + bonus streak) ---- */
+        /* ---- Sats rewards (daily cap + streak bonus) ---- */
         const fresh = await db.user.findUniqueOrThrow({ where: { id: user.id } });
         satsResult = await awardSats(user.id, quest.satsReward, fresh.streak, quest.title);
         await db.user.update({
@@ -384,11 +384,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
       const finalUser = await db.user.findUniqueOrThrow({ where: { id: user.id } });
       const finalProgress = await db.userQuestProgress.findUniqueOrThrow({ where: { id: p.id } });
 
-      // LOT 4A — snapshot des récompenses dans la MissionAttempt active (si une
-      // existe). Permet à la liste "Mes missions" (dashboard + bitlab) d'afficher
-      // les gains sans refaire un join progress ↔ attempt. No-op silencieux si
-      // pas d'attempt en cours (compat ascendante : les anciens flux sans
-      // deep-link n'en créent pas).
+      // LOT 4A: snapshot the rewards into the active MissionAttempt (if one
+      // exists). Lets the "Mes missions" list (dashboard + bitlab) show
+      // the gains without redoing a progress-to-attempt join. Silent no-op if
+      // no active attempt (backward compatible: legacy flows without a
+      // deep link do not create one).
       if (justCompleted) {
         const totalXpEarned = (xp?.xpGained ?? 0) + (bonusXp?.xpGained ?? 0);
         await snapshotAttemptResult({
@@ -404,10 +404,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
             completedAt: new Date().toISOString(),
           },
         });
-        // Event-bus : les handlers (attestations, analytics, Nostr…)
+        // Event bus: the handlers (attestations, analytics, Nostr...)
         // s'abonnent via `on("quest.completed", …)`. Non bloquant : si
-        // un handler throw ou prend du temps, la réponse HTTP n'attend
-        // pas (Promise.allSettled interne).
+        // a handler throws or is slow, the HTTP response does not wait
+        // for it (internal Promise.allSettled).
         void emit("quest.completed", {
           userId: user.id,
           questCode: quest.code,

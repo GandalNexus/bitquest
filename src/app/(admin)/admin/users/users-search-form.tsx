@@ -5,11 +5,11 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Search, X } from "lucide-react";
 
 /**
- * Barre de recherche pseudo pour `/admin/users`. Synchronise `q=` dans
- * l'URL (searchParams) ; la page SSR relit `q` et filtre via
- * Prisma `pseudo contains, mode=insensitive` (équivalent ILIKE Postgres).
+ * Pseudo search bar for `/admin/users`. Syncs `q=` into the
+ * URL (searchParams); the SSR page reads `q` back and filters via
+ * Prisma `pseudo contains, mode=insensitive` (Postgres ILIKE equivalent).
  *
- * Reset la pagination (page=1) à chaque nouvelle recherche.
+ * Resets pagination (page=1) on every new search.
  */
 export function UsersSearchForm({ initialQuery }: { initialQuery: string }) {
   const router = useRouter();

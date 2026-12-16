@@ -1,4 +1,4 @@
-# BitQuest ↔ BitLab Integration — 2026-11-09
+# BitQuest ↔ BitLab Integration: 2026-11-09
 
 > Technical analysis of the integration between BitQuest (`./`) and BitLab (`../bitlab/`), based on the exploration of the BitLab repository (`../bitlab/src/`, `../bitlab/package.json`, `../bitlab/README.md`). **No modification of BitLab is proposed in this audit phase.**
 
@@ -69,7 +69,7 @@ Excerpts confirmed by direct reading of `../bitlab/`:
 
 ## 4. Three possible integration architectures
 
-### Option A — iframe + postMessage (fast MVP)
+### Option A: iframe + postMessage (fast MVP)
 
 ```
 BitQuest ──(opens)──> <iframe src="bitlab.io/?mission=...&challenge=JWT">
@@ -85,7 +85,7 @@ BitQuest ──(opens)──> <iframe src="bitlab.io/?mission=...&challenge=JWT"
 **Benefits**: zero change on the BitLab side if we're content with a passive iframe + reading of displayed proofs. No CORS if BitLab enables CORS on the relevant routes.
 **Drawbacks**: heavy UX (iframe in page), fragile proof parsing, risk if the user drops the proof manually.
 
-### Option B — Deep-link + JWT challenge/response (recommended)
+### Option B: Deep-link + JWT challenge/response (recommended)
 
 ```
 BitQuest issues a MissionChallenge (JWT signed HS256, expiry 1h) containing:
@@ -123,7 +123,7 @@ BitQuest marks the quest COMPLETED, logs in BitLabProof
 
 **Effort**: ~10 dev-days, mostly on the BitQuest side.
 
-### Option C — Monorepo + common app shell (long term)
+### Option C: Monorepo + common app shell (long term)
 
 ```
 /gandalnexus-monorepo
@@ -251,14 +251,14 @@ If BitLab cannot be modified immediately, three substitutes are possible on the 
 
 BitQuest can **consume** BitLab without conflict, provided that the BitQuest distribution remains AGPL-3.0 and that the consumed BitLab code is redistributed under MIT (preserving the license notice).
 
-To **avoid**: copying BitQuest code (AGPL) into BitLab (MIT) — this would "contaminate" BitLab.
+To **avoid**: copying BitQuest code (AGPL) into BitLab (MIT), this would "contaminate" BitLab.
 To **avoid**: merging the repository into a monorepo without clearly separating packages by license.
 
 ---
 
 ## 10. Integration checklist (tickets to open)
 
-- [ ] `ADR-01 Integration BitLab — Option B retained`
+- [ ] `ADR-01 Integration BitLab, Option B retained`
 - [ ] `[BitQuest] Model BitLabProof (Prisma migration)`
 - [ ] `[BitQuest] Model RewardIdempotencyKey (Prisma migration)`
 - [ ] `[BitQuest] Service MempoolClient (fetch mempool.space, timeout, retries)`

@@ -18,7 +18,7 @@ export const metadata = {
   description: "Espace éditorial BitQuest : cours, chapitres, leçons et quêtes.",
 };
 
-/** Nav Studio : pure création de contenu pédagogique. Pas de users/audit/badges. */
+/** Studio nav: content authoring only. No users/audit/badges. */
 const NAV = [
   { href: "/studio", label: "Vue d'ensemble", icon: LayoutDashboard },
   { href: "/studio/courses", label: "Cours", icon: GraduationCap },

@@ -7,8 +7,8 @@ import { useContentBasePath } from "@/lib/admin/base-path";
 import { PendingButton } from "@/components/ui/pending-button";
 
 /**
- * Formulaire de création rapide d'une leçon. Le contenu est pré-rempli
- * avec un stub Markdown — l'édition complète se fait dans /admin/lessons/[id].
+ * Quick lesson creation form. Content is pre-filled
+ * with a Markdown stub; full editing happens in /admin/lessons/[id].
  */
 export function LessonCreateForm({
   chapterId,

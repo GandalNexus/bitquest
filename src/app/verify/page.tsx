@@ -14,16 +14,16 @@ export const metadata = {
 };
 
 /**
- * Page publique de vérification d'un Certificate BitQuest (LOT 30).
+ * Public verification page for a BitQuest Certificate (LOT 30).
  *
- * URL : /verify?blob=<signed>
+ * URL: /verify?blob=<signed>
  *
- * - Pas d'auth (anonyme accepté).
- * - La vérification se fait server-side via verifyCertificate() qui
- *   réutilise CERT_SIGN_SECRET → le visiteur n'a aucun secret.
- * - Si pas de blob ou blob invalide : affiche un écran d'aide avec
- *   formulaire manuel pour coller le blob.
- * - Si blob valide : affiche le payload canonique + badge "Vérifié".
+ * - No auth (anonymous allowed).
+ * - Verification happens server-side via verifyCertificate(), which
+ *   reuses CERT_SIGN_SECRET: visitors get no secret.
+ * - Missing or invalid blob: renders a help screen with a manual
+ *   form to paste the blob.
+ * - Valid blob: renders the canonical payload + a "Vérifié" badge.
  */
 export default async function VerifyPage({
   searchParams,

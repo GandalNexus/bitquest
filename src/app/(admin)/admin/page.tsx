@@ -71,9 +71,9 @@ export default async function AdminDashboardPage() {
   const bitlabAcceptedPct =
     bitlabAttempts24h > 0 ? Math.round((bitlabAccepted24h / bitlabAttempts24h) * 100) : 0;
 
-  // ============ Santé opérationnelle 24h (alerting) ============
-  // BitLab proofs : top outcomes non-ACCEPTED pour détecter les régressions
-  // côté verif. Lightning rewards : PAID vs FAILED + top failure codes.
+  // ============ 24h operational health (alerting) ============
+  // BitLab proofs: top non-ACCEPTED outcomes to detect regressions
+  // in verification. Lightning rewards: PAID vs FAILED + top failure codes.
   const [bitlabOutcomes, lightningRewards24h, lightningFailuresTop] = await Promise.all([
     db.bitLabProofAttempt.groupBy({
       by: ["outcome"],
@@ -109,9 +109,9 @@ export default async function AdminDashboardPage() {
   const rewardsPaidPct =
     rewardsTotal > 0 ? Math.round((rewardsPaid / rewardsTotal) * 100) : 0;
 
-  // Analytics pédagogiques : complétion et friction par quête. Groupement
-  // côté DB (count per questId, partitionné par status) pour éviter de
-  // ramener toutes les lignes UserQuestProgress en mémoire.
+  // Pedagogical analytics: completion and friction per quest. Grouping
+ // in the DB (count per questId, partitioned by status) avoids loading
+ // all UserQuestProgress rows into memory.
   const [quests, progressByQuest] = await Promise.all([
     db.quest.findMany({
       orderBy: [{ track: "asc" }, { order: "asc" }],
@@ -140,7 +140,7 @@ export default async function AdminDashboardPage() {
     };
     prev.started += row._count._all;
     if (row.status === "COMPLETED") prev.completed = row._count._all;
-    // Moyenne pondérée des moyennes par groupe (approx — acceptable pour dashboard).
+    // Weighted average of group averages (approximation, fine for a dashboard).
     if (row._avg.quizAttempts) prev.avgQuizAttempts = row._avg.quizAttempts;
     if (row._avg.missionAttempts) prev.avgMissionAttempts = row._avg.missionAttempts;
     perQuest[row.questId] = prev;
@@ -218,7 +218,7 @@ export default async function AdminDashboardPage() {
         ))}
       </section>
 
-      {/* Accès rapide — cartes vers chaque module admin, pour les users qui
+      {/* Quick access: cards to each admin module, for users who
           n'ont pas vu la sidebar (mobile, écran étroit). */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">

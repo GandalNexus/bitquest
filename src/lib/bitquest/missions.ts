@@ -20,7 +20,7 @@ export interface MissionResult {
   proof?: Record<string, unknown>;
 }
 
-/* ============ Génération de défis ============ */
+/* ============ Challenge generation ============ */
 
 export function generateMission(
   missionType: string,
@@ -93,7 +93,7 @@ function buildUtxos(target: number, fastFee: number): Utxo[] {
     utxos.push({ id: randHex(4), sats });
     sum += sats;
   }
-  // Garantit qu'une solution existe : assez de fonds même avec les frais rapides
+  // Guarantees a solution exists: enough funds even with fast fees
   while (sum < target + fastFee * 2 + 5_000) {
     const sats = randInt(20_000, 70_000);
     utxos.push({ id: randHex(4), sats });

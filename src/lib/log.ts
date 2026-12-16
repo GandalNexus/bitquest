@@ -2,17 +2,17 @@ import pino, { type Logger, type LoggerOptions } from "pino";
 import { captureException } from "@/lib/obs/sentry";
 
 /* ============================================================
- * Logger structuré — Phase 5.1b
+ * Structured logger: Phase 5.1b
  *
- * - Pretty en dev (pino-pretty), JSON compact en prod.
- * - Redaction des champs sensibles pour ne jamais exposer un token
- *   ou un mot de passe dans les logs applicatifs.
- * - `log.child({ scope: "foo" })` pour tagger les sous-systèmes.
+ * - Pretty in dev (pino-pretty), compact JSON in prod.
+ * - Redaction of sensitive fields so a token or password is never
+ *   exposed in application logs.
+ * - `log.child({ scope: "foo" })` to tag subsystems.
  * ============================================================ */
 
 /**
- * Chemins à masquer dans n'importe quel payload loggué.
- * Supporte les wildcards pino (`*.token`, `headers["x-csrf-token"]`, etc.).
+ * Paths to redact from any logged payload.
+ * Supports pino wildcards (`*.token`, `headers["x-csrf-token"]`, etc.).
  */
 const REDACT_PATHS = [
   "token",
@@ -47,8 +47,8 @@ const baseOptions: LoggerOptions = {
 };
 
 /**
- * Transport pretty en dev. On ne charge pino-pretty qu'en non-prod pour
- * éviter de le shiper dans le bundle de production.
+ * Pretty transport in dev. pino-pretty is only loaded outside prod to
+ * avoid shipping it in the production bundle.
  */
 function makeLogger(): Logger {
   if (isProd) {
@@ -68,20 +68,20 @@ function makeLogger(): Logger {
       },
     });
   } catch {
-    // pino-pretty absent (build prod oublié ?) → fallback JSON brut
+    // pino-pretty missing (forgotten in prod build?) → raw JSON fallback
     return pino(baseOptions);
   }
 }
 
-/** Logger racine. Utiliser `log.child({ scope: "…" })` plutôt que ce singleton direct. */
+/** Root logger. Use `log.child({ scope: "…" })` instead of this direct singleton. */
 export const log = makeLogger();
 
 /**
- * Helper ergonomique pour créer un sous-logger avec un scope nommé.
+ * Ergonomic helper to create a sub-logger with a named scope.
  *
- * On wrap `.error()` pour relayer automatiquement vers Sentry (si DSN
- * configuré). Les callers ne font qu'un seul `log.error(...)` et la
- * bascule observabilité est transparente.
+ * We wrap `.error()` to automatically relay to Sentry (when a DSN is
+ * configured). Callers only issue a single `log.error(...)` and the
+ * observability switch is transparent.
  */
 export function logger(scope: string): Logger {
   const child = log.child({ scope });

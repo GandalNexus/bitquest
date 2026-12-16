@@ -1,4 +1,4 @@
-# OPS RUNBOOK — BitQuest prod
+# OPS RUNBOOK: BitQuest prod
 
 > Ops executables: cron, secrets rotation, dashboards, alerts.
 > BATCH 78. Complements `POSTGRES_PROD.md`, `SENTRY_OPS.md`,
@@ -17,10 +17,10 @@
 | `CERT_SIGN_SECRET` | HMAC Certificate v1 | ≥ 32B | 180d |
 | `CERT_SIGN_PRIVKEY_HEX` | Schnorr v2 (BATCH 71) | 32B hex | **never** (permanent signature) |
 | `CRON_SECRET` | Header /api/cron/* | ≥ 16B | 365d |
-| `SENTRY_DSN` | Observability | — | never (provided by Sentry) |
-| `DATABASE_URL` | Postgres | — | on DB reset |
-| `REDIS_URL` | Redis | — | on Redis reset |
-| `LND_MACAROON_HEX` | LND macaroon | — | per LND policy |
+| `SENTRY_DSN` | Observability | n/a | never (provided by Sentry) |
+| `DATABASE_URL` | Postgres | n/a | on DB reset |
+| `REDIS_URL` | Redis | n/a | on Redis reset |
+| `LND_MACAROON_HEX` | LND macaroon | n/a | per LND policy |
 
 ### 1b. JWT/HMAC rotation procedure (zero-downtime)
 
@@ -40,7 +40,7 @@ For launch-token (60s) + CSRF (30d):
    remains.
 
 **Note on Schnorr v2 (BATCH 71)**: `CERT_SIGN_PRIVKEY_HEX` must
-**NEVER** be rotated — certificates already issued remain verifiable
+**NEVER** be rotated, certificates already issued remain verifiable
 with the NIP-11 published pubkey. A reset = all past v2 certificates
 become invalid. If compromised: revoke the pubkey on the NIP side
 and issue a new BitQuest instance.

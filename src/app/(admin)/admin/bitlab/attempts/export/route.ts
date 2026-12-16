@@ -13,9 +13,9 @@ const OUTCOMES = new Set([
 ]);
 
 /**
- * Échappe une valeur CSV selon RFC 4180 :
- *   - guillemets doublés si la valeur contient " , ou \n
- *   - le champ entier est entouré de guillemets dans ce cas
+ * Escapes a CSV value per RFC 4180:
+ *   - doubles quotes when the value contains " , or \n
+ *   - wraps the whole field in quotes in that case
  */
 function csvCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
@@ -28,7 +28,7 @@ function csvCell(value: string | number | null | undefined): string {
 
 /**
  * GET /admin/bitlab/attempts/export?outcome=…&quest=…
- * Télécharge l'ensemble filtré (sans limite 100) en CSV UTF-8.
+ * Downloads the full filtered set (no 100-row limit) as UTF-8 CSV.
  */
 export async function GET(req: Request) {
   const gate = await requireRole(req, "ADMIN");
@@ -45,7 +45,7 @@ export async function GET(req: Request) {
     ...(questCode ? { questCode } : {}),
   };
 
-  // Hard cap à 10 000 lignes pour éviter un export runaway.
+  // Hard cap at 10,000 rows to avoid a runaway export.
   const rows = await db.bitLabProofAttempt.findMany({
     where,
     orderBy: { createdAt: "desc" },
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
       ].join(","),
     );
   }
-  // BOM UTF-8 pour aider Excel à reconnaître l'encodage.
+  // UTF-8 BOM to help Excel detect the encoding.
   const body = "\uFEFF" + lines.join("\n") + "\n";
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
   const filenameParts = ["bitlab-attempts", stamp];

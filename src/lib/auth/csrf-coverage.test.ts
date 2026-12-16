@@ -1,12 +1,12 @@
 /**
- * Test de couverture CSRF — P1.3.
+ * CSRF coverage test: P1.3.
  *
- * Verrouille le fait que toute route API de mutation (POST/PUT/PATCH/DELETE)
- * importe au moins un des helpers CSRF (`requireCsrf`, `requireRoleAndCsrf`).
+ * Locks down the fact that every mutating API route (POST/PUT/PATCH/DELETE)
+ * imports at least one of the CSRF helpers (`requireCsrf`, `requireRoleAndCsrf`).
  *
- * Une allowlist explicite liste les routes légitimement exemptes. Toute
- * nouvelle route de mutation sans CSRF **doit** être ajoutée consciemment
- * à l'allowlist, avec une justification.
+ * An explicit allowlist lists legitimately exempt routes. Any new
+ * mutation route without CSRF **must** be consciously added
+ * to the allowlist, with a justification.
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -18,8 +18,8 @@ const MUTATION_RE = /export\s+async\s+function\s+(POST|PUT|PATCH|DELETE)\s*\(/;
 const CSRF_RE = /\b(requireCsrf|requireRoleAndCsrf)\b/;
 
 /**
- * Routes légitimement exemptes de CSRF. Chaque entrée **doit** être justifiée.
- * Clé : chemin relatif depuis `src/app/api/`.
+ * Routes legitimately exempt from CSRF. Each entry **must** be justified.
+ * Key: path relative to `src/app/api/`.
  */
 const ALLOWLIST: Record<string, string> = {
   "auth/route.ts":
