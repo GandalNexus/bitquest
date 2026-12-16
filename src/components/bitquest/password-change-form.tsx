@@ -11,10 +11,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useT } from "@/i18n/locale-provider";
 
 /**
- * Formulaire de changement de mot de passe (compte enregistré uniquement).
- * Le serveur rote le token : on persiste le nouveau en localStorage pour
- * que la session reste valide pour les appels header-legacy, et on garde
- * les cookies (ré-émis par le serveur).
+ * Password change form (registered accounts only).
+ * The server rotates the token: persist the new one in localStorage so
+ * the session stays valid for legacy-header calls, and keep
+ * the cookies (re-emitted by the server).
  */
 export function PasswordChangeForm({ userId }: { userId: string }) {
   const { toast } = useToast();

@@ -72,7 +72,7 @@ export default async function EditQuestPage({
         </CardContent>
       </Card>
 
-      {/* Enrichissement IA : regénère theory + quiz d'un coup */}
+      {/* AI enrichment: regenerates theory + quiz in one shot */}
       <Card className="border-primary/40 bg-primary/5">
         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div>
@@ -86,7 +86,7 @@ export default async function EditQuestPage({
         </CardHeader>
       </Card>
 
-      {/* Sections théoriques — éditables */}
+      {/* Theory sections: editable */}
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div>
@@ -114,7 +114,7 @@ export default async function EditQuestPage({
         </CardContent>
       </Card>
 
-      {/* Quiz — éditable */}
+      {/* Quiz: editable */}
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div>
@@ -131,7 +131,7 @@ export default async function EditQuestPage({
         </CardHeader>
       </Card>
 
-      {/* Mission — éditable */}
+      {/* Mission: editable */}
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div>

@@ -10,7 +10,7 @@
 
 **Gamified educational platform to learn Bitcoin and the Lightning Network.**
 
-BitQuest is one of the two pillars of [GandalNexus](https://github.com/GandalNexus) (a Senegalese project awarded at the Dakar Bitcoin Hack 2025): the **learn → practice → earn** module that guides learners — from beginners to advanced — through a progressive discovery of Bitcoin. The hands-on side is covered by the sibling project [BitLab](https://github.com/GandalNexus/bitlab).
+BitQuest is one of the two pillars of [GandalNexus](https://github.com/GandalNexus) (a Senegalese project awarded at the Dakar Bitcoin Hack 2025): the **learn → practice → earn** module that guides learners, from beginners to advanced, through a progressive discovery of Bitcoin. The hands-on side is covered by the sibling project [BitLab](https://github.com/GandalNexus/bitlab).
 
 ## Overview
 
@@ -30,7 +30,7 @@ Each quest is made up of:
 
 ### Current features (v0.3)
 
-- **Authentication** — HttpOnly `bq_session` cookie, HMAC double-submit CSRF,
+- **Authentication**: HttpOnly `bq_session` cookie, HMAC double-submit CSRF,
   password hashing (`scrypt`), email verification (foundation),
   GDPR soft-delete with PII anonymisation.
 - **Roles** `APPRENTICE` / `EDITOR` / `ADMIN` + `requireRole*` helpers for API
@@ -110,7 +110,7 @@ Full details in `docs/BITQUEST_ROADMAP.md` and `CHANGELOG.md`.
 
 ## Quick start
 
-### Option A — Docker (recommended)
+### Option A: Docker (recommended)
 
 A reproducible development environment is provided. See `docs/DOCKER_DEVELOPMENT.md` for full documentation.
 
@@ -130,12 +130,12 @@ docker compose -f docker-compose.dev.yml up
 
 The app is available at `http://localhost:3000`.
 
-### Option B — Local (Node 20+)
+### Option B: Local (Node 20+)
 
 #### Prerequisites
 
 - **Node.js 20** or later.
-- **npm 10+** (npm 11 recommended — see note about `--package-lock-only`).
+- **npm 10+** (npm 11 recommended, see note about `--package-lock-only`).
 
 #### Install
 
@@ -219,19 +219,19 @@ bitquest/
 
 All design and audit documents live in `docs/`:
 
-- `BITQUEST_AUDIT.md` — Audit of the existing codebase.
-- `BITQUEST_ARCHITECTURE.md` — Target architecture.
-- `BITQUEST_FEATURE_MATRIX.md` — Gap between current and target.
-- `BITQUEST_INTEGRATION_BITLAB.md` — Planned BitLab integration.
-- `BITQUEST_ROADMAP.md` — Phase-by-phase development plan.
-- `DOCKER_DEVELOPMENT.md` — Docker dev environment.
-- `PHASE_0_REPORT.md` — Technical hygiene report (Phase 0).
-- `PHASE_3_BITLAB.md` — BitLab foundation (TX + INVOICE + JWT challenge).
-- `SECURITY_CHECKLIST.md` — Phase 5.5 preparation.
-- `SPRINT_1B_SCHEMA_PLAN.md` — Sprint 1B schema migration plan.
-- `LOT_1_DASHBOARD_ACADEMIE.md` — Dashboard audit + Academy plan.
-- `RELEASE_NOTES_v0.3.md` — Release 0.3 notes.
-- `CHANGELOG.md` (root) — Versioned log.
+- `BITQUEST_AUDIT.md`: Audit of the existing codebase.
+- `BITQUEST_ARCHITECTURE.md`: Target architecture.
+- `BITQUEST_FEATURE_MATRIX.md`: Gap between current and target.
+- `BITQUEST_INTEGRATION_BITLAB.md`, Planned BitLab integration.
+- `BITQUEST_ROADMAP.md`: Phase-by-phase development plan.
+- `DOCKER_DEVELOPMENT.md`: Docker dev environment.
+- `PHASE_0_REPORT.md`: Technical hygiene report (Phase 0).
+- `PHASE_3_BITLAB.md`: BitLab foundation (TX + INVOICE + JWT challenge).
+- `SECURITY_CHECKLIST.md`: Phase 5.5 preparation.
+- `SPRINT_1B_SCHEMA_PLAN.md`: Sprint 1B schema migration plan.
+- `LOT_1_DASHBOARD_ACADEMIE.md`, Dashboard audit + Academy plan.
+- `RELEASE_NOTES_v0.3.md`: Release 0.3 notes.
+- `CHANGELOG.md` (root): Versioned log.
 
 ## Environment variables
 

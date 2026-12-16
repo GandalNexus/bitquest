@@ -20,14 +20,14 @@ import { logger } from "@/lib/log";
 const log = logger("bitlab-proof");
 
 /**
- * POST /api/bitlab/proof — soumet une preuve de mission BitLab.
+ * POST /api/bitlab/proof: submits a BitLab mission proof.
  *
- * Toutes les sorties du handler (succès ou refus) alimentent le journal
- * d'audit BitLabProofAttempt via fireProofAttempt.
+ * Every handler outcome (success or refusal) feeds the audit log
+ * table BitLabProofAttempt via fireProofAttempt.
  */
 export async function POST(req: Request) {
   const startedAt = Date.now();
-  // Rate-limit IP AVANT auth (anti-DoS), ratio × 4 du userId limit.
+  // IP rate-limit BEFORE auth (anti-DoS), 4x the userId limit.
   if (!(await rateLimit(`bitlab-proof-ip:${clientIp(req)}`, 80, 60_000))) {
     return jsonWithProtocolVersion({ error: "Trop de requêtes depuis cette IP." }, { status: 429 });
   }
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
       startedAt,
     });
 
-  // Vérifie que la quête existe (pas de FK Prisma mais on refuse les quêtes inconnues).
+  // Check the quest exists (no Prisma FK but we reject unknown quests).
   const quest = await db.quest.findUnique({
     where: { code: questCode },
     select: { id: true, missionConfig: true },
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
     return jsonWithProtocolVersion({ error: "Quête inconnue." }, { status: 404 });
   }
 
-  // JWT challenge obligatoire : vérifie signature + expiry + consomme le nonce.
+  // Challenge JWT required: verifies signature + expiry and consumes the nonce.
   const chk = await verifyChallengeOrRespond(challenge);
   if (!chk.ok) {
     audit("INVALID_JWT", "signature/expiry/nonce");
@@ -100,9 +100,9 @@ export async function POST(req: Request) {
     );
   }
 
-  // Résolution de l'attemptId depuis les claims JWT (LOT 1). Si présent,
-  // transition IN_PROGRESS → PROOF_PENDING avant toute vérif métier.
-  // Un rejet métier transitera PROOF_PENDING → FAILED, un succès → COMPLETED.
+  // Resolve attemptId from the JWT claims (LOT 1). If present,
+  // transition IN_PROGRESS to PROOF_PENDING before any business check.
+  // A business rejection will go PROOF_PENDING to FAILED, a success to COMPLETED.
   const attemptId = claims.attemptId;
   let attemptSnapshot = null as Awaited<ReturnType<typeof getAttemptForUser>>;
   if (attemptId) {
@@ -125,9 +125,9 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    // Idempotence : si déjà COMPLETED, on renvoie un succès idempotent
-    // sans refaire la vérif réseau — évite les doubles crédits en cas de
-    // ré-ouverture du lien de retour.
+    // Idempotency: if already COMPLETED, return an idempotent success
+    // without redoing the network check, avoiding double credits when
+    // the return link is re-opened.
     if (attemptSnapshot.state === "COMPLETED") {
       audit("DUPLICATE", "attempt déjà COMPLETED");
       return jsonWithProtocolVersion({
@@ -141,8 +141,8 @@ export async function POST(req: Request) {
         },
       });
     }
-    // Transition PROOF_PENDING. Accepte tout état actif non-terminal pour
-    // tolérer un client qui re-soumet (anti-réseau flaky).
+    // PROOF_PENDING transition. Accepts any active non-terminal state to
+    // tolerate a client that re-submits (flaky-network defense).
     const tr = await transitionAttempt({
       attemptId,
       userId: user.id,
@@ -159,9 +159,9 @@ export async function POST(req: Request) {
   }
 
   /**
-   * Transition de l'attempt vers FAILED avec motif. No-op si pas d'attemptId.
-   * Utilisé pour tous les rejets métier (mauvais format, tx introuvable,
-   * mempool, bolt11 invalide, …).
+   * Transitions the attempt to FAILED with a reason. No-op without attemptId.
+   * Used for all business rejections (bad format, tx not found,
+   * invalid bolt11, mempool, ...).
    */
   const failAttempt = async (reason: string) => {
     if (!attemptId) return;
@@ -176,7 +176,7 @@ export async function POST(req: Request) {
 
   /**
    * Transition PROOF_PENDING → VERIFYING juste avant un appel externe
-   * (mempool, LND, bolt11 decode). No-op sans attemptId.
+   * (mempool, LND, bolt11 decode). No-op without attemptId.
    */
   const toVerifying = async () => {
     if (!attemptId) return;
@@ -189,8 +189,8 @@ export async function POST(req: Request) {
   };
 
   /**
-   * Helper de rejet : audit, transition FAILED, puis renvoie la Response.
-   * Centralise les 11 chemins d'erreur métier pour éviter les oublis.
+   * Rejection helper: audit, FAILED transition, then returns the Response.
+   * Centralizes the 11 business error paths to avoid omissions.
    */
   const reject = async (
     outcome: ProofOutcome,
@@ -203,7 +203,7 @@ export async function POST(req: Request) {
     return jsonWithProtocolVersion(body, { status });
   };
 
-  // Vérif explorateur selon le kind.
+  // Explorer check depending on the kind.
   if (kind === "TX") {
     const txid = typeof payload.txid === "string" ? payload.txid : null;
     if (!txid || !/^[0-9a-f]{64}$/i.test(txid)) {
@@ -262,8 +262,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // Niveau DECLARATIVE : format valide = preuve acceptée, pas d'appel réseau.
-    // À réserver aux quêtes pédagogiques sans récompense sats réelle (P2.4).
+    // DECLARATIVE level: valid format = proof accepted, no network call.
+    // Reserved for pedagogical quests without real sats reward (P2.4).
     const channelLevel = parseChannelVerifyLevel(quest.missionConfig);
     if (channelLevel === "DECLARATIVE") {
       payload.scid = scid.trim();
@@ -345,7 +345,7 @@ export async function POST(req: Request) {
     }
   }
 
-  // Upsert idempotent sur (user, questCode, kind).
+  // Idempotent upsert on (user, questCode, kind).
   const proof = await db.bitLabProof.upsert({
     where: { userId_questCode_kind: { userId: user.id, questCode, kind } },
     update: {
@@ -365,9 +365,9 @@ export async function POST(req: Request) {
   log.info({ userId: user.id, questCode, kind, network }, "bitlab proof accepted");
   audit("ACCEPTED");
 
-  // Transition finale de l'attempt vers COMPLETED (idempotent).
+  // Final transition of the attempt to COMPLETED (idempotent).
   // Accepte VERIFYING (chemin normal) ou PROOF_PENDING (DECLARATIVE court-circuite
-  // le toVerifying() — pas de vérif externe à faire).
+  // the toVerifying() step: no external check to do).
   if (attemptId) {
     await transitionAttempt({
       attemptId,

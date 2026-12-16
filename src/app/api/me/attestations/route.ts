@@ -2,21 +2,21 @@ import { authenticate, unauthorized } from "@/lib/bitquest/session";
 import { db } from "@/lib/db";
 
 /**
- * GET /api/me/attestations — liste des Attestations de l'utilisateur
- * courant (LOT 26, suite LOT 25).
+ * GET /api/me/attestations: list of the user's Attestations
+ * current (LOT 26, follow-up to LOT 25).
  *
- * Retour :
+ * Returns:
  *   { items: [{ id, kind, targetCode, targetTitle, metadata,
  *               issuedAt }] }
  *
- * - `kind` : "QUEST" | "COURSE" | "BADGE_EARNED" (seuls QUEST est
- *   écrit actuellement par les handlers, les autres sont réservés).
- * - `targetTitle` : titre enrichi via lookup secondaire (quête
- *   supprimée → fallback sur targetCode).
- * - `metadata` : JSON parsé (xpEarned, satsEarned, …) — null si
- *   payload malformé.
+ * - `kind`: "QUEST" | "COURSE" | "BADGE_EARNED" (only QUEST is
+ *   currently written by the handlers; the others are reserved).
+ * - `targetTitle`: enriched title via a secondary lookup (quest
+ *   deleted: falls back to targetCode).
+ * - `metadata`: parsed JSON (xpEarned, satsEarned, ...), null if
+ *   the payload is malformed.
  *
- * Pas de rate-limit : endpoint lecture seule, scope user.
+ * No rate-limit: read-only endpoint, user scope.
  */
 export async function GET(req: Request): Promise<Response> {
   const user = await authenticate(req);
@@ -35,8 +35,8 @@ export async function GET(req: Request): Promise<Response> {
     },
   });
 
-  // Lookup enrichi questTitle pour kind=QUEST (une seule requête
-  // batch au lieu de N+1 — comme bitlab-stats).
+  // Enriched questTitle lookup for kind=QUEST (one batch query
+  // instead of N+1, like bitlab-stats).
   const questCodes = Array.from(
     new Set(rows.filter((r) => r.kind === "QUEST").map((r) => r.targetCode)),
   );

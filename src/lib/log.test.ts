@@ -3,9 +3,9 @@ import pino from "pino";
 import { log, logger } from "./log";
 
 /* ============================================================
- * On teste la redaction en capturant les lignes JSON émises par le
- * logger racine via un pino.destination() in-memory. Les helpers
- * `log.child({ scope: "…" })` partagent la même config (dont redact).
+ * We test redaction by capturing the JSON lines emitted by the root
+ * logger via an in-memory pino.destination(). The helpers
+ * `log.child({ scope: "…" })` share the same config (including redact).
  * ============================================================ */
 
 describe("logger (pino)", () => {

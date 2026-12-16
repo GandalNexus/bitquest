@@ -1,18 +1,18 @@
 import crypto from "crypto";
 
 /**
- * Signature HMAC-SHA256 des certificats exportables (LOT 28).
+ * HMAC-SHA256 signature for exportable certificates (LOT 28).
  *
- * V1 : signature symétrique HMAC — rapide, sans dépendance externe.
- * V2+ (futur NIP/Nostr) : signature asymétrique schnorr-secp256k1 avec
- * la clé publique de l'instance BitQuest publiée en tant que NIP-11.
+ * V1: symmetric HMAC signature: fast, no external dependency.
+ * V2+ (future NIP/Nostr): asymmetric schnorr-secp256k1 signature with
+ * the BitQuest instance public key published as NIP-11.
  *
- * Format signé : `v1.base64url(payloadJson).base64url(signature)`
+ * Signed format: `v1.base64url(payloadJson).base64url(signature)`
  *
- * Secret (ordre de priorité) :
- *   1. `CERT_SIGN_SECRET` (dédié, recommandé en prod)
- *   2. `CSRF_SECRET` (fallback dev)
- *   3. dev-only insecure (throw en NODE_ENV=production)
+ * Secret (priority order):
+ *   1. `CERT_SIGN_SECRET` (dedicated, recommended in prod)
+ *   2. `CSRF_SECRET` (dev fallback)
+ *   3. dev-only insecure (throw when NODE_ENV=production)
  */
 
 const PROTOCOL_VERSION = "v1" as const;
@@ -44,33 +44,33 @@ function b64urlDecode(s: string): Buffer {
 }
 
 export interface CertificatePayload {
-  /** Version du protocole certif */
+  /** Certificate protocol version */
   v: 1;
-  /** ID Prisma du Certificate (stable) */
+  /** Prisma ID of the Certificate (stable) */
   certificateId: string;
-  /** ID de l'Attestation source */
+  /** ID of the source Attestation */
   attestationId: string;
-  /** userId du titulaire — utile pour vérifs offline */
+  /** Holder userId, useful for offline verification */
   userId: string;
-  /** Kind de l'attestation (QUEST, COURSE, BADGE_EARNED) */
+  /** Attestation kind (QUEST, COURSE, BADGE_EARNED) */
   kind: string;
-  /** Target code (ex: quest code) */
+  /** Target code (e.g. quest code) */
   targetCode: string;
-  /** Titre humain (dénormalisé pour affichage offline) */
+  /** Human title (denormalized for offline display) */
   targetTitle: string;
-  /** Instant d'émission (ISO 8601) */
+  /** Issue instant (ISO 8601) */
   issuedAt: string;
-  /** Payload libre (xpEarned, satsEarned, …) */
+  /** Free-form payload (xpEarned, satsEarned, …) */
   metadata: Record<string, unknown>;
-  /** Pseudo du titulaire */
+  /** Holder pseudo */
   pseudo: string;
-  /** Instance BitQuest (hostname) */
+  /** BitQuest instance (hostname) */
   issuer: string;
 }
 
 /**
- * Sérialise + signe le payload. Le payload JSON est canonicalisé via
- * tri des clés de niveau 1 (évite les variations non détectables).
+ * Serializes + signs the payload. The JSON payload is canonicalized
+ * by sorting level-1 keys (avoids undetectable variations).
  */
 export function signCertificate(payload: CertificatePayload): string {
   const canonicalized = JSON.stringify(
@@ -85,8 +85,8 @@ export function signCertificate(payload: CertificatePayload): string {
 }
 
 /**
- * Vérifie et décode un certificat signé. Jette si la signature ne
- * valide pas ou si le format est invalide.
+ * Verifies and decodes a signed certificate. Throws if the signature
+ * does not validate or the format is invalid.
  */
 export function verifyCertificate(blob: string): CertificatePayload {
   const parts = blob.split(".");

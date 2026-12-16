@@ -1,16 +1,16 @@
 import type { MailMessage } from "./mailer";
 
 /* ============================================================
- * Templates email BitQuest.
+ * BitQuest email templates.
  *
- * Deux versions par mail : HTML (rendu riche) et text (fallback
- * client email texte uniquement ou lecture rapide). Les styles
- * HTML sont inlinés pour compatibilité maximale (Gmail, Outlook, …).
+ * Two versions per email: HTML (rich rendering) and text (fallback
+ * for text-only email clients or quick reading). HTML styles are
+ * inlined for maximum compatibility (Gmail, Outlook, …).
  * ============================================================ */
 
 /**
- * Email de vérification d'adresse. `to` est renseigné par l'appelant
- * depuis User.email. `url` provient de buildVerificationUrl.
+ * Address verification email. `to` is filled in by the caller from
+ * User.email. `url` comes from buildVerificationUrl.
  */
 export function verificationEmailTemplate(args: {
   to: string;
@@ -68,7 +68,7 @@ export function verificationEmailTemplate(args: {
   return { to, subject, html, text };
 }
 
-/** Échappe les caractères HTML spéciaux pour éviter l'injection dans le template. */
+/** Escapes special HTML characters to prevent template injection. */
 function escapeHtml(input: string): string {
   return input
     .replace(/&/g, "&amp;")

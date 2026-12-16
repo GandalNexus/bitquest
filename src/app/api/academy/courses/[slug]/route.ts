@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { getCourseTree } from "@/lib/bitquest/academy";
 
-/** Arbre du cours (chapitres + leçons) avec marqueurs de complétion si authentifié. */
+/** Course tree (chapters + lessons) with completion markers when authenticated. */
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },

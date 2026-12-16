@@ -3,14 +3,14 @@ import { logger } from "@/lib/log";
 const log = logger("mempool");
 
 /* ============================================================
- * MempoolClient — Phase 3 foundation.
+ * MempoolClient: Phase 3 foundation.
  *
- * Client minimal pour mempool.space et son fallback blockstream.info.
- * On expose uniquement les endpoints nécessaires à la vérification de
- * preuve d'une mission BitLab : lookup d'une tx + lookup d'un bloc.
+ * Minimal client for mempool.space with its blockstream.info fallback.
+ * We only expose the endpoints needed for proof verification of a
+ * BitLab mission: tx lookup + block lookup.
  *
- * Volontairement simple : fetch natif, timeout court, fallback explicite.
- * Pas de cache (Redis + ETag viendront si besoin).
+ * Intentionally simple: native fetch, short timeout, explicit fallback.
+ * No cache for now (Redis + ETag can come later if needed).
  * ============================================================ */
 
 export type Network = "testnet4" | "signet" | "regtest" | "mainnet";
@@ -33,7 +33,7 @@ export interface BlockInfo {
   miner?: string;
 }
 
-/** Base URLs par réseau. mainnet est listé pour complétude mais BitQuest ne doit JAMAIS l'utiliser v1. */
+/** Base URLs per network. mainnet is listed for completeness but BitQuest must NEVER use it in v1. */
 const BASES: Record<Network, { mempool: string; blockstream: string }> = {
   mainnet: {
     mempool: "https://mempool.space/api",
@@ -48,7 +48,7 @@ const BASES: Record<Network, { mempool: string; blockstream: string }> = {
     blockstream: "https://blockstream.info/signet/api",
   },
   regtest: {
-    // Pas de public API ; usage local attendu via MEMPOOL_API_URL env override.
+    // No public API; local usage expected via MEMPOOL_API_URL env override.
     mempool: process.env.MEMPOOL_API_URL ?? "http://localhost:8080/api",
     blockstream: process.env.MEMPOOL_API_URL ?? "http://localhost:8080/api",
   },
@@ -86,9 +86,9 @@ async function tryGet<T>(primaryUrl: string, fallbackUrl: string): Promise<T> {
 }
 
 /**
- * Récupère les infos d'une transaction. Retourne null si introuvable (404).
- * Les deux explorateurs ont des shapes similaires — on normalise les champs
- * utiles ici pour minimiser le couplage côté validation de preuve.
+ * Fetches transaction info. Returns null if not found (404).
+ * Both explorers have similar shapes: we normalize the fields that are
+ * useful here to minimize coupling on the proof-validation side.
  */
 export async function getTransaction(network: Network, txid: string): Promise<TxInfo | null> {
   if (network === "mainnet") {
@@ -120,25 +120,25 @@ export async function getTransaction(network: Network, txid: string): Promise<Tx
 
 export interface AddressStats {
   address: string;
-  /** Nombre total de UTXOs qui ont déjà crédité l'adresse (confirmés). */
+  /** Total number of UTXOs that ever credited the address (confirmed). */
   fundedTxoCount: number;
-  /** Somme en sats des UTXOs reçus (confirmés). */
+  /** Sum in sats of received UTXOs (confirmed). */
   fundedTxoSumSats: number;
-  /** UTXOs dépensés depuis cette adresse. */
+  /** UTXOs spent from this address. */
   spentTxoCount: number;
   spentTxoSumSats: number;
-  /** Nombre de transactions touchant cette adresse (conf + mempool). */
+  /** Number of transactions touching this address (confirmed + mempool). */
   txCount: number;
 }
 
 /**
- * Récupère les statistiques on-chain d'une adresse.
+ * Fetches the on-chain stats of an address.
  *
- * - `null` si l'adresse est introuvable ou si l'explorateur a retourné 404.
- * - Les deux explorateurs (mempool.space / blockstream.info) renvoient la
- *   même forme sous `/address/<addr>` : un objet avec `chain_stats` et
- *   `mempool_stats`. On agrège les deux pour `txCount` et ne prend que
- *   chain_stats confirmé pour `fundedTxoSumSats`.
+ * - `null` if the address is unknown or the explorer returned 404.
+ * - Both explorers (mempool.space / blockstream.info) return the
+ *   same shape under `/address/<addr>`: an object with `chain_stats` and
+ *   `mempool_stats`. We aggregate both for `txCount` and only take
+ *   confirmed chain_stats for `fundedTxoSumSats`.
  */
 export async function getAddressStats(
   network: Network,
@@ -180,7 +180,7 @@ export async function getAddressStats(
   }
 }
 
-/** Récupère les infos d'un bloc par hash. Retourne null si introuvable. */
+/** Fetches block info by hash. Returns null if not found. */
 export async function getBlock(network: Network, hash: string): Promise<BlockInfo | null> {
   if (network === "mainnet") {
     throw new Error("mainnet is intentionally unsupported in BitQuest v1");

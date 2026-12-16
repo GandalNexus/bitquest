@@ -6,11 +6,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import type { LessonDraft } from "@/lib/ai/schemas";
 
 /**
- * Agrège les cascades « actives » visibles depuis AIDraft :
- *   - On regarde tous les chapitres publiés qui ont un AIDraft CHAPTER
- *     APPROVED avec un `lessonsPlan`.
- *   - Pour chaque, on compte les leçons publiées vs le plan.
- *   - On affiche les cascades incomplètes (progression < 100%).
+ * Aggregates the "active" cascades visible from AIDraft:
+ *   - Look at all published chapters that have a CHAPTER AIDraft
+ *     APPROVED with a `lessonsPlan`.
+ *   - For each, count published lessons vs the plan.
+ *   - Show incomplete cascades (progress < 100%).
  */
 export async function CascadeProgressSection() {
   const chapterDrafts = await db.aIDraft.findMany({
@@ -46,7 +46,7 @@ export async function CascadeProgressSection() {
 
   const chapterMap = new Map(chapters.map((c) => [c.id, c]));
 
-  // Compte des drafts PENDING par chapter slug (pour "en review" dans la progress).
+  // Count PENDING drafts per chapter slug (for "in review" in the progress).
   const draftsBySlug = new Map<string, { pending: number; approved: number }>();
   for (const d of lessonDrafts) {
     try {

@@ -4,15 +4,15 @@ import { logAdminAction } from "@/lib/auth/audit";
 import { adminChangeRoleSchema, parseJsonBody } from "@/lib/validation/schemas";
 
 /**
- * Change le rôle d'un utilisateur. Réservé aux ADMIN.
+ * Changes a user's role. Reserved for ADMINs.
  *
- * - Si authentifié par cookie → CSRF enforcé via `requireRoleAndCsrf`
- *   (même pattern que /purge pour cohérence).
- * - Un ADMIN ne peut PAS se retirer son propre rôle ADMIN (self-lockout
- *   prevention — la bascule doit passer par un autre admin ou par la DB).
- * - Rote le token de la cible pour invalider ses sessions en cours
- *   lorsqu'on change son rôle (effet d'application immédiat).
- * - Journalise l'action dans UserEvent (type ROLE_CHANGED).
+ * - When authenticated via cookie, CSRF enforced via `requireRoleAndCsrf`
+ *   (same pattern as /purge for consistency).
+ * - An ADMIN cannot remove their own ADMIN role (self-lockout
+ *   prevention: the switch must go through another admin or the DB).
+ * - Rotates the target's token to invalidate their current sessions
+ *   when changing the role (immediate application effect).
+ * - Logs the action in UserEvent (type ROLE_CHANGED).
  */
 export async function POST(
   req: Request,
@@ -32,7 +32,7 @@ export async function POST(
     return Response.json({ error: "Utilisateur introuvable." }, { status: 404 });
   }
 
-  // Protection : un admin ne peut pas se démoter lui-même.
+  // Protection: an admin cannot demote themselves.
   if (target.id === actor.id && newRole !== "ADMIN") {
     return Response.json(
       { error: "Impossible de retirer ton propre rôle ADMIN. Demande à un autre admin." },
@@ -49,8 +49,8 @@ export async function POST(
     where: { id: target.id },
     data: {
       role: newRole,
-      // Rote le token de la cible : ses sessions existantes sont invalidées,
-      // elle devra se reconnecter pour voir son nouveau rôle.
+      // Rotates the target's token: existing sessions are invalidated,
+      // they will have to log back in to see their new role.
       token: await rotateToken(),
     },
   });

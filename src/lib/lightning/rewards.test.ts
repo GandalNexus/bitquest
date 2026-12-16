@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /* ============================================================
- * Mocks hoistés — Prisma, feature flag, bolt11 decoder, LND config.
- * On ne touche jamais au réseau réel (ni LND, ni Redis).
+ * Hoisted mocks: Prisma, feature flag, bolt11 decoder, LND config.
+ * Never touches the real network (neither LND nor Redis).
  * ============================================================ */
 
 const dbMock = vi.hoisted(() => ({
@@ -11,7 +11,7 @@ const dbMock = vi.hoisted(() => ({
     update: vi.fn(),
     aggregate: vi.fn(),
   },
-  // Rails « simulés » : jamais touchés par sendReward (vérifié par test
+  // "Simulated" rails: never touched by sendReward (asserted by tests
   // d'isolation stricte plus bas — manifesto GandalNexus).
   user: { update: vi.fn() },
   walletTransaction: { create: vi.fn() },
@@ -34,8 +34,8 @@ const lndMock = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/bitlab/lnd", () => lndMock);
 
-// On mock la couche wire LND séparée ; pas besoin de toucher
-// `node:https` global (Prisma / Vitest en dépendent).
+// We mock the separate LND wire layer; no need to touch
+// the global `node:https` (Prisma / Vitest depend on it).
 const lndRouterSendMock = vi.hoisted(() => vi.fn());
 vi.mock("./rewards-lnd", () => ({ lndRouterSend: lndRouterSendMock }));
 
@@ -159,7 +159,7 @@ describe("sendReward — gardes", () => {
       description: null,
       payeeNodeKey: "",
     });
-    // Déjà 9 500 msat crédités (PAID + PENDING) sur 24h : nouvelle
+    // Already 9,500 msat credited (PAID + PENDING) over 24h: the new
     // demande de 10 000 msat → 19 500 > maxDailyMsat 15 000.
     dbMock.lightningReward.aggregate.mockResolvedValueOnce({
       _sum: { amountMsat: 9_500 },
@@ -186,8 +186,8 @@ describe("sendReward — gardes", () => {
       description: null,
       payeeNodeKey: "",
     });
-    // 1er appel aggregate = fenêtre 24h → 5 000 (OK avec maxDailyMsat 20 000)
-    // 2e appel aggregate = fenêtre 7j → 90 000 (+ 10 000 = 100 000 > 50 000)
+    // 1st aggregate call = 24h window → 5,000 (OK with maxDailyMsat 20,000)
+    // 2nd aggregate call = 7d window → 90,000 (+10,000 = 100,000 > 50,000)
     dbMock.lightningReward.aggregate
       .mockResolvedValueOnce({ _sum: { amountMsat: 5_000 } })
       .mockResolvedValueOnce({ _sum: { amountMsat: 90_000 } });
@@ -317,12 +317,12 @@ describe("sendReward — chemin LND live (mocké)", () => {
     expect(res.failureReason).toMatch(/^LND_/);
   });
 
-  // Manifesto GandalNexus § séparation stricte des flux sats simulés vs
-  // réels. sendReward() ne doit JAMAIS mettre à jour User.sats, ni créer
-  // de WalletTransaction (comptabilité simulée), ni d'UserEvent (type
-  // SATS_EARNED simulé). Le seul rail d'audit pour les sats réels est
-  // LightningReward. Toute régression ici ouvrirait un vecteur de
-  // confusion comptable sim/réel — à bloquer frontalement.
+  // GandalNexus manifesto, strict separation of simulated vs real sat
+  // flows. sendReward() must NEVER update User.sats, nor create
+  // a WalletTransaction (simulated accounting), nor an UserEvent (simulated
+  // SATS_EARNED type). The only audit rail for real sats is
+  // LightningReward. Any regression here would open a sim/real
+  // accounting-confusion vector: block it head-on.
   it("isolation stricte : ne touche ni User.sats ni WalletTransaction ni UserEvent", async () => {
     const preimage = "b".repeat(64);
     mockLndSuccess(preimage, 10);

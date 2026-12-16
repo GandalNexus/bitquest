@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, LoadingState } from "./ui-bits";
 import { useT } from "@/i18n/locale-provider";
 import { useLocale } from "@/i18n/locale-provider";
 
-/* Icônes par type de transaction */
+/* Icons per transaction type */
 const TX_META: Record<string, { icon: LucideIcon; className: string }> = {
   QUEST_REWARD: { icon: CheckCircle2, className: "text-emerald-500" },
   STREAK_BONUS: { icon: Flame, className: "text-orange-500" },
@@ -57,7 +57,7 @@ export function WalletView() {
 
   return (
     <div className="space-y-6">
-      {/* ===== Hero wallet — carte style bancaire ===== */}
+      {/* ===== Wallet hero: bank-card style card ===== */}
       <motion.section {...fadeUp} transition={{ duration: 0.35 }}>
         <Card className="relative overflow-hidden rounded-xl border-primary/30 bg-gradient-to-br from-primary/20 via-card to-card">
           <OrbiteMark
@@ -121,7 +121,7 @@ export function WalletView() {
         </Card>
       </motion.section>
 
-      {/* ===== Historique des gains ===== */}
+      {/* ===== Earnings history ===== */}
       <motion.section {...fadeUp} transition={{ duration: 0.35, delay: 0.1 }}>
         <Card className="rounded-xl">
           <CardHeader>

@@ -1,10 +1,10 @@
 /**
- * Enrichissement d'une quête existante : génère theorySections + quizQuestions
- * à partir du contexte (code, title, intro, missionType, track).
+ * Enriches an existing quest: generates theorySections + quizQuestions
+ * from the context (code, title, intro, missionType, track).
  *
- * Distinct des 4 generators "DRAFT" car il modifie une ressource existante
- * plutôt que d'en créer une nouvelle. Sauvegardé dans `AIDraft` type
- * `QUEST_ENRICHMENT` → preview/review/approve avant application.
+ * Distinct from the 4 "DRAFT" generators because it modifies an existing
+ * resource instead of creating a new one. Saved in `AIDraft` type
+ * `QUEST_ENRICHMENT` → preview/review/approve before applying.
  */
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -108,7 +108,7 @@ ${input.quest.intro}
     throw new Error("Claude n'a pas retourné d'enrichissement conforme.");
   }
 
-  // Validation croisée : MCQ doit avoir correctIndex valide, TRUE_FALSE un correctBool.
+  // Cross-validation: MCQ must have a valid correctIndex, TRUE_FALSE a correctBool.
   for (const q of response.parsed_output.quizQuestions) {
     if (q.type === "MCQ") {
       if (q.options.length < 2) throw new Error("MCQ : au moins 2 options requises.");

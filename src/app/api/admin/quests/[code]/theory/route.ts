@@ -4,8 +4,8 @@ import { logAdminAction } from "@/lib/auth/audit";
 import { adminQuestTheorySchema, parseJsonBody } from "@/lib/validation/schemas";
 
 /**
- * PATCH /api/admin/quests/[code]/theory — remplace l'intégralité des sections
- * théoriques d'une quête. Le payload est un tableau ordonné.
+ * PATCH /api/admin/quests/[code]/theory: replaces all the theory
+ * sections of a quest. The payload is an ordered array.
  */
 export async function PATCH(
   req: Request,

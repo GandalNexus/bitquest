@@ -4,11 +4,11 @@ import { getAttemptForUser, transitionAttempt } from "@/lib/bitlab/attempt";
 import { bitlabAttemptActionSchema, parseJsonBody } from "@/lib/validation/schemas";
 
 /**
- * GET /api/bitlab/attempts/:id — récupère l'état courant d'une tentative.
+ * GET /api/bitlab/attempts/:id: fetches the current state of an attempt.
  *
- * Résout : reprise d'une mission après interruption (refresh navigateur,
+ * Solves: resuming a mission after an interruption (browser refresh,
  * changement d'onglet, reconnexion). User-scoped : un autre utilisateur ne
- * peut pas sonder les tentatives d'autrui.
+ * cannot probe other users' attempts.
  */
 export async function GET(
   req: Request,
@@ -35,11 +35,11 @@ export async function GET(
 }
 
 /**
- * POST /api/bitlab/attempts/:id — transitions explicites côté client.
+ * POST /api/bitlab/attempts/:id: explicit client-side transitions.
  *
- * Supporte uniquement `abandon` pour l'instant : l'utilisateur ferme la
- * mission sans soumettre de preuve. Les transitions terminales serveur
- * (COMPLETED, FAILED, EXPIRED) ne sont PAS exposées ici.
+ * Only supports `abandon` for now: the user closes the
+ * mission without submitting proof. Server-side terminal transitions
+ * (COMPLETED, FAILED, EXPIRED) are NOT exposed here.
  */
 export async function POST(
   req: Request,

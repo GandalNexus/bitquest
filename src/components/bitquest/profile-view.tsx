@@ -41,8 +41,8 @@ const roleStyles: Record<string, string> = {
 };
 
 /**
- * Sous-composant : propose de (ré)envoyer l'email de vérification.
- * En dev, l'URL est retournée directement et affichée pour éviter SMTP.
+ * Sub-component: offers to (re)send the verification email.
+ * In dev the URL is returned directly and displayed, avoiding SMTP.
  */
 function EmailVerifyCta() {
   const { toast } = useToast();
@@ -104,7 +104,7 @@ function EmailVerifyCta() {
   );
 }
 
-/* Anneaux de rareté (rarityStyles n'expose pas de ring) */
+/* Rarity rings (rarityStyles exposes no ring) */
 const RARITY_RING: Record<string, string> = {
   COMMON: "ring-2 ring-zinc-500/50",
   RARE: "ring-2 ring-amber-500/50",
@@ -291,7 +291,7 @@ export function ProfileView() {
         </Card>
       </motion.section>
 
-      {/* ===== Sécurité du compte (seulement pour comptes enregistrés) ===== */}
+      {/* ===== Account security (registered accounts only) ===== */}
       {!user.isGuest && user.email && (
         <motion.section {...fadeUp} transition={{ duration: 0.35, delay: 0.12 }}>
           <Card className="rounded-xl">
@@ -323,7 +323,7 @@ export function ProfileView() {
       </motion.section>
 
 
-      {/* ===== Historique des quêtes ===== */}
+      {/* ===== Quest history ===== */}
       <motion.section {...fadeUp} transition={{ duration: 0.35, delay: 0.15 }}>
         <Card className="rounded-xl">
           <CardHeader>

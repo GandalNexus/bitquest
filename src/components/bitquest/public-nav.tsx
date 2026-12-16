@@ -20,14 +20,14 @@ import { useBitlabUrl, useLandingUrl } from "@/lib/bitquest/use-landing-config";
 import { OrbiteMark, QuestBubble } from "./brand";
 
 /**
- * Nav slim pour les pages publiques/semi-publiques qui n'héritent pas de
+ * Slim nav for public/semi-public pages that do not inherit from
  * l'`AppShell` (academy, verify, gandalnexus). Donne au visiteur anonyme
- * ou connecté un moyen clair de revenir à l'app BitQuest ou d'aller à
- * BitLab, sans passer par la touche "précédent" du navigateur.
+ * or offer a clear way to go back to the BitQuest app or to
+ * BitLab, without using the browser back button.
  *
- * - Pas de hooks d'auth → safe pour pages anonymes.
- * - Thème géré ici (next-themes) comme `AppShell`.
- * - Active state basé sur pathname (exact ou prefix).
+ * - No auth hooks, safe for anonymous pages.
+ * - Theme handled here (next-themes) like `AppShell`.
+ * - Active state based on pathname (exact or prefix).
  */
 
 const NAV: Array<{ href: string; label: string; icon: LucideIcon; external?: boolean }> = [
@@ -42,18 +42,17 @@ export function PublicNav() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  // URLs admin-configurables via `LandingConfig` côté BitQuest. Les 2
-  // hooks partagent un seul fetch sous le capot (useLandingConfig) +
-  // cache sessionStorage 10 min pour zéro flicker entre pages.
+  // Admin-configurable URLs via `LandingConfig` on the BitQuest side. Both
+  // hooks share a single fetch under the hood (useLandingConfig) +
+  // a 10 min sessionStorage cache for zero flicker between pages.
   const bitlabUrl = useBitlabUrl();
   const landingUrl = useLandingUrl();
 
-  // `theme` est `undefined` au SSR (next-themes lit le localStorage côté
-  // client uniquement). Sans guard `mounted`, le aria-label calculé
-  // côté serveur ne matche pas celui du premier render client → warning
-  // d'hydratation React. On attend que `mounted` soit true pour afficher
-  // la valeur réelle ; au SSR / premier render client on se contente de
-  // « Changer de thème » qui est valide dans les deux cas.
+  // `theme` is `undefined` at SSR (next-themes reads localStorage on the
+  // client only). Without the `mounted` guard, the aria-label computed
+  // server-side would not match the first client render, a hydration
+  // warning. We wait for `mounted` to show the real value; at SSR / first
+  // client render we keep "Changer de thème", valid in both cases.
   const themeLabel = !mounted
     ? "Changer de thème"
     : theme === "dark"
@@ -74,7 +73,7 @@ export function PublicNav() {
           <span className="sr-only">Accueil</span>
         </Link>
 
-        {/* Retour à la landing publique GandalNexus (hub) — distinct du
+        {/* Back to the public GandalNexus landing (hub), distinct from the
             lien "Accueil BitQuest" qui pointe sur /. Utile quand l'user
             arrive depuis www.gandalnexus.xyz et veut revenir en arrière. */}
         <Button
@@ -139,7 +138,7 @@ export function PublicNav() {
           </Button>
         </nav>
 
-        {/* Mobile : juste BitLab + thème (icônes seules) */}
+        {/* Mobile: just BitLab + theme (icon-only) */}
         <nav aria-label="Navigation mobile" className="ml-auto flex items-center gap-1 sm:hidden">
           <Button
             asChild
@@ -167,7 +166,7 @@ export function PublicNav() {
         </nav>
       </div>
 
-      {/* Nav mobile en seconde ligne sur petits écrans — scroll horizontal */}
+      {/* Mobile nav on a second row on small screens: horizontal scroll */}
       <nav
         aria-label="Navigation mobile BitQuest"
         className="flex items-center gap-1 overflow-x-auto border-t px-4 py-1.5 sm:hidden"

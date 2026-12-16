@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * CLI : valide l'environnement courant et sort avec code 0 (OK) ou 1 (critique).
+ * CLI: validates the current environment and exits with code 0 (OK) or 1 (critical).
  *
- * Usage :
+ * Usage:
  *   NODE_ENV=production npx tsx scripts/validate-env.ts
  *   npm run validate:env
  */

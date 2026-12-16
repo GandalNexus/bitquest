@@ -4,10 +4,10 @@ import { logAdminAction } from "@/lib/auth/audit";
 import { adminQuestQuizSchema, parseJsonBody } from "@/lib/validation/schemas";
 
 /**
- * PATCH /api/admin/quests/[code]/quiz — remplace l'intégralité des questions
- * du quiz pour une quête (bulk replace via transaction).
+ * PATCH /api/admin/quests/[code]/quiz: replaces all the questions
+ * of a quest's quiz (bulk replace via transaction).
  *
- * Les options et la bonne réponse sont sérialisées au format compatible avec
+ * Options and the correct answer are serialized in a format compatible with
  * l'existant :
  *   - MCQ        → options = [string, ...], correct = { index: number }
  *   - TRUE_FALSE → options = [],              correct = { bool: boolean }

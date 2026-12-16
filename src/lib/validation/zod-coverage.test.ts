@@ -1,13 +1,13 @@
 /**
- * Test de couverture Zod — P1.4.
+ * Zod coverage test: P1.4.
  *
- * Verrouille le fait qu'aucune route API n'appelle `req.json()` directement
- * sans passer par `parseJsonBody(req, schema)` — qui fait le parsing JSON +
- * la validation Zod + la réponse 400 formatée.
+ * Locks the fact that no API route calls `req.json()` directly
+ * without going through `parseJsonBody(req, schema)`, which does
+ * the JSON parsing + the Zod validation + the formatted 400 response.
  *
- * Toute route de mutation (POST/PUT/PATCH/DELETE) qui lit un body JSON doit
- * passer par ce helper. Si on détecte un `req.json()` nu dans le futur,
- * le test échoue et oblige à ajouter un schéma Zod explicite.
+ * Every mutation route (POST/PUT/PATCH/DELETE) reading a JSON body must
+ * go through this helper. If a bare `req.json()` is detected in the future,
+ * the test fails and forces adding an explicit Zod schema.
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -38,7 +38,7 @@ describe("Zod coverage — pas de req.json() nu dans les routes API", () => {
     "%s n'appelle pas req.json() directement",
     (_rel, path) => {
       const content = readFileSync(path, "utf-8");
-      // Match toute occurrence `req.json()` ou `request.json()`.
+      // Match any occurrence of `req.json()` or `request.json()`.
       const hasRawJson = RAW_JSON_RE.test(content);
       expect(
         hasRawJson,

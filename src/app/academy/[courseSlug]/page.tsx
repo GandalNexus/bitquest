@@ -236,9 +236,9 @@ function Chapters({ course }: { course: AcademyCourseTreeDTO }) {
 }
 
 /**
- * Choisit la prochaine leçon non terminée en traversant l'arbre dans
- * l'ordre. Ignore les chapitres verrouillés : on ne proposera jamais
- * de reprendre dans un chapitre prérequis non satisfait.
+ * Picks the next incomplete lesson by walking the tree in order.
+ * Locked chapters are skipped: resuming inside an unsatisfied
+ * prerequisite chapter is never proposed.
  */
 function pickNextLessonFromTree(
   course: AcademyCourseTreeDTO,

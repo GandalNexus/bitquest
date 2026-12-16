@@ -1,5 +1,5 @@
 /**
- * Tests de /api/admin/badges (POST — création badge, ADMIN uniquement).
+ * Tests for /api/admin/badges (POST, badge creation, ADMIN only).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -101,7 +101,7 @@ describe("POST /api/admin/badges", () => {
     const createArgs = dbMock.badge.create.mock.calls[0]?.[0] as {
       data: { conditionValue: string };
     };
-    // conditionValue doit être une string JSON (pas l'objet brut).
+    // conditionValue must be a JSON string (not the raw object).
     expect(typeof createArgs.data.conditionValue).toBe("string");
     expect(JSON.parse(createArgs.data.conditionValue)).toEqual(VALID.conditionValue);
 

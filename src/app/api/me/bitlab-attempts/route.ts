@@ -3,14 +3,14 @@ import { ACTIVE_STATES } from "@/lib/bitlab/attempt";
 import { db } from "@/lib/db";
 
 /**
- * GET /api/me/bitlab-attempts — liste les tentatives BitLab de l'utilisateur.
+ * GET /api/me/bitlab-attempts: lists the user's BitLab attempts.
  *
  * Query params :
- *   - state=active : filtre sur états non-terminaux (reprise de mission).
- *   - state=all    : toutes les tentatives (défaut).
- *   - limit=1..50  : nombre max de résultats (défaut 20).
+ *   - state=active: filter on non-terminal states (mission resume).
+ *   - state=all:    all attempts (default).
+ *   - limit=1..50:  max number of results (default 20).
  *
- * Sert au dashboard BitQuest (reprise) et à l'espace « Mes missions » BitLab.
+ * Used by the BitQuest dashboard (resume) and the BitLab "Mes missions" area.
  */
 export async function GET(req: Request) {
   if (!(await rateLimit(`bitlab-attempts-list-ip:${clientIp(req)}`, 120, 60_000))) {
@@ -40,8 +40,8 @@ export async function GET(req: Request) {
     take: limit,
   });
 
-  // Enrichit avec le titre de la quête. Pas de FK ferme : si la quête a
-  // été supprimée, fallback sur questCode.
+  // Enrich with the quest title. No hard FK: if the quest was
+  // deleted, fall back to questCode.
   const questCodes = Array.from(new Set(rows.map((r) => r.questCode)));
   const quests = questCodes.length
     ? await db.quest.findMany({

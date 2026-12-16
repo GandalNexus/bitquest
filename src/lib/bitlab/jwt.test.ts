@@ -1,9 +1,9 @@
 /**
- * Tests du JWT challenge BitLab — versionnement protocole + anti-replay.
+ * BitLab JWT challenge tests: protocol versioning + anti-replay.
  *
- * Le secret est fixé via BITLAB_JWT_SECRET dans beforeEach. Le client
- * Redis est mocké via @/lib/cache/redis pour piloter la consommation
- * de nonce sans infra.
+ * The secret is set via BITLAB_JWT_SECRET in beforeEach. The Redis
+ * client is mocked via @/lib/cache/redis to drive nonce consumption
+ * without any infra.
  */
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { SignJWT } from "jose";
@@ -71,7 +71,7 @@ describe("freshNonce", () => {
 
 describe("issueChallenge → verifyChallenge (happy path)", () => {
   it("émet un JWT avec v = PROTOCOL_VERSION et le vérifie", async () => {
-    getRedisMock.mockResolvedValue(null); // pas de Redis = pas de check nonce
+    getRedisMock.mockResolvedValue(null); // no Redis = no nonce check
     const payload = {
       userId: "u1",
       questCode: "tx-basics",
@@ -191,7 +191,7 @@ describe("verifyChallenge — claims incomplètes", () => {
 describe("verifyChallenge — anti-replay via Redis", () => {
   it("consomme le nonce via SET NX EX et laisse passer la première fois", async () => {
     getRedisMock.mockResolvedValue(fakeRedisOk);
-    redisSetMock.mockResolvedValue("OK"); // SET NX réussit
+    redisSetMock.mockResolvedValue("OK"); // SET NX succeeds
 
     const { token } = await issueChallenge({
       userId: "u1",

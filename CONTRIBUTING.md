@@ -97,7 +97,7 @@ docs: update README
 
 - Use **Prisma** ORM for all queries (schema in `prisma/schema.prisma`).
 - Create migrations additively (no DROP / no rename) for backward compat.
-- All existing migrations ship with CI — see `prisma/migrations/`.
+- All existing migrations ship with CI, see `prisma/migrations/`.
 - Index composites on hot paths (cf. LOT 39, 41).
 
 ## Project Structure (actuel)
@@ -106,40 +106,40 @@ docs: update README
 bitquest/
 ├── src/app/             # Next.js 16 pages + API routes
 │   ├── (admin)/         # Admin + Studio route groups
-│   ├── (app)/           # Pages apprenants (layout AppShell)
+│   ├── (app)/           # Learner pages (AppShell layout)
 │   ├── api/             # API handlers (REST-ish)
-│   └── academy/         # Catalogue académie public
-├── src/components/       # Composants réutilisables (shadcn-like)
-├── src/lib/              # Business logic, helpers, protocole BitLab
+│   └── academy/         # Public academy catalogue
+├── src/components/       # Reusable components (shadcn-like)
+├── src/lib/              # Business logic, helpers, BitLab protocol
 ├── prisma/              # Schema + migrations + seed.ts
 ├── tests/e2e/           # Playwright scenarios
 ├── scripts/             # Bash helpers (setup-dev, smoke, backup-postgres…)
-└── docs/                # 6 livrables publics (voir ci-dessous)
+└── docs/                # 6 public deliverables (see below)
 ```
 
 ## Development Setup
 
-**Chemin rapide** (recommandé, Docker) :
+**Fast path** (recommended, Docker):
 
 ```bash
 git clone <repo>
 cd bitquest
-./scripts/setup-dev.sh         # 6 étapes idempotentes, ~2 min
-# Variables optionnelles : SKIP_SEED=1, BASE=<url>
+./scripts/setup-dev.sh         # 6 idempotent steps, ~2 min
+# Optional variables: SKIP_SEED=1, BASE=<url>
 ```
 
-Le script :
-1. Vérifie Docker + compose v2.
-2. Lance `docker-compose.dev.yml` (postgres + redis + app Next.js).
-3. Attend postgres healthy (polling jusqu'à 60s).
-4. Applique les migrations Prisma.
-5. Seed idempotent (users, quêtes, académie, ChapterQuest, flags).
-6. Smoke test routes (22 routes publiques).
+The script:
+1. Checks Docker + compose v2.
+2. Starts `docker-compose.dev.yml` (postgres + redis + Next.js app).
+3. Waits for postgres to be healthy (polling up to 60s).
+4. Applies the Prisma migrations.
+5. Idempotent seed (users, quests, academy, ChapterQuest, flags).
+6. Smoke tests the routes (22 public routes).
 
 ## Testing
 
 ```bash
-# Unit (vitest) : 898 tests
+# Unit (vitest): 898 tests
 docker exec bitquest-dev npx vitest run
 
 # Typecheck
@@ -148,7 +148,7 @@ docker exec bitquest-dev npx tsc --noEmit
 # Lint
 docker exec bitquest-dev npx eslint src/
 
-# E2E Playwright (API-level, 23 scénarios)
+# E2E Playwright (API-level, 23 scenarios)
 docker exec bitquest-dev npx playwright test tests/e2e/
 
 # Smoke HTTP (22 routes)
@@ -156,17 +156,17 @@ docker exec bitquest-dev npx playwright test tests/e2e/
 ```
 
 Before submitting a PR, **all four must pass** (vitest + tsc + eslint +
-smoke). L'ajout d'une nouvelle route de mutation **sans CSRF** sera
-détecté par le gel de propriété (`src/lib/auth/csrf-coverage.test.ts`).
+smoke). Adding a new mutation route **without CSRF** will be caught by
+the property-freeze test (`src/lib/auth/csrf-coverage.test.ts`).
 
-## Documents publics (6 livrables)
+## Public documents (6 deliverables)
 
-- `docs/FEATURES-INVENTORY.md` — matrice DONE/PARTIAL/VERIFY/TODO.
-- `docs/IMPLEMENTATION-STATUS.md` — critères d'acceptation P0→P3.
-- `docs/BITQUEST-BITLAB-INTEGRATION.md` — protocole bout-en-bout.
-- `docs/TECHNICAL-DEBT.md` — dette classée.
-- `docs/RELEASE-READINESS.md` — checklist prod + env vars.
-- `docs/CERTIFICATES_V1.md` — spec Certificate v1 HMAC.
+- `docs/FEATURES-INVENTORY.md`, DONE/PARTIAL/VERIFY/TODO matrix.
+- `docs/IMPLEMENTATION-STATUS.md`, P0→P3 acceptance criteria.
+- `docs/BITQUEST-BITLAB-INTEGRATION.md`, end-to-end protocol.
+- `docs/TECHNICAL-DEBT.md`, ranked debt.
+- `docs/RELEASE-READINESS.md`, prod checklist + env vars.
+- `docs/CERTIFICATES_V1.md`, Certificate v1 HMAC spec.
 
 ## License
 

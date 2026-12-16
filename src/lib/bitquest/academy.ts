@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 
-/* ============ Types publics Académie ============ */
+/* ============ Academy public types ============ */
 
 export interface AcademyCourseSummary {
   id: string;
@@ -41,11 +41,11 @@ export interface AcademyChapterNode {
   order: number;
   lessons: AcademyLessonNode[];
   /**
-   * `true` si le chapitre est pédagogiquement verrouillé : il existe au
-   * moins un ChapterQuest lié dont la quête n'est pas COMPLETED pour
-   * l'utilisateur authentifié. Les users anonymes voient tout déverrouillé
-   * (preview). Ce gate est UX-only, le contenu reste accessible par URL
-   * directe — à sens pédagogique, pas sécuritaire.
+   * `true` if the chapter is pedagogically locked: there is at
+   * least one linked ChapterQuest whose quest is not COMPLETED for
+   * the authenticated user. Anonymous users see everything unlocked
+   * (preview). This gate is UX-only, the content stays reachable by
+   * URL: pedagogical, not security.
    */
   locked: boolean;
   prerequisites: AcademyChapterPrerequisite[];
@@ -81,15 +81,15 @@ export interface AcademyLessonView {
   courseProgress: { completed: number; total: number; pct: number };
 }
 
-/* ============ Fonctions pures (testables sans DB) ============ */
+/* ============ Pure functions (testable without DB) ============ */
 
-/** Pourcentage arrondi (0-100) de progression d'un cours. */
+/** Rounded percentage (0-100) of a course's progression. */
 export function computeCoursePct(completed: number, total: number): number {
   if (total <= 0) return 0;
   return Math.min(100, Math.max(0, Math.round((completed / total) * 100)));
 }
 
-/** Aplatit l'ordre canonique des leçons d'un cours : par chapter.order puis lesson.order. */
+/** Flattens a course's canonical lesson order: by chapter.order then lesson.order. */
 export function flattenLessons<
   C extends { order: number; lessons: L[] },
   L extends { id: string; slug: string; order: number; title: string },
@@ -105,7 +105,7 @@ export function flattenLessons<
   return out;
 }
 
-/** Retourne la leçon précédente / suivante dans le cours selon la liste aplatie. */
+/** Returns the previous / next lesson in the course per the flattened list. */
 export function pickNeighbors<T extends { id: string }>(
   flat: T[],
   currentId: string,
@@ -119,14 +119,14 @@ export function pickNeighbors<T extends { id: string }>(
 }
 
 /**
- * Calcule l'état de verrouillage d'un chapitre à partir de ses quêtes
- * prérequises et des codes de quêtes COMPLETED pour l'utilisateur.
- * Fonction pure (sans I/O) — exposée pour test unitaire.
+ * Computes a chapter's lock state from its prerequisite quests
+ * and the user's COMPLETED quest codes.
+ * Pure function (no I/O): exposed for unit testing.
  *
- * - Anonymes (userId null côté caller → `completedQuestCodes.size === 0`
- *   combiné avec `anonymous=true`) : `locked=false` (preview).
- * - Authentifiés sans aucun prérequis : `locked=false`.
- * - Authentifiés avec au moins 1 prérequis non COMPLETED : `locked=true`.
+ * - Anonymous (null userId on the caller side → `completedQuestCodes.size === 0`
+ *   combined with `anonymous=true`): `locked=false` (preview).
+ * - Authenticated with no prerequisites: `locked=false`.
+ * - Authenticated with at least 1 non-COMPLETED prerequisite: `locked=true`.
  */
 export function computeChapterLock(
   linkedQuests: { quest: { code: string; title: string } }[],
@@ -145,7 +145,7 @@ export function computeChapterLock(
   return { locked, prerequisites };
 }
 
-/** Sélectionne la prochaine leçon non complétée (ou la première s'il y en a aucune). */
+/** Picks the next uncompleted lesson (or the first one when none is completed). */
 export function selectNextLesson<T extends { id: string }>(
   flat: T[],
   completedIds: Set<string>,
@@ -155,9 +155,9 @@ export function selectNextLesson<T extends { id: string }>(
   return nextNotDone ?? null;
 }
 
-/* ============ Fonctions I/O (Prisma) ============ */
+/* ============ I/O functions (Prisma) ============ */
 
-/** Catalogue des cours publiés avec compteurs et progression de l'utilisateur. */
+/** Catalog of published courses with counters and the user's progression. */
 export async function getCoursesSummary(userId: string | null): Promise<AcademyCourseSummary[]> {
   const courses = await db.course.findMany({
     where: { publishedAt: { not: null } },
@@ -206,7 +206,7 @@ export async function getCoursesSummary(userId: string | null): Promise<AcademyC
   });
 }
 
-/** Arbre complet (chapitres + leçons) d'un cours, avec marqueurs de complétion. */
+/** Full tree (chapters + lessons) of a course, with completion markers. */
 export async function getCourseTree(
   courseSlug: string,
   userId: string | null,
@@ -240,8 +240,8 @@ export async function getCourseTree(
     : [];
   const completedIds = new Set(progressRows.map((p) => p.lessonId));
 
-  // Collecte des quêtes prérequises distinctes puis fetch unique de leur
-  // statut COMPLETED pour l'utilisateur — évite N+1 par chapitre.
+  // Collect distinct prerequisite quests then fetch their COMPLETED
+  // status in one query for the user: avoids N+1 per chapter.
   const prereqQuestCodes = Array.from(
     new Set(
       course.chapters.flatMap((ch) =>
@@ -308,7 +308,7 @@ export async function getCourseTree(
   };
 }
 
-/** Détail d'une leçon publiée, avec voisins + marqueur de complétion pour l'utilisateur. */
+/** Published lesson detail, with neighbors + completion marker for the user. */
 export async function getLessonView(
   courseSlug: string,
   lessonSlug: string,
@@ -390,7 +390,7 @@ export async function getLessonView(
   };
 }
 
-/** Marque une leçon comme terminée (idempotent : réécrit completedAt si déjà présent). */
+/** Marks a lesson completed (idempotent: rewrites completedAt if already set). */
 export async function completeLesson(userId: string, lessonId: string) {
   const lesson = await db.lesson.findUnique({
     where: { id: lessonId },

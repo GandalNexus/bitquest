@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminTeamMemberUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/team-members/[id] — met à jour un membre (ADMIN). */
+/** PATCH /api/admin/team-members/[id]: updates a member (ADMIN). */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -44,7 +44,7 @@ export async function PATCH(
   return Response.json({ ok: true, member });
 }
 
-/** DELETE /api/admin/team-members/[id] — supprime un membre (ADMIN). */
+/** DELETE /api/admin/team-members/[id]: deletes a member (ADMIN). */
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

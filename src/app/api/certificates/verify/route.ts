@@ -6,22 +6,22 @@ import { jsonWithProtocolVersion } from "@/lib/bitlab/response";
 /**
  * GET /api/certificates/verify?blob=<signed>
  *
- * Endpoint public (lecture seule) qui vérifie la signature d'un
- * Certificate exporté et renvoie son payload décodé.
+ * Public endpoint (read-only) that verifies the signature of an
+ * exported Certificate and returns its decoded payload.
  *
  * Usage :
- *   - Un relay / portfolio tiers colle le blob dans cette URL pour
- *     confirmer que le certificat a bien été émis par cette instance
+ *   - A third-party relay / portfolio pastes the blob into this URL to
+ *     confirm the certificate was really issued by this instance
  *     BitQuest (signature HMAC).
- *   - La signature est symétrique en V1 : seul le serveur peut la
- *     recalculer. V2 Schnorr-secp256k1 permettra la vérif offline.
+ *   - The signature is symmetric in V1: only the server can
+ *     recompute it. V2 Schnorr-secp256k1 will enable offline verification.
  *
- * Sécurité :
- *   - Public (pas d'auth), mais rate-limit 60/60s par IP pour éviter
- *     le pumping.
- *   - Pas d'écriture DB (route pure crypto).
- *   - Pas d'exposition de la clé — seul le résultat de la vérification
- *     est renvoyé.
+ * Security:
+ *   - Public (no auth) but 60/60s per-IP rate limit to avoid
+ *     pumping.
+ *   - No DB write (pure crypto route).
+ *   - No key exposure: only the verification result
+ *     is returned.
  */
 export async function GET(req: Request): Promise<Response> {
   if (!(await rateLimit(`cert-verify-ip:${clientIp(req)}`, 60, 60_000))) {
@@ -40,7 +40,7 @@ export async function GET(req: Request): Promise<Response> {
     );
   }
 
-  // LOT 71 : détection v1 vs v2 par préfixe.
+  // LOT 71: v1 vs v2 detection by prefix.
   const isV2 = blob.startsWith("v2.");
   try {
     const payload = isV2

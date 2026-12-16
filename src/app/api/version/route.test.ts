@@ -1,5 +1,5 @@
 /**
- * Tests /api/version — LOT 44.
+ * Tests for /api/version: LOT 44.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GET } from "./route";

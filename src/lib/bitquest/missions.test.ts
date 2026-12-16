@@ -10,7 +10,7 @@ function gen(type: string, config: Record<string, unknown> = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* generateMission — forme générale                                    */
+/* generateMission: general shape                                     */
 /* ------------------------------------------------------------------ */
 
 const ALL_TYPES = [
@@ -45,7 +45,7 @@ describe("generateMission", () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* validateMission — refus par type inconnu / réponse malformée        */
+/* validateMission: unknown type / malformed response rejection       */
 /* ------------------------------------------------------------------ */
 
 describe("validateMission — cas d'erreur transverses", () => {

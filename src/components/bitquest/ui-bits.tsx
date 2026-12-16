@@ -8,7 +8,7 @@ import type { LevelInfo } from "@/lib/bitquest/client";
 import { formatSats } from "@/lib/bitquest/client";
 import type { ReactNode } from "react";
 
-/* ============ Styles partagés ============ */
+/* ============ Shared styles ============ */
 
 export const trackStyles: Record<
   string,
@@ -66,7 +66,7 @@ export const statusLabels: Record<string, string> = {
   COMPLETED: "Terminée",
 };
 
-/* ============ Icônes par nom (badges) ============ */
+/* ============ Icons by name (badges) ============ */
 
 const ICONS: Record<string, LucideIcon> = {
   Rocket: Trophy,
@@ -96,7 +96,7 @@ export function BadgeIcon({ icon, className }: { icon: string; className?: strin
 
 export function XpBar({ levelInfo, compact }: { levelInfo: LevelInfo; compact?: boolean }) {
   if (compact) {
-    /* Version compacte : la barre seule — le niveau est affiché par le badge adjacent */
+    /* Compact version: bar only, the level is shown by the adjacent badge */
     return (
       <Progress
         value={levelInfo.pct}
@@ -151,7 +151,7 @@ export function StatCard({
   );
 }
 
-/* ============ Chips récompenses / preuves ============ */
+/* ============ Reward / proof chips ============ */
 
 export function RewardChips({ xp, sats }: { xp?: number; sats?: number }) {
   return (
@@ -200,7 +200,7 @@ export function ProofChips({ proof }: { proof: Record<string, unknown> | null })
   );
 }
 
-/* ============ États ============ */
+/* ============ States ============ */
 
 export function LoadingState({ label = "Chargement…" }: { label?: string }) {
   return (

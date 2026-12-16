@@ -1,15 +1,15 @@
 import { PROTOCOL_VERSION } from "./protocol";
 
 /**
- * Wrapper autour de `Response.json` qui ajoute `X-Protocol-Version` et
- * `X-Certificate-Version` sur les réponses des routes BitLab/
- * certificates publiques (LOT 42).
+ * Wrapper around `Response.json` that adds `X-Protocol-Version` and
+ * `X-Certificate-Version` headers on BitLab route responses and public
+ * certificates (LOT 42).
  *
- * Permet aux clients tiers (BitLab, relay Nostr future, portfolio
- * verifier) de détecter la version supportée sans parser le payload.
+ * Lets third-party clients (BitLab, future Nostr relay, portfolio
+ * verifier) detect the supported version without parsing the payload.
  *
- * Ces headers sont lecture seule — le serveur ne les lit pas en
- * entrée (le `v` reste dans le payload JWT / HMAC signé).
+ * These headers are read-only: the server never reads them back as
+ * input (the `v` stays in the signed JWT / HMAC payload).
  */
 export function jsonWithProtocolVersion(
   body: unknown,

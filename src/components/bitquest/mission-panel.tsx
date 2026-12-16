@@ -1296,7 +1296,7 @@ export function MissionPanel(props: MissionPanelProps) {
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      {/* En-tête terminal */}
+      {/* Terminal header */}
       <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2.5">
         <span className="relative flex h-2.5 w-2.5 shrink-0">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />

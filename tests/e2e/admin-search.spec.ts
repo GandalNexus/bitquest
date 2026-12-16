@@ -1,12 +1,12 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
 /**
- * Smoke test LOT 15 — les 5 pages admin/CRUD exposent désormais une
- * barre de recherche (champ `name="q"` géré par CrudSearchBar).
+ * Smoke test LOT 15: the 5 admin/CRUD pages now expose a
+ * search bar (`name="q"` field handled by CrudSearchBar).
  *
- * LOT 75 fix : login admin via APIRequestContext, puis transfert
- * des cookies vers le BrowserContext du `page` pour que page.goto
- * voie bien la session admin (sinon redirect vers /).
+ * LOT 75 fix: admin login via APIRequestContext, then transfer
+ * the cookies to the `page` BrowserContext so page.goto sees the
+ * admin session (otherwise redirect to /).
  */
 
 const ADMIN_EMAIL = "admin@bitquest.local";
@@ -21,12 +21,12 @@ async function loginAsAdminIntoBrowser(
   });
   expect(res.status()).toBe(200);
   const state = await request.storageState();
-  // Reporte les cookies dans le BrowserContext pour que page.goto
-  // soit authentifié.
+  // Carry the cookies over to the BrowserContext so page.goto
+  // is authenticated.
   await context.addCookies(
     state.cookies.map((c) => ({
       ...c,
-      // L'URL de base est http://localhost:3000, on s'aligne.
+      // Base URL is http://localhost:3000, align with it.
       domain: c.domain || "localhost",
     })),
   );
@@ -49,7 +49,7 @@ test.describe("admin search bars", () => {
     test(`${path} rend un champ de recherche et accepte ?q=`, async ({ page }) => {
       const res = await page.goto(`${path}?q=zzz-aucun-match-zzz`);
       expect(res?.status() ?? 200).toBeLessThan(400);
-      // Le champ de recherche est marqué par aria-label qui commence par "Rechercher".
+      // The search input is marked by an aria-label starting with "Rechercher".
       const input = page.locator('input[aria-label^="Rechercher"]').first();
       await expect(input).toBeVisible();
     });

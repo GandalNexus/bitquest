@@ -1,6 +1,6 @@
 /**
- * POST /api/admin/ai/chapters/[id]/related — génère un contenu annexe lié
- * au chapitre (quête, défi quotidien). Contexte du chapitre injecté dans le
+ * POST /api/admin/ai/chapters/[id]/related: generates related content
+ * for the chapter (quest, daily challenge). Chapter context injected into the
  * brief automatiquement.
  *
  * Body : { kind: "QUEST" | "CHALLENGE", subject?: string, audience?, challengeFormat? }
@@ -94,9 +94,9 @@ export async function POST(
   }
   const warnings = issues.filter((i) => i.severity === "warning");
 
-  // Injection de meta pour que l'approve crée automatiquement la liaison
-  // ChapterQuest (QUEST uniquement — les CHALLENGE ne sont pas rattachées).
-  // `_bitquestMeta` est strip-é côté approve avant la validation Zod.
+  // Inject meta so approve automatically creates the ChapterQuest
+  // link (QUEST only, CHALLENGE items are not attached).
+  // `_bitquestMeta` is stripped on the approve side before Zod validation.
   const payloadWithMeta =
     kind === "QUEST"
       ? { ...result.draft, _bitquestMeta: { linkChapterId: chapter.id } }

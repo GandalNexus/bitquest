@@ -87,7 +87,7 @@ describe("POST /api/admin/team-members", () => {
     const createArgs = dbMock.teamMember.create.mock.calls[0]?.[0] as {
       data: { initials: string; avatarUrl: string | null };
     };
-    // Normalisation uppercase côté route.
+    // Uppercase normalization done by the route.
     expect(createArgs.data.initials).toBe("AD");
     expect(createArgs.data.avatarUrl).toBeNull();
 

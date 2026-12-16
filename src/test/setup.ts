@@ -1,10 +1,10 @@
-// Vitest global setup — tenu léger : les tests unitaires de la Phase 0
-// portent sur les fonctions pures du domain layer (src/lib/bitquest/).
-// Les mocks Prisma seront ajoutés en Phase 1 pour les tests d'intégration.
+// Vitest global setup, kept light: Phase 0 unit tests target the
+// pure functions of the domain layer (src/lib/bitquest/).
+// Prisma mocks will be added in Phase 1 for integration tests.
 
-// Évite les logs inutiles pendant l'exécution des tests.
+// Avoids useless logs during test runs.
 if (typeof globalThis !== "undefined") {
-  // Place pour les polyfills ou extensions de matchers à venir.
+  // Placeholder for future polyfills or matcher extensions.
 }
 
 export {};

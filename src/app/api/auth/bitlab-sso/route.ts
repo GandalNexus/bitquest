@@ -8,33 +8,33 @@ const log = logger("bitlab-sso");
 /**
  * GET /api/auth/bitlab-sso?returnTo=<url>
  *
- * Point d'entrée SSO top-level : BitLab y envoie l'utilisateur (navigation
- * normale, pas AJAX), BitQuest lit son cookie HttpOnly `bq_session`
- * (SameSite=Lax → envoyé lors d'une navigation top-level) et répond par
+ * Top-level SSO entry point: BitLab sends the user here (top-level
+ * navigation, not AJAX), BitQuest reads its HttpOnly `bq_session` cookie
+ * (SameSite=Lax, sent on top-level navigation) and answers with:
  * un redirect 302 :
  *
- *   - Utilisateur authentifié → `<returnTo>?launch_token=XXX`
- *     Le launch_token suit le même protocole que celui émis via
+ *   - Authenticated user: `<returnTo>?launch_token=XXX`
+ *     The launch_token follows the same protocol as the one issued via
  *     `/api/auth/launch-token` (60s TTL, single-use, aud=bitlab-user).
- *     BitLab le consomme côté client via verifyLaunchTokenAgainstBitquest.
+ *     BitLab consumes it client-side via verifyLaunchTokenAgainstBitquest.
  *
- *   - Pas de session → redirect vers la home BitQuest avec `?returnTo=<url>`
+ *   - No session: redirect to the BitQuest home with `?returnTo=<url>`
  *     en query param. La page d'accueil (ou son hook d'onboarding) peut
- *     ré-émettre un SSO après login.
+ *     to re-emit an SSO after login.
  *
- * Sécurité : `returnTo` est validé contre la liste `BITLAB_ALLOWED_ORIGINS`
- * (même allowlist que /api/auth/verify-launch-token pour les CORS). Si
- * l'origine n'est pas autorisée, on refuse le redirect pour empêcher
- * l'exfiltration du launch_token vers un domaine tiers.
+ * Security: `returnTo` is validated against the `BITLAB_ALLOWED_ORIGINS` list
+ * (same allowlist as /api/auth/verify-launch-token for CORS). If the
+ * origin is not allowed, the redirect is refused to prevent
+ * exfiltrating the launch_token to a third-party domain.
  *
- * Rate-limit : par IP, 30/60s. La route est publique (pas d'auth requise
- * pour accéder — le succès dépend juste du cookie).
+ * Rate limit: per IP, 30/60s. The route is public (no auth required
+ * to access it; success only depends on the cookie).
  */
 
 /**
- * `returnTo` doit être une URL absolue http(s) dont l'origine est dans
- * l'allowlist. On rejette toute autre forme (schémas javascript:, data:,
- * chemins relatifs, URLs malformées).
+ * `returnTo` must be an absolute http(s) URL whose origin is in the
+ * allowlist. Any other form is rejected (javascript:, data: schemes,
+ * relative paths, malformed URLs).
  */
 function validateReturnTo(raw: string | null): URL | null {
   if (!raw) return null;
@@ -71,14 +71,14 @@ export async function GET(req: Request) {
   }
 
   const user = await authenticate(req);
-  // Mode silent (`?silent=1`) : déclenché par BitLab au mount pour
-  // vérifier passivement si l'utilisateur a déjà une session BitQuest.
-  // Dans ce mode, on NE REDIRIGE PAS vers le login si pas de session ;
-  // on renvoie vers BitLab avec `sso_silent=none` pour éviter la boucle
-  // et laisser BitLab afficher son bouton « Se connecter ».
+  // Silent mode (`?silent=1`): triggered by BitLab at mount to
+  // passively check whether the user already has a BitQuest session.
+  // In this mode we do NOT redirect to the login page when there is no
+  // session; we send the user back to BitLab with `sso_silent=none` to avoid
+  // a loop and let BitLab show its "Se connecter" button.
   const silent = inputUrl.searchParams.get("silent") === "1";
 
-  // Pas de session : rebond.
+  // No session: bounce back.
   if (!user) {
     if (silent) {
       const back = new URL(returnTo.toString());
@@ -90,8 +90,8 @@ export async function GET(req: Request) {
     return Response.redirect(fallback.toString(), 302);
   }
 
-  // Session valide : émet un launch_token et redirige vers BitLab en l'y
-  // attachant en query param. BitLab consomme côté client via
+  // Valid session: emits a launch_token and redirects to BitLab, attaching
+  // it as a query param. BitLab consumes it client-side via
   // verifyLaunchTokenAgainstBitquest → verify-launch-token (CORS).
   const { token } = await issueLaunchToken({
     userId: user.id,

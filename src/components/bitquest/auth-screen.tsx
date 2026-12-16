@@ -37,8 +37,8 @@ export function AuthScreen() {
     const raw = searchParams?.get("returnTo");
     return raw && isSafeReturnTo(raw) ? raw : null;
   }, [searchParams]);
-  // Login ouvert par défaut quand on est en retour de SSO BitLab —
-  // l'utilisateur a probablement déjà un compte (si direct access).
+  // Login open by default when coming back from a BitLab SSO:
+  // the user probably already has an account (direct access case).
   const [registerPseudo, setRegisterPseudo] = useState("");
   const [registerEmail, setRegisterEmail] = useState("");
   const [registerPassword, setRegisterPassword] = useState("");
@@ -50,10 +50,10 @@ export function AuthScreen() {
 
   const succeed = (user: PublicUser, token: string) => {
     setSession(user.id, token);
-    // Si on arrive avec un returnTo valide (retour SSO BitLab),
-    // on relance le flow SSO : BitQuest détectera son cookie de session
-    // fraîchement posé et redirigera vers BitLab avec un launch_token.
-    // On skip le toast (moins pertinent, l'utilisateur va quitter la page).
+    // When arriving with a valid returnTo (BitLab SSO return),
+    // we restart the SSO flow: BitQuest will detect its freshly set session
+    // cookie and redirect to BitLab with a launch_token.
+    // Skip the toast (less relevant, the user is about to leave the page).
     if (returnTo && typeof window !== "undefined") {
       window.location.replace(buildBitlabSsoRedirectUrl(returnTo));
       return;
@@ -144,7 +144,7 @@ export function AuthScreen() {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-background">
-      {/* Champ d'étoiles + nébuleuse orange (mode Nuit Web3) */}
+      {/* Star field + orange nebula (Web3 Night mode) */}
       <div aria-hidden className="starfield" />
       <div
         aria-hidden
@@ -199,7 +199,7 @@ export function AuthScreen() {
           className="flex flex-col items-center gap-5 text-center"
         >
           <div className="relative" aria-hidden>
-            {/* Anneaux décoratifs — l'orbite qui met la communauté en mouvement */}
+            {/* Decorative rings: the orbit setting the community in motion */}
             <div className="absolute -inset-4 rounded-full border border-primary/20" />
             <div className="absolute -inset-8 rounded-full border border-dashed border-primary/10" />
             <OrbiteMark className="h-20 w-20 text-foreground drop-shadow-[0_0_24px_rgba(247,147,26,0.35)]" />
@@ -377,7 +377,7 @@ export function AuthScreen() {
                   </form>
                 </TabsContent>
 
-                {/* --- Invité --- */}
+                {/* --- Guest --- */}
                 <TabsContent value="guest">
                   <div className="mt-2 space-y-4">
                     <p className="text-sm leading-relaxed text-muted-foreground">

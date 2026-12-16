@@ -1,14 +1,14 @@
 /**
- * Tests unitaires `password.ts` — source unique de vérité pour
- * hashPassword/verifyPassword (Phase sécurité).
+ * Unit tests for `password.ts`: single source of truth for
+ * hashPassword/verifyPassword (security phase).
  *
- * Objectifs :
- *   - Roundtrip hash → verify doit toujours matcher.
- *   - Rejet silencieux (false, pas de throw) sur tout input malformé.
- *   - timingSafeEqual ne reçoit JAMAIS des buffers de tailles ≠ (sinon
- *     RangeError qui ferait crasher la route — bug historique corrigé).
- *   - Charset hex strict sur les deux moitiés.
- *   - Compat 100 % avec le format existant en DB (salt 32 hex + ':' + hash 64 hex).
+ * Goals:
+ *   - hash → verify roundtrip must always match.
+ *   - Silent rejection (false, no throw) on any malformed input.
+ *   - timingSafeEqual NEVER receives buffers of different sizes (otherwise
+ *     a RangeError would crash the route: historical bug, now fixed).
+ *   - Strict hex charset on both halves.
+ *   - 100% compatibility with the existing DB format (salt 32 hex + ':' + hash 64 hex).
  */
 
 import crypto from "node:crypto";
@@ -98,8 +98,8 @@ describe("verifyPassword — format invalide (ne throw jamais)", () => {
 describe("verifyPassword — longueur hash / salt", () => {
   it("hash de longueur != 64 → false (comparaison de buffers différents jamais atteinte)", () => {
     const salt = crypto.randomBytes(SALT_BYTES).toString("hex");
-    // Hash tronqué (32 chars au lieu de 64) — bug historique : auth/route.ts
-    // ne vérifiait pas et timingSafeEqual jetait un RangeError → 500.
+    // Truncated hash (32 chars instead of 64): historical bug, auth/route.ts
+    // did not check and timingSafeEqual threw a RangeError → 500.
     const truncated = "a".repeat(32);
     expect(() => verifyPassword("pw", `${salt}:${truncated}`)).not.toThrow();
     expect(verifyPassword("pw", `${salt}:${truncated}`)).toBe(false);
@@ -118,7 +118,7 @@ describe("verifyPassword — longueur hash / salt", () => {
   });
 
   it("réel : salt 1 byte vs hash 32 bytes → fail-closed sans crash", () => {
-    // Scénario : row DB corrompue par une migration bancale.
+    // Scenario: DB row corrupted by a sloppy migration.
     expect(() => verifyPassword("pw", "00:" + "a".repeat(64))).not.toThrow();
     expect(verifyPassword("pw", "00:" + "a".repeat(64))).toBe(false);
   });
@@ -137,8 +137,8 @@ describe("verifyPassword — charset hex strict", () => {
   });
 
   it("hashPassword produit systématiquement du hex lowercase (invariant DB)", () => {
-    // La DB historique stocke du lowercase (Node .toString('hex') par défaut).
-    // Pas de normalisation côté verify → on documente l'invariant producer.
+    // The historical DB stores lowercase (Node .toString('hex') default).
+    // No normalization on verify: documents the producer-side invariant.
     for (let i = 0; i < 5; i++) {
       const stored = hashPassword("pw-" + i);
       expect(stored).toBe(stored.toLowerCase());
@@ -146,10 +146,10 @@ describe("verifyPassword — charset hex strict", () => {
   });
 
   it("charset uppercase passe la regex mais ne matche pas (salt casse-sensible côté kdf)", () => {
-    // La regex est /^[0-9a-f]+$/i → les chars uppercase passent le guard.
-    // MAIS scryptSync traite le salt comme une string : "ABC" ≠ "abc" en kdf.
-    // Un stored uppercased ne peut donc pas valider son password original.
-    // → false sans throw, comportement sécuritaire attendu.
+    // The regex is /^[0-9a-f]+$/i → uppercase chars pass the guard.
+    // BUT scryptSync treats the salt as a string: "ABC" ≠ "abc" for the kdf.
+    // An uppercased stored value can therefore never validate its original password.
+    // → false without throw, expected security behavior.
     const stored = hashPassword("pw");
     const upper = stored.toUpperCase();
     expect(() => verifyPassword("pw", upper)).not.toThrow();

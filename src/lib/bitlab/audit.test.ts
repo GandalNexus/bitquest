@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-// vi.hoisted : garantit que le mock existe avant l'évaluation du vi.mock(),
-// lui-même hoisté au sommet du module par Vitest.
+// vi.hoisted: ensures the mock exists before vi.mock() is evaluated,
+// itself hoisted to the top of the module by Vitest.
 const { createMock } = vi.hoisted(() => ({ createMock: vi.fn() }));
 
 vi.mock("@/lib/db", () => ({

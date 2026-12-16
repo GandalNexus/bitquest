@@ -1,10 +1,10 @@
 /**
- * Validation de conformité post-génération — vérifie que le brouillon
- * respecte les règles métier BitQuest au-delà de la seule validité Zod.
+ * Post-generation conformity validation: checks that the draft complies with
+ * BitQuest business rules beyond plain Zod validity.
  *
- * Retourne une liste de warnings/erreurs. Les erreurs bloquent l'enregistrement
- * du draft ; les warnings sont persistés dans `AIDraft.rejectReason` (avec
- * status PENDING) pour que l'admin review les voit à la review.
+ * Returns a list of warnings/errors. Errors block saving the draft; warnings
+ * are persisted in `AIDraft.rejectReason` (with PENDING status) so the admin
+ * review sees them at review time.
  */
 import type { DraftType } from "./schemas";
 import type { DraftPayload } from "./generate";

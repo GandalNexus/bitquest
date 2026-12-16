@@ -19,9 +19,9 @@ interface EditorProps {
 }
 
 /**
- * Éditeur inline des champs clés d'un brouillon IA, envoie les changements
- * en `overrides` au moment de l'approve. Pas tous les champs exposés
- * (volontaire — édition massive = re-générer).
+ * Inline editor of a draft's key fields, sends the changes
+ * as `overrides` at approve time. Not every field is exposed
+ * (by design: bulk editing = regenerate).
  */
 export function DraftEditor({ draftId, type, payload, onDone, onCancel }: EditorProps) {
   const { toast } = useToast();
@@ -120,7 +120,7 @@ export function DraftEditor({ draftId, type, payload, onDone, onCancel }: Editor
 }
 
 /* ============================================================
- * Sous-éditeurs par type — seulement les champs principaux
+ * Per-type sub-editors: only the main fields
  * ============================================================ */
 
 type Getter = <T>(k: string, fb: T) => T;
@@ -362,7 +362,7 @@ function ChallengeEditor({ get, set, saving }: { get: Getter; set: Setter; savin
   );
 }
 
-/* Éditeur générique pour arrays de strings bornés. */
+/* Generic editor for bounded string arrays. */
 function ListEditor({
   label,
   values,

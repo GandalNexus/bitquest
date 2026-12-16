@@ -6,29 +6,29 @@ import { PROTOCOL_VERSION } from "./protocol";
 const log = logger("bitlab-jwt");
 
 /* ============================================================
- * JWT challenge/nonce — Phase 3 BitLab.
+ * JWT challenge/nonce: Phase 3 BitLab.
  *
  * Flow :
- *   1. POST /api/bitlab/challenge émet un JWT HS256 avec payload :
+ *   1. POST /api/bitlab/challenge issues an HS256 JWT with payload:
  *      { v, userId, questCode, kind, nonce, exp (1h) }
- *   2. L'apprenant va résoudre la mission dans BitLab.
- *   3. POST /api/bitlab/proof présente le JWT + la preuve. Le serveur :
- *      - vérifie la signature + expiry
- *      - vérifie que le nonce n'a pas déjà été consommé (Redis SETEX)
- *      - vérifie que la paire (userId, questCode, kind) correspond au JWT
- *      - vérifie que v ≤ PROTOCOL_VERSION (compat ascendante)
- *      - marque le nonce comme consommé
+ *   2. The learner goes to solve the mission in BitLab.
+ *   3. POST /api/bitlab/proof presents the JWT + the proof. The server:
+ *      - verifies signature + expiry
+ *      - verifies the nonce was not already consumed (Redis SETEX)
+ *      - verifies the (userId, questCode, kind) pair matches the JWT
+ *      - verifies v ≤ PROTOCOL_VERSION (backward compatibility)
+ *      - marks the nonce as consumed
  *
- * Secret : BITLAB_JWT_SECRET en env (fallback CSRF_SECRET pour éviter
- * de dupliquer en dev). En prod, exiger une rotation annuelle.
+ * Secret: BITLAB_JWT_SECRET in env (CSRF_SECRET fallback to avoid
+ * duplicating it in dev). In prod, require an annual rotation.
  * ============================================================ */
 
-const DEFAULT_TTL_SECONDS = 60 * 60; // 1 heure
+const DEFAULT_TTL_SECONDS = 60 * 60; // 1 hour
 
 /**
- * Re-export pour conserver la compatibilité des imports existants
- * (`import { PROTOCOL_VERSION } from "@/lib/bitlab/jwt"`). La source
- * de vérité est désormais `./protocol`, partagée avec le deep-link signé.
+ * Re-export to keep existing imports compatible.
+ * (`import { PROTOCOL_VERSION } from "@/lib/bitlab/jwt"`). The source
+ * of truth is now `./protocol`, shared with the signed deep link.
  */
 export { PROTOCOL_VERSION } from "./protocol";
 
@@ -38,8 +38,8 @@ export interface ChallengePayload {
   kind: string;
   nonce: string;
   /**
-   * ID de la MissionAttempt associée (LOT 1 intégration unifiée).
-   * Optionnel pour compat avec les clients qui ne passent pas par /deep-link.
+   * ID of the associated MissionAttempt (LOT 1 unified integration).
+   * Optional for compat with clients that do not go through /deep-link.
    */
   attemptId?: string;
 }
@@ -47,7 +47,7 @@ export interface ChallengePayload {
 export interface ChallengeClaims extends ChallengePayload {
   iat: number;
   exp: number;
-  /** Version du protocole. Absent sur les tokens pré-versionnement. */
+  /** Protocol version. Absent on pre-versioning tokens. */
   v?: number;
 }
 
@@ -65,20 +65,20 @@ function getSecretBytes(): Uint8Array {
 }
 
 function randomNonce(): string {
-  // 128 bits, base64url, 22 chars sans padding.
+  // 128 bits, base64url, 22 chars without padding.
   const buf = new Uint8Array(16);
   crypto.getRandomValues(buf);
   return Buffer.from(buf).toString("base64url");
 }
 
-/** Signe un JWT challenge. Expire dans `ttlSeconds` secondes. */
+/** Signs a challenge JWT. Expires in `ttlSeconds` seconds. */
 export async function issueChallenge(
   payload: ChallengePayload,
   ttlSeconds: number = DEFAULT_TTL_SECONDS,
 ): Promise<{ token: string; expiresAt: Date }> {
   const now = Math.floor(Date.now() / 1000);
   const exp = now + ttlSeconds;
-  // Omet explicitement attemptId du token si absent pour garder la taille minimale.
+  // Explicitly omit attemptId from the token when absent to keep it minimal.
   const tokenPayload: Record<string, unknown> = {
     userId: payload.userId,
     questCode: payload.questCode,
@@ -110,11 +110,11 @@ export async function issueChallenge(
 }
 
 /**
- * Vérifie la signature + expiry + unicité du nonce (via Redis si dispo).
+ * Verifies signature + expiry + nonce uniqueness (via Redis when available).
  *
- * - Sans Redis : la vérif d'unicité est no-op. Risque de replay en dev
- *   mono-instance acceptable, documenté.
- * - Retourne les claims décodés en cas de succès.
+ * - Without Redis: the uniqueness check is a no-op. Replay risk in
+ *   single-instance dev is acceptable, documented.
+ * - Returns the decoded claims on success.
  */
 export async function verifyChallenge(token: string): Promise<ChallengeClaims> {
   const { payload } = await jwtVerify(token, getSecretBytes(), {
@@ -127,8 +127,8 @@ export async function verifyChallenge(token: string): Promise<ChallengeClaims> {
     throw new Error("JWT bitlab : claims incomplètes.");
   }
 
-  // Vérification de version. Les tokens pré-versionnement (v absent) sont
-  // tolérés pendant la fenêtre d'expiration naturelle (1h max).
+  // Version check. Pre-versioning tokens (v absent) are
+  // tolerated during the natural expiration window (1h max).
   if (claims.v !== undefined) {
     if (!Number.isInteger(claims.v) || claims.v < 1) {
       throw new Error("JWT bitlab : version de protocole invalide.");
@@ -143,13 +143,13 @@ export async function verifyChallenge(token: string): Promise<ChallengeClaims> {
   const redis = await getRedis();
   if (redis) {
     const key = `bitlab:nonce:${claims.nonce}`;
-    // SETNX + EXPIRE combinés via SET ... NX EX : atomique, race-safe.
+    // SETNX + EXPIRE combined via SET ... NX EX: atomic, race-safe.
     const result = await redis.set(key, claims.userId, "EX", DEFAULT_TTL_SECONDS, "NX");
     if (result === null) {
       throw new Error("Nonce BitLab déjà consommé (replay bloqué).");
     }
   } else if (isRedisStrict()) {
-    // Fail-closed : en prod, impossible de garantir l'anti-replay sans Redis.
+    // Fail-closed: in prod, anti-replay cannot be guaranteed without Redis.
     log.error({ nonce: claims.nonce }, "redis indisponible en mode strict : refus challenge");
     throw new Error("Service anti-replay indisponible — réessaie dans quelques secondes.");
   } else {
@@ -159,7 +159,7 @@ export async function verifyChallenge(token: string): Promise<ChallengeClaims> {
   return claims;
 }
 
-/** Helper pour les handlers. Retourne une Response 400 formatée en cas d'erreur. */
+/** Helper for handlers. Returns a formatted 400 Response on error. */
 export async function verifyChallengeOrRespond(
   token: string,
 ): Promise<{ ok: true; claims: ChallengeClaims } | { ok: false; response: Response }> {

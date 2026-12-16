@@ -63,7 +63,7 @@ describe("PATCH /api/admin/courses/[id]", () => {
 
   it("409 si slug change collide", async () => {
     authenticateMock.mockResolvedValue(EDITOR);
-    // Premier findUnique = la row existante par id, deuxième = slug collide.
+    // First findUnique = the existing row by id, second = slug collide.
     dbMock.course.findUnique
       .mockResolvedValueOnce(EXISTING)
       .mockResolvedValueOnce({ id: "other", slug: "autre" });

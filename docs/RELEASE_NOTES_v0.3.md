@@ -1,4 +1,4 @@
-# BitQuest v0.3.0 — Release notes
+# BitQuest v0.3.0: Release notes
 
 **Date:** 2026-11-11
 **Branch:** `phase-1-lot-1`
@@ -18,15 +18,15 @@ module. Visible-user-facing behaviour is additive.
 
 ## Highlights
 
-### Database — SQLite → PostgreSQL
+### Database: SQLite → PostgreSQL
 Prisma datasource switched to `postgresql`. Dev stack now runs `postgres:16-alpine`
 in Docker Compose. Versioned migrations live under `prisma/migrations/`.
 Non-interactive flows use `prisma db push --accept-data-loss` + manual migration
 file + `prisma migrate resolve --applied`.
 
 ### Session & CSRF
-- `bq_session` cookie — HttpOnly, SameSite=Lax, Secure in production.
-- `bq_csrf` cookie — readable, HMAC-derived from the session token (no server
+- `bq_session` cookie: HttpOnly, SameSite=Lax, Secure in production.
+- `bq_csrf` cookie, readable, HMAC-derived from the session token (no server
   store, stateless double-submit).
 - Mutations enforce `requireRoleAndCsrf(role)`.
 - Legacy `x-gn-user-id` / `x-gn-token` headers still accepted during migration.
@@ -38,7 +38,7 @@ badges, daily challenges, users (role toggle), plus **hard-delete purge** for
 soft-deleted accounts. Every mutation hits `AdminAuditLog`.
 
 ### BitLab foundation (Phase 3)
-Not a full integration yet — but the groundwork is in:
+Not a full integration yet, but the groundwork is in:
 - `BitLabProof` persists verified on-chain/Lightning proofs per `(user, questCode, kind)`.
 - `MempoolClient` queries `mempool.space` with a `blockstream.info` fallback.
 - `POST /api/bitlab/proof` accepts `kind: TX` or `kind: INVOICE`. TX returns
@@ -55,7 +55,7 @@ See `docs/PHASE_3_BITLAB.md` for the full scope + limitations.
 - `/api/health` returns `{ ok, db, redis, latencyMs }` with degraded status
   past configurable thresholds. Admin status page surfaces it.
 - Sentry via `@sentry/nextjs` on both client and server. No-op if `SENTRY_DSN`
-  is unset — safe to deploy without a Sentry account.
+  is unset, safe to deploy without a Sentry account.
 - pino structured logs with redactions for `password`, `token`,
   `authorization`, and cookie headers.
 
@@ -90,7 +90,7 @@ Admin `POST /api/admin/users/:id/purge` hard-deletes the row. Audited.
 ### Breaking
 - SQLite is no longer supported in dev config.
 - Clients relying on header-only auth must migrate to cookies before the next
-  release — the legacy shim ships but will be removed in v0.4.
+  release, the legacy shim ships but will be removed in v0.4.
 
 ## What's next (v0.4 candidates)
 
@@ -104,4 +104,4 @@ Admin `POST /api/admin/users/:id/purge` hard-deletes the row. Audited.
 ## Credits
 
 Thanks to Diallo for the direction and the sprint cadence. v0.3 includes 40+
-commits since v0.2.1 — see `git log 00cce1e..HEAD` for the full trail.
+commits since v0.2.1, see `git log 00cce1e..HEAD` for the full trail.

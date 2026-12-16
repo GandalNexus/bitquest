@@ -1,22 +1,22 @@
 /**
- * GET /api/admin/content/search — recherche paginée cross-contenu.
+ * GET /api/admin/content/search: paginated cross-content search.
  *
- * Query params :
- *   - type  : "course" | "chapter" | "lesson" | "quest" | "challenge" (requis)
- *   - q     : chaîne (max 100 car.) — recherche ILIKE sur title + fields pertinents
- *   - courseSlug  : limite aux chapters du cours (type=chapter)
- *   - chapterSlug : limite aux lessons du chapter (type=lesson)
- *   - limit : 10 par défaut, max 50
- *   - cursor : id à partir duquel paginer (optional — on utilise skip simple pour simplicité)
- *   - page  : page 1-indexée pour alternative à cursor
+ * Query params:
+ *   - type  : "course" | "chapter" | "lesson" | "quest" | "challenge" (required)
+ *   - q:     string (max 100 chars), ILIKE search on title + relevant fields
+ *   - courseSlug  : restricts to the chapters of the course (type=chapter)
+ *   - chapterSlug : restricts to the lessons of the chapter (type=lesson)
+ *   - limit: 10 by default, max 50
+ *   - cursor: id to paginate from (optional, simple skip used for simplicity)
+ *   - page:  1-indexed page as an alternative to cursor
  *
- * Contrat de réponse :
+ * Response contract:
  *   { items: Array<{ id, title, subtitle?, slug?, code?, parentTitle?, status? }>,
  *     total: number, hasMore: boolean }
  *
- * Note : ILIKE Postgres via Prisma `contains + mode: insensitive`. Pas d'index
- * dédié (ILIKE ≠ full-text) — acceptable jusqu'à ~10K rows. Au-delà, prévoir
- * extension pg_trgm ou passer à Meilisearch/Postgres FTS.
+ * Note: Postgres ILIKE via Prisma `contains + mode: insensitive`. No
+ * dedicated (ILIKE, not full-text): acceptable up to ~10K rows. Beyond, plan
+ * a pg_trgm extension or move to Meilisearch/Postgres FTS.
  */
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/roles";
@@ -29,8 +29,8 @@ function isContentType(v: string): v is ContentType {
 }
 
 export async function GET(req: Request) {
-  // GET search read-only — pas de CSRF nécessaire (opération idempotente).
-  // requireRole suffit : vérifie session + rôle EDITOR+.
+  // GET search read-only: no CSRF needed (idempotent operation).
+  // requireRole is enough: checks session + EDITOR+ role.
   const guard = await requireRole(req, "EDITOR");
   if (!guard.ok) return guard.response;
 

@@ -16,14 +16,14 @@ export const metadata = {
 };
 
 /**
- * Page apprenant pour réclamer une récompense Lightning réelle (P4).
+ * Learner page to claim a real Lightning reward (P4).
  *
- * Deux états :
- *   1. Flag OFF pour ce user → carte informative + waitlist.
- *   2. Flag ON → formulaire invoice + historique des 10 dernières demandes.
+ * Two states:
+ *   1. Flag OFF for this user: info card + waitlist.
+ *   2. Flag ON: invoice form + history of the 10 latest requests.
  *
- * ⚠️ Historique affiché ici ≠ wallet simulé (`/wallet`). Les deux rails
- * restent strictement séparés (manifesto § sim/réel).
+ * The history shown here is NOT the simulated wallet (`/wallet`):
+ * both rails stay strictly separated (manifesto, sim/real section).
  */
 export default async function RewardsPage({
   searchParams,
@@ -40,13 +40,13 @@ export default async function RewardsPage({
   const enabled = await isFeatureEnabled("lightning.rewards", user.id);
 
   const sp = (await searchParams) ?? {};
-  // `?from=<questCode>` : contexte de redirection depuis le flash récompense
-  // d'une quête complétée. Normalise strictement (slug) via helper testé.
+  // `?from=<questCode>`: redirect context from the reward flash of a
+  // completed quest. Strictly normalized (slug) via the tested helper.
   const fromQuestCode = parseQuestCodeHint(sp.from);
 
-  // Page SSR async — Date.now() au moment du request est déterministe
-  // pour cette requête. L'eslint rule « react-hooks/purity » vise les
-  // composants React render, pas les server actions async.
+  // Async SSR page: Date.now() at request time is deterministic for
+  // this request. The eslint rule "react-hooks/purity" targets React
+  // render components, not async server actions.
   // eslint-disable-next-line react-hooks/purity
   const since30d = new Date(Date.now() - THIRTY_DAYS_MS);
   const [history, stats30dRaw, topFailuresRaw] = enabled

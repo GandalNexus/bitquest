@@ -37,14 +37,14 @@ const TYPE_LABELS: Record<MissionType, string> = {
 };
 
 /**
- * Éditeur mission : type + brief + hint + config typé (ou JSON brut).
+ * Mission editor: type + brief + hint + typed config (or raw JSON).
  *
- * - 4 missions typées ont un sous-form structuré : tx_builder, mine_nonce,
+ * - 4 typed missions have a structured sub-form: tx_builder, mine_nonce,
  *   ln_invoice, multisig_sign.
- * - 4 missions sans config renvoient juste un hint (le défi est généré
- *   aléatoirement à chaque session).
- * - Un toggle « JSON avancé » reste disponible pour les clés custom non
- *   prévues par les builders (générateurs UI custom, flags expérimentaux).
+ * - 4 missions without config only return a hint (the challenge is
+ *   generated randomly each session).
+ * - An "advanced JSON" toggle stays available for custom keys not
+ *   covered by the builders (custom UI generators, experimental flags).
  */
 export function MissionEditor({
   code,
@@ -70,7 +70,7 @@ export function MissionEditor({
   const [advancedMode, setAdvancedMode] = useState(false);
   const [configText, setConfigText] = useState(() => JSON.stringify(initial.config, null, 2));
 
-  // Validation JSON pour le mode avancé — silencieux si mode structuré.
+  // JSON validation for advanced mode: silent in structured mode.
   const configError = useMemo<string | null>(() => {
     if (!advancedMode) return null;
     if (configText.trim().length === 0) return null;
@@ -85,21 +85,21 @@ export function MissionEditor({
     }
   }, [configText, advancedMode]);
 
-  // Toggle mode : on resynchronise les deux représentations avant de
-  // basculer, pour ne pas perdre les modifications en cours.
+  // Toggle mode: resync both representations before
+  // switching, so in-progress edits are not lost.
   const toggleAdvanced = () => {
     if (advancedMode) {
-      // Avancé → structuré : on reparse ce qui vient du textarea.
+      // Advanced to structured: reparse what comes from the textarea.
       try {
         const parsed = JSON.parse(configText || "{}");
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
           setConfig(parsed as Record<string, unknown>);
         }
       } catch {
-        // garde le state actuel si parse échoue
+        // keep the current state if parsing fails
       }
     } else {
-      // Structuré → avancé : serialize la config courante.
+      // Structured to advanced: serialize the current config.
       setConfigText(JSON.stringify(config, null, 2));
     }
     setAdvancedMode((v) => !v);

@@ -13,18 +13,18 @@ function getSignSecret(): string | null {
 }
 
 /**
- * Longueurs max des hints envoyés à BitLab. Le but est d'éviter des
- * URLs absurdes (certaines missions ont des `brief` multi-paragraphes
- * dans le seed). BitLab tronque de toute façon à l'affichage.
+ * Max lengths of the hints sent to BitLab. The goal is to avoid absurd
+ * URLs (some missions have multi-paragraph `brief` values in the
+ * seed). BitLab truncates at display time anyway.
  */
 const TITLE_MAX = 120;
 const INSTRUCTIONS_MAX = 300;
 
 /**
- * Extrait un couple (title, instructions) à exposer dans la deep-link
- * pour que BitLab affiche un rappel pédagogique à l'apprenant sans
- * avoir besoin d'un appel API cross-origin vers BitQuest. Ces valeurs
- * ne sont PAS signées par le HMAC : purement cosmétiques, la validation
+ * Extracts a (title, instructions) pair to expose in the deep link so
+ * BitLab can show a pedagogical reminder to the learner without
+ * needing a cross-origin API call to BitQuest. These values are
+ * NOT signed by the HMAC: purely cosmetic, validation happens
  * de preuve reste strictement serveur.
  */
 function extractMissionHints(quest: {
@@ -40,22 +40,22 @@ function extractMissionHints(quest: {
         instructions = cfg.brief.trim().slice(0, INSTRUCTIONS_MAX);
       }
     } catch {
-      // missionConfig corrompu → on ignore silencieusement, les hints
-      // sont facultatifs. L'audit log est géré ailleurs.
+      // corrupted missionConfig: silently ignored, hints are
+      // optional. Audit log is handled elsewhere.
     }
   }
   return { title, instructions };
 }
 
 /**
- * POST /api/bitlab/deep-link — construit l'URL deep-link de BitLab.
+ * POST /api/bitlab/deep-link: builds the BitLab deep-link URL.
  *
- * Si BITLAB_SIGN_SECRET est configuré, l'URL est signée (params `sig`
- * et `ts` ajoutés). Sinon, l'URL est non signée (comportement legacy).
- * Le client peut appeler l'endpoint sans se soucier du secret.
+ * If BITLAB_SIGN_SECRET is configured, the URL is signed (`sig` and
+ * `ts` params added). Otherwise the URL is unsigned (legacy behavior).
+ * The client can call the endpoint without caring about the secret.
  */
 export async function POST(req: Request) {
-  // Rate-limit IP AVANT auth (anti-DoS), ratio × 4 du userId limit.
+  // IP rate-limit BEFORE auth (anti-DoS), 4x the userId limit.
   if (!(await rateLimit(`bitlab-deep-link-ip:${clientIp(req)}`, 120, 60_000))) {
     return jsonWithProtocolVersion({ error: "Trop de requêtes depuis cette IP." }, { status: 429 });
   }
@@ -73,8 +73,8 @@ export async function POST(req: Request) {
   if (!parsed.ok) return parsed.response;
   const { questCode, kind, network, returnTo } = parsed.data;
 
-  // Lookup quête. Doit exister : sinon on refuse de créer une tentative
-  // orpheline (évite les rows pointant vers des quêtes fantômes).
+  // Quest lookup. Must exist, otherwise we refuse to create an orphan
+  // attempt (avoids rows pointing at ghost quests).
   const quest = await db.quest.findUnique({
     where: { code: questCode },
     select: { id: true, title: true, missionConfig: true },
@@ -83,8 +83,8 @@ export async function POST(req: Request) {
     return jsonWithProtocolVersion({ error: "Quête inconnue." }, { status: 404 });
   }
 
-  // Crée la tentative durable AVANT de signer l'URL (survit aux
-  // interruptions navigateur). TTL par défaut 2h — géré par createAttempt.
+  // Create the durable attempt BEFORE signing the URL (survives
+  // browser interruptions). Default TTL 2h, handled by createAttempt.
   const attempt = await createAttempt({
     userId: user.id,
     questId: quest.id,
@@ -117,13 +117,13 @@ export async function POST(req: Request) {
     signed = true;
   }
 
-  // Hints pédagogiques (non signés — purement UX).
+  // Pedagogical hints (unsigned, purely UX).
   const { title, instructions } = extractMissionHints(quest);
   if (title) extra.title = title;
   if (instructions) extra.instructions = instructions;
 
-  // Launch token GandalNexus (LOT 2 — SSO léger). Embarqué dans l'URL,
-  // consommé une seule fois par le serveur BitLab via
+  // GandalNexus launch token (LOT 2, lightweight SSO). Embedded in the URL,
+  // consumed once by the BitLab server via
   // /api/auth/verify-launch-token. TTL 60s (voir launch-token.ts).
   const { token: launchToken } = await issueLaunchToken({
     userId: user.id,

@@ -1,13 +1,13 @@
 /**
- * Générateur IA v2 — workflow-aware, brief-driven.
+ * AI generator v2: workflow-aware, brief-driven.
  *
- * Contrat :
- *   - Entrée : `GenerationBrief` (sujet, audience, objective, concepts,
- *     contraintes, ciblage courseSlug/chapterSlug).
- *   - Sortie : `DraftPayload<T>` validé par Zod.
- *   - System prompt split en blocs stables (cached) : règles plateforme +
- *     taxonomie + arbre cours ciblé. Le brief utilisateur est volatile et
- *     placé en fin de messages.
+ * Contract:
+ *   - Input: `GenerationBrief` (subject, audience, objective, concepts,
+ *     constraints, courseSlug/chapterSlug targeting).
+ *   - Output: `DraftPayload<T>` validated by Zod.
+ *   - System prompt split into stable (cached) blocks: platform rules +
+ *     taxonomy + targeted course tree. The user brief is volatile and
+ *     placed at the end of messages.
  */
 import { z } from "zod";
 import type { Anthropic } from "@anthropic-ai/sdk";
@@ -29,7 +29,7 @@ import {
 import { loadCourseTree, renderCourseTree } from "./course-context";
 
 /* ============================================================
- * Taxonomy context (dédup)
+ * Taxonomy context (dedup)
  * ============================================================ */
 export interface TaxonomyContext {
   QUEST: Array<{ code: string; track: string; order: number; title: string; missionType: string }>;
@@ -39,7 +39,7 @@ export interface TaxonomyContext {
 }
 
 /* ============================================================
- * SYSTEM PROMPTS — plateforme awareness
+ * SYSTEM PROMPTS: plateforme awareness
  * ============================================================ */
 const PLATFORM_RULES = `Tu es rédacteur pédagogique intégré à BitQuest, plateforme open-source d'apprentissage Bitcoin par la pratique.
 
@@ -133,7 +133,7 @@ export async function generateDraft<T extends DraftType>(
   const client = getAnthropicClient();
   const { type, brief, taxonomy } = input;
 
-  // Charge arbre cours si ciblé (modes COURSE_FILL / ENRICH).
+  // Load course tree when targeted (COURSE_FILL / ENRICH modes).
   let courseContext: string | null = null;
   if (brief.courseSlug) {
     const tree = await loadCourseTree(brief.courseSlug);
@@ -145,7 +145,7 @@ export async function generateDraft<T extends DraftType>(
   const userBlock = renderBrief(brief);
   const schema = DRAFT_SCHEMA_BY_TYPE[type];
 
-  // System = règles plateforme (cached) + extras type-specific + taxonomy + cours (cached).
+  // System = platform rules (cached) + type-specific extras + taxonomy + course (cached).
   const systemBlocks: Anthropic.TextBlockParam[] = [
     { type: "text", text: PLATFORM_RULES },
     { type: "text", text: EXTRA_PROMPTS_BY_TYPE[type] },

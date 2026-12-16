@@ -1,26 +1,26 @@
 /**
- * Thin wrapper autour de @sentry/nextjs — Phase Sentry.
+ * Thin wrapper around @sentry/nextjs: Sentry phase.
  *
- * Objectif : exposer une API minuscule et stable pour le code applicatif,
- * et surtout **no-op proprement** quand SENTRY_DSN n'est pas défini
- * (environnement de dev courant, CI sans secrets, tests). Le code métier
- * n'a pas à savoir si Sentry est configuré ou pas.
+ * Goal: expose a tiny, stable API for application code, and above all
+ * **no-op cleanly** when SENTRY_DSN is unset (current dev environment,
+ * CI without secrets, tests). Business code does not need to know
+ * whether Sentry is configured.
  */
 import * as Sentry from "@sentry/nextjs";
 
 export const sentryEnabled = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN ?? process.env.SENTRY_DSN);
 
-/** Capture une exception, no-op si Sentry n'est pas configuré. */
+/** Captures an exception, no-op if Sentry is not configured. */
 export function captureException(err: unknown, context: Record<string, unknown> = {}): void {
   if (!sentryEnabled) return;
   try {
     Sentry.captureException(err, { extra: context });
   } catch {
-    // Silence toute erreur interne de Sentry pour ne jamais casser un code path appelant.
+    // Silence any internal Sentry error so caller code paths never break.
   }
 }
 
-/** Message informatif — utile pour tracer un état sans être une erreur. */
+/** Informative message: useful to trace a state that is not an error. */
 export function captureMessage(message: string, context: Record<string, unknown> = {}): void {
   if (!sentryEnabled) return;
   try {
@@ -31,10 +31,9 @@ export function captureMessage(message: string, context: Record<string, unknown>
 }
 
 /**
- * Signale un événement business anormal (reward FAILED, cron anomalie,
- * verification forgée…). Niveau `warning` : surveiller sans
- * alerter en PagerDuty. Utiliser des `tags` pour grouper dans l'UI
- * Sentry.
+ * Reports an abnormal business event (reward FAILED, cron anomaly,
+ * forged verification…). Level `warning`: monitor without paging
+ * PagerDuty. Use `tags` to group in the Sentry UI.
  */
 export function captureBusinessWarning(
   message: string,

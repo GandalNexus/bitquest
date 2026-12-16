@@ -5,13 +5,13 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale, normalizeLocale } from "./c
 import { translate } from "./dictionaries";
 
 /* ============================================================
- * Provider i18n côté client — persistance par cookie readable.
+ * Client-side i18n provider: persistence via a readable cookie.
  *
- * - useT() retourne une fonction `t(key)` toujours stable (sans
- *   recréation) pour éviter les re-renders inutiles.
- * - setLocale() écrit le cookie ET met à jour l'état local.
- * - Hydratation : la locale initiale est passée depuis le serveur
- *   via `initial`, sinon on tente de lire le cookie côté client.
+ * - useT() returns a stable `t(key)` function (no re-creation) to
+ *   avoid needless re-renders.
+ * - setLocale() writes the cookie AND updates local state.
+ * - Hydration: the initial locale comes from the server via
+ *   `initial`; otherwise we try to read the cookie client-side.
  * ============================================================ */
 
 interface LocaleContextValue {
@@ -21,8 +21,8 @@ interface LocaleContextValue {
 }
 
 /**
- * Remplace les `{var}` par leur valeur. Simple et sûr (pas d'eval).
- * Si `vars` est absent, renvoie le string inchangé.
+ * Replaces `{var}` placeholders with their values. Simple and safe
+ * (no eval). When `vars` is missing, returns the template unchanged.
  */
 function interpolate(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template;
@@ -53,10 +53,10 @@ export function LocaleProvider({
   children: ReactNode;
   initial?: Locale;
 }) {
-  // Résolution unique de la locale initiale : soit la valeur fournie par
-  // le Server Component parent (cas nominal), soit lecture du cookie côté
-  // client, soit DEFAULT_LOCALE. Pas d'useEffect — évite les re-renders
-  // cascadants et le flash de contenu dans la mauvaise langue.
+  // Single resolution of the initial locale: either the value provided by
+  // the parent Server Component (nominal case), a cookie read on the
+  // client side, or DEFAULT_LOCALE. No useEffect: avoids cascading
+  // re-renders and the flash of content in the wrong language.
   const [locale, setLocaleState] = useState<Locale>(() => {
     if (initial) return initial;
     if (typeof document !== "undefined") return readLocaleCookie();
@@ -66,7 +66,7 @@ export function LocaleProvider({
   const setLocale = (next: Locale) => {
     setLocaleState(next);
     if (typeof document !== "undefined") {
-      // 1 an, SameSite=Lax, pas HttpOnly (lisible côté JS)
+      // 1 year, SameSite=Lax, not HttpOnly (readable from JS)
       const maxAge = 60 * 60 * 24 * 365;
       document.cookie = `${LOCALE_COOKIE}=${encodeURIComponent(
         next,
@@ -85,7 +85,7 @@ export function LocaleProvider({
 export function useLocale(): LocaleContextValue {
   const ctx = useContext(LocaleContext);
   if (!ctx) {
-    // Fallback utile : composants rendus hors provider → locale par défaut
+    // Useful fallback: components rendered outside the provider get the default locale
     return {
       locale: DEFAULT_LOCALE,
       t: (key, vars) => interpolate(translate(DEFAULT_LOCALE, key), vars),

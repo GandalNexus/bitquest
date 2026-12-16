@@ -6,21 +6,21 @@ import { logger } from "@/lib/log";
 const log = logger("admin-user-purge");
 
 /**
- * POST /api/admin/users/[id]/purge — hard delete d'un compte soft-deleted.
+ * POST /api/admin/users/[id]/purge: hard delete of a soft-deleted account.
  *
- * - Refuse si la row n'est pas d'abord soft-deleted (deletedAt null) : évite
- *   qu'un admin confond purge et delete, et préserve la trace soft-deleted
- *   dans les flows RGPD habituels.
- * - Refuse l'auto-purge (actor.id === target.id) : un admin ne peut pas se
- *   purger lui-même via cette route — passerait d'abord par /api/me/delete.
+ * - Refuses if the row is not soft-deleted first (deletedAt null): avoids
+ *   an admin confusing purge and delete, and preserves the soft-deleted trace
+ *   in the usual GDPR flows.
+ * - Refuses self-purge (actor.id === target.id): an admin cannot
+ *   purge themselves via this route, they would go through /api/me/delete first.
  * - Cascade inclut : UserQuestProgress, UserBadge, WalletTransaction,
- *   UserEvent, LessonProgress, DailyChallengeCompletion (via les onDelete:
- *   Cascade du schéma).
- * - AdminAuditLog pointant vers la target : actorId=Restrict dans le schéma
- *   mais la row cible est actorId d'audits précédents possibles — on nettoie
- *   explicitement les entries pointant sur la cible avant le delete pour
- *   éviter un conflit onDelete: Restrict.
- * - Audit USER_PURGE conservé (actor différent de target : pas de récursion).
+ *   UserEvent, LessonProgress, DailyChallengeCompletion (via the schema's onDelete:
+ *   Cascade).
+ * - AdminAuditLog pointing at the target: actorId=Restrict in the schema,
+ *   but the target row may be the actorId of previous audits, so we clean
+ *   up explicitly the entries pointing at the target before the delete to
+ *   avoid an onDelete: Restrict conflict.
+ * - USER_PURGE audit kept (actor differs from target: no recursion).
  */
 export async function POST(
   req: Request,
@@ -56,8 +56,8 @@ export async function POST(
     );
   }
 
-  // Nettoyage des AdminAuditLog qui pointent sur la cible (Restrict empêche
-  // le hard delete sinon).
+  // Clean up AdminAuditLog rows pointing at the target (Restrict would block
+  // the hard delete otherwise).
   const orphanAudit = await db.adminAuditLog.deleteMany({
     where: { actorId: target.id },
   });

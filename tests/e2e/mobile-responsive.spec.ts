@@ -3,14 +3,14 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Mobile responsive smoke tests (LOT 74).
  *
- * Vise 3 viewports : iPhone SE (375×667), iPhone 12 Pro (390×844),
- * iPad (768×1024). Vérifie que les pages publiques et /dashboard,
- * /academy rendent sans overflow horizontal cassé.
+ * Targets 3 viewports: iPhone SE (375×667), iPhone 12 Pro (390×844),
+ * iPad (768×1024). Checks that public pages plus /dashboard and
+ * /academy render without broken horizontal overflow.
  *
- * On ne teste pas visuellement (pas de snapshots) — on vérifie que
- * `document.documentElement.scrollWidth <= innerWidth + marge`
- * (pas de scrollbar horizontale permanente qui trahirait un bug
- * de layout).
+ * Not a visual test (no snapshots): we check that
+ * `document.documentElement.scrollWidth <= innerWidth + margin`
+ * (no permanent horizontal scrollbar betraying a layout
+ * bug).
  */
 
 const DEVICES = [
@@ -42,8 +42,8 @@ for (const device of DEVICES) {
       test(`${path} (${label}) pas d'overflow horizontal > 8px`, async ({ page }) => {
         await page.goto(path, { waitUntil: "domcontentloaded" });
         const overflow = await hasHorizontalOverflow(page);
-        // Marge 8px pour tolérer les scrollbars custom et les
-        // rounding errors de CSS. Au-delà = vrai overflow bug.
+        // 8px margin to tolerate custom scrollbars and CSS
+        // rounding errors. Beyond that = real overflow bug.
         expect(
           overflow,
           `overflow sur ${path} @ ${device.width}px = ${overflow}px`,

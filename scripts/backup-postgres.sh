@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 #
-# backup-postgres.sh — Dump Postgres compressé horodaté + rotation.
+# backup-postgres.sh: timestamped compressed Postgres dump + rotation.
 #
-# Usage :
+# Usage:
 #   scripts/backup-postgres.sh              # dump via docker exec bitquest-db
-#   DATABASE_URL=... scripts/backup-postgres.sh  # dump via psql côté host
-#   RETENTION=14 scripts/backup-postgres.sh # garder 14 derniers backups (default 7)
+#   DATABASE_URL=... scripts/backup-postgres.sh  # dump via psql on the host
+#   RETENTION=14 scripts/backup-postgres.sh # keep the last 14 dumps (default 7)
 #
-# Conventions :
-#   - Dump au format custom (pg_dump -Fc), compatible pg_restore.
-#   - Fichier produit : backups/bitquest-<timestamp>.dump.gz
-#   - Rotation sur `RETENTION` (default 7) — supprime les plus anciens.
+# Conventions:
+#   - Custom-format dump (pg_dump -Fc), compatible with pg_restore.
+#   - Produced file: backups/bitquest-<timestamp>.dump.gz
+#   - Rotation on `RETENTION` (default 7): removes the oldest dumps.
 #
-# Prérequis :
-#   - Soit le container docker `bitquest-db` tourne (default).
-#   - Soit `pg_dump` est installé côté host et `DATABASE_URL` pointe vers la DB.
+# Prerequisites:
+#   - Either the docker container `bitquest-db` is running (default).
+#   - Or `pg_dump` is installed on the host and `DATABASE_URL` points to the DB.
 
 set -euo pipefail
 
@@ -45,7 +45,7 @@ fi
 SIZE="$(du -h "${BACKUP_FILE}" | cut -f1)"
 echo "✅ Backup : ${BACKUP_FILE} (${SIZE})"
 
-# Rotation : garder les N backups les plus récents.
+# Rotation: keep the N most recent backups.
 if [[ "${RETENTION}" -gt 0 ]]; then
   ALL="$(ls -1t "${BACKUP_DIR}"/bitquest-*.dump.gz 2>/dev/null || true)"
   COUNT="$(printf '%s\n' "${ALL}" | grep -c . || true)"

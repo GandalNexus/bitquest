@@ -1,14 +1,14 @@
 import { cn } from "@/lib/utils";
 
-/* ============ Identité BitQuest ============
- * Charte graphique — Édition 2026
- * - L'Orbite : planète pleine (#F7931A), anneau incliné à 24°, satellite.
- *   L'anneau hérite de la couleur du texte (currentColor) : encre sur fond
- *   clair, blanc sur fond sombre — conformément à la charte.
- * - Le wordmark : « BIT » en Orange Bitcoin, « QUEST » en encre/blanc,
- *   composé en Orbitron (font-display).
- * - Dans l'app, le lockup se réduit au logo + une bulle « Quest »
- *   (même pattern que la bulle « Lab » de BitLab).
+/* ============ BitQuest identity ============
+ * Design chart, 2026 edition
+ * - The Orbite: full planet (#F7931A), ring tilted at 24 degrees, satellite.
+ *   The ring inherits the text color (currentColor): ink on light
+ *   backgrounds, white on dark ones, per the chart.
+ * - The wordmark: "BIT" in Bitcoin Orange, "QUEST" in ink/white,
+ *   set in Orbitron (font-display).
+ * - In the app, the lockup reduces to logo + a "Quest" bubble
+ *   (same pattern as BitLab's "Lab" bubble).
  */
 
 export function OrbiteMark({ className }: { className?: string }) {
@@ -50,7 +50,7 @@ export function BitQuestWordmark({ className }: { className?: string }) {
   );
 }
 
-/* Bulle « Quest » — même pattern que la bulle « Lab » de BitLab */
+/* "Quest" bubble: same pattern as BitLab's "Lab" bubble */
 export function QuestBubble({ className }: { className?: string }) {
   return (
     <span

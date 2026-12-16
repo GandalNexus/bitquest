@@ -1,4 +1,4 @@
-# FEATURES INVENTORY — GandalNexus (BitQuest + BitLab)
+# FEATURES INVENTORY: GandalNexus (BitQuest + BitLab)
 
 > Audit snapshot **2026-11-15 · BATCH 14 → 33**. To be reconciled with the code
 > via the tests before any "DONE" claim. Statuses:
@@ -33,9 +33,9 @@
 | Public academy UI (`/academy`, `/academy/[courseSlug]`) | DONE | `src/app/(app)/academy/*` | |
 | Admin CRUD Course / Chapter / Lesson | DONE | `src/app/(admin)/admin/{courses,chapters,lessons}/*` | MDX editor (`@mdxeditor/editor`). |
 | Admin CRUD Quest / Challenge / Badge / TeamMember / User-role | DONE (BATCH 13) | `src/app/(admin)/admin/*` | Search + pagination on Users and Quests. |
-| Universal admin CRUD search | PARTIAL | — | Courses / Chapters / Lessons / Badges / Challenges / TeamMembers without search. |
+| Universal admin CRUD search | PARTIAL | n/a | Courses / Chapters / Lessons / Badges / Challenges / TeamMembers without search. |
 | Studio portal (EDITOR) | DONE (BATCH 11 T2) | `src/app/(studio)/*` | Re-export of admin pages. |
-| Per-chapter gate (mandatory quest to unlock) | TODO | — | `ChapterQuest` is not a required prerequisite. |
+| Per-chapter gate (mandatory quest to unlock) | TODO | n/a | `ChapterQuest` is not a required prerequisite. |
 
 ### BitLab proof flow
 
@@ -64,7 +64,7 @@
 | Learner UI `/rewards` + redeem form | DONE | `src/app/(app)/rewards/*` | Error codes mapped to FR. |
 | Admin `/admin/lightning-rewards` (list + filters + pagination) | DONE | `src/app/(admin)/admin/lightning-rewards/*` | |
 | Strict sim / real isolation (tests) | DONE | `rewards.test.ts` | Verifies no writes to `User.sats`, `WalletTransaction`, `UserEvent`. |
-| Auto-trigger on quest completion | TODO | — | V1: manual redemption only. |
+| Auto-trigger on quest completion | TODO | n/a | V1: manual redemption only. |
 
 ### Attestations & certificates (BATCH 25-30)
 
@@ -74,7 +74,7 @@
 | API GET `/api/me/attestations` | DONE | `src/app/api/me/attestations/route.ts` + tests | Strict user scope, enriched targetTitle. |
 | Learner page `/attestations` | DONE | `src/app/(app)/attestations/page.tsx` | Nav item BATCH 32. |
 | Dashboard tile "My attestations" | DONE | `src/components/bitquest/dashboard.tsx` | Hidden if count=0. |
-| HMAC-signed Certificate export | DONE | `src/lib/certificates/sign.ts`, `src/app/api/me/attestations/[id]/certificate/route.ts` | PBKDF2 not required — HMAC-SHA256. V2 Schnorr for NIP Nostr. |
+| HMAC-signed Certificate export | DONE | `src/lib/certificates/sign.ts`, `src/app/api/me/attestations/[id]/certificate/route.ts` | PBKDF2 not required, HMAC-SHA256. V2 Schnorr for NIP Nostr. |
 | Public route `/api/certificates/verify` | DONE | `src/app/api/certificates/verify/route.ts` | Rate-limit IP 60/60s. |
 | Public page `/verify` | DONE | `src/app/verify/page.tsx` | Share link copy from `/attestations`. |
 
@@ -91,7 +91,7 @@
 | Next.js 15 instrumentation | DONE | `instrumentation.ts` | Replaces the 3 legacy `sentry.*.config.ts`. |
 | A11y focus-visible + skip-link | DONE (BATCH 13) | `src/app/globals.css` + `layout.tsx` | |
 | i18n FR (410) / EN (410) | DONE | `src/i18n/messages/{fr,en}.json` | |
-| i18n Wolof (**412 keys = 100%** — BATCH 59-69) | DONE | `src/i18n/messages/wo.json` | FR fallback available via `dictionaries.ts:translate()`. Literary quality = out of scope for v1. |
+| i18n Wolof (**412 keys = 100%**, BATCH 59-69) | DONE | `src/i18n/messages/wo.json` | FR fallback available via `dictionaries.ts:translate()`. Literary quality = out of scope for v1. |
 | Admin analytics (completion %, friction) | DONE (BATCH 13) | `src/app/(admin)/admin/page.tsx` | Live Prisma `groupBy`. |
 | Playwright E2E (6 scenarios) | PARTIAL | `tests/e2e/*.spec.ts` | Smoke only. No mission flow. |
 | Unit tests (vitest) | DONE | 812+ tests | Coverage CSRF, Zod, logger frozen. |
@@ -106,7 +106,7 @@
 | BIP39 generation (12/24 words) + HD BIP32 | DONE | `src/lib/wallet/keys.ts` | `@scure/bip39` + `@scure/bip32`. |
 | P2PKH / P2WPKH / P2TR derivation | DONE | `src/lib/wallet/keys.ts` | `@scure/btc-signer`. |
 | IndexedDB persistence (idb-keyval) | DONE | `src/lib/wallet/store.ts` | Store `bitlab-lab-state-v1`. |
-| Encrypted keys at-rest | TODO | — | Mnemonic/WIF in plaintext in IndexedDB. |
+| Encrypted keys at-rest | TODO | n/a | Mnemonic/WIF in plaintext in IndexedDB. |
 
 ### Bitcoin transactions
 

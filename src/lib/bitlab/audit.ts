@@ -4,12 +4,12 @@ import { logger } from "@/lib/log";
 const log = logger("bitlab-audit");
 
 /**
- * Journal d'audit des tentatives /api/bitlab/proof.
+ * Audit log of /api/bitlab/proof attempts.
  *
- * Chaque appel au handler produit exactement une entrée (succès ou refus).
- * Les écritures sont fire-and-forget : si la base échoue (ex. table pas
- * encore migrée), on logge un warn et on continue — pas question de
- * casser le flux utilisateur à cause d'un audit.
+ * Each handler call produces exactly one entry (success or refusal).
+ * Writes are fire-and-forget: if the database fails (e.g. table not
+ * migrated yet), we log a warn and continue: never
+ * break the user flow over an audit entry.
  */
 
 export type ProofOutcome =
@@ -22,9 +22,9 @@ export type ProofOutcome =
   | "BAD_REQUEST"
   | "RATE_LIMITED"
   /**
-   * Tentative de double consommation d'une preuve déjà `consumed: true`.
-   * Émis depuis `/api/quests/[code]/progress` lorsqu'un `mission_submit`
-   * est répété alors que les récompenses ont déjà été attribuées.
+   * Attempted double consumption of a proof already `consumed: true`.
+   * Emitted from `/api/quests/[code]/progress` when a `mission_submit`
+   * is repeated while rewards were already granted.
    */
   | "DUPLICATE";
 
@@ -65,9 +65,9 @@ export async function recordProofAttempt(input: RecordProofAttemptInput): Promis
 }
 
 /**
- * Version synchrone fire-and-forget : utilisée dans les handlers HTTP
- * pour ne pas bloquer la réponse sur l'écriture d'audit. L'erreur
- * éventuelle est loggée via recordProofAttempt (déjà capturée là).
+ * Synchronous fire-and-forget version: used in HTTP handlers
+ * to avoid blocking the response on the audit write. Any error
+ * is logged via recordProofAttempt (already captured there).
  */
 export function fireProofAttempt(input: RecordProofAttemptInput): void {
   void recordProofAttempt(input);

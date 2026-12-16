@@ -5,16 +5,16 @@ import { corsHeaders, preflight } from "@/lib/auth/cors";
 import { db } from "@/lib/db";
 
 /**
- * GET /api/bitlab/me/attempts — endpoint cross-origin pour BitLab.
+ * GET /api/bitlab/me/attempts: cross-origin endpoint for BitLab.
  *
- * Diffère de /api/me/bitlab-attempts :
- *   - Auth par Bearer `session_token` (émis au verify-launch-token),
- *     PAS par cookie/session BitQuest (impossible cross-origin).
- *   - CORS ouvert sur BITLAB_ALLOWED_ORIGINS (ou `*` en dev).
- *   - Strict read-only : aucune mutation ne doit transiter par ce token.
+ * Differs from /api/me/bitlab-attempts:
+ *   - Auth via Bearer `session_token` (issued at verify-launch-token),
+ *     NOT via BitQuest cookie/session (impossible cross-origin).
+ *   - CORS open on BITLAB_ALLOWED_ORIGINS (or `*` in dev).
+ *   - Strictly read-only: no mutation may go through this token.
  *
- * Même shape de réponse que /api/me/bitlab-attempts pour faciliter la
- * réutilisation côté client BitLab.
+ * Same response shape as /api/me/bitlab-attempts to ease reuse on
+ * the BitLab client side.
  */
 
 const METHODS = ["GET", "OPTIONS"];

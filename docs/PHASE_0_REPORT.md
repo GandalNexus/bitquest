@@ -1,9 +1,9 @@
-# PHASE_0 Report — BitQuest Technical Hygiene
+# PHASE_0 Report: BitQuest Technical Hygiene
 
 **Date**: 2026-11-09
 **Branch**: `phase-0-docker-setup`
 **Execution environment**: Docker container `bitquest-dev` (Node 20 bookworm-slim)
-**SQLite database**: `db/custom.db` — **INTACT** (SHA-256 `4e3ac78e…` identical start to finish)
+**SQLite database**: `db/custom.db`, **INTACT** (SHA-256 `4e3ac78e…` identical start to finish)
 
 ---
 
@@ -73,13 +73,13 @@ PHASE_0 technical hygiene is **complete** with the following results:
 Workflow `.github/workflows/ci.yml` redone keeping the same spirit:
 
 - Node 18 → **Node 20**.
-- Global variable `DATABASE_URL=file:./db/custom.db` (consistent with the SQLite schema — before: misleading `postgresql://test:test@...`).
+- Global variable `DATABASE_URL=file:./db/custom.db` (consistent with the SQLite schema, before: misleading `postgresql://test:test@...`).
 - `NEXT_TELEMETRY_DISABLED=1`.
 - 4 jobs:
-  - `lint` (oxlint + eslint) — blocking.
-  - `typecheck` (`npm run typecheck`) — blocking.
-  - `test` (`npm test`) — blocking, depends on lint + typecheck.
-  - `build` (`npm run build`) — **non-blocking** (`continue-on-error: true`), due to a pre-existing issue (see §4).
+  - `lint` (oxlint + eslint), blocking.
+  - `typecheck` (`npm run typecheck`), blocking.
+  - `test` (`npm test`), blocking, depends on lint + typecheck.
+  - `build` (`npm run build`), **non-blocking** (`continue-on-error: true`), due to a pre-existing issue (see §4).
 - Each job now includes `npx prisma generate` before the steps.
 
 ### 2.6 shadcn/ui component cleanup
@@ -101,7 +101,7 @@ The associated npm dependencies (unused `@radix-ui/*`, `cmdk`, `embla-carousel-r
 
 ### 2.7 Root error boundary
 
-`src/app/global-error.tsx` created — minimal Client Component (no context hooks, no providers). Attempt to fix the pre-existing build issue (see §4). The file remains useful even if the main fix will come in Phase 1.
+`src/app/global-error.tsx` created, minimal Client Component (no context hooks, no providers). Attempt to fix the pre-existing build issue (see §4). The file remains useful even if the main fix will come in Phase 1.
 
 ### 2.8 README
 
@@ -126,14 +126,14 @@ The 4 Docker files (already committed in `34b994b`) made it possible to run all 
 
 ### Modified
 ```
-.github/workflows/ci.yml     — CI Node 20, 4 jobs
-.gitignore                    — tightened test/prompt rules
-README.md                     — actual stack, sats warning, Docker
-next.config.ts                — removed ignoreBuildErrors
-package-lock.json             — regenerated (vitest+happy-dom, -z-ai)
-package.json                  — rename, scripts, deps
-prisma/schema.prisma          — removed quest2 field
-vitest.config.ts              — paths fixed
+.github/workflows/ci.yml    : CI Node 20, 4 jobs
+.gitignore                   , tightened test/prompt rules
+README.md                    , actual stack, sats warning, Docker
+next.config.ts               , removed ignoreBuildErrors
+package-lock.json            , regenerated (vitest+happy-dom, -z-ai)
+package.json                 , rename, scripts, deps
+prisma/schema.prisma         , removed quest2 field
+vitest.config.ts             , paths fixed
 ```
 
 ### Deleted (37 files)
@@ -154,7 +154,7 @@ docs/PHASE_0_REPORT.md                       (this file)
 
 ## 4. Unresolved Issues
 
-### 4.1 Next.js build — pre-existing issue
+### 4.1 Next.js build: pre-existing issue
 
 ```
 Error occurred prerendering page "/_global-error".
@@ -167,7 +167,7 @@ TypeError: Cannot read properties of null (reading 'useContext')
 - **Immediate impact**: zero in development (`npm run dev` works). Impact on production deployment.
 - **PHASE_0 decision**: CI keeps the `build` job in `continue-on-error: true` with an explicit comment. To address in Phase 1.
 
-### 4.2 npm vulnerabilities — not fixed
+### 4.2 npm vulnerabilities: not fixed
 
 17 vulnerabilities (12 moderate, 5 high, 0 critical) detected by `npm audit`. All fixes require a breaking change:
 
@@ -254,7 +254,7 @@ Identical to the initial SHA-256 at the start of PHASE_0.
 
 ## 7. Recommendations for Next Steps
 
-### 7.1 Phase 1 — to start
+### 7.1 Phase 1: to start
 
 In priority order:
 
@@ -269,7 +269,7 @@ In priority order:
 6. **Additional tests** on `missions.ts` (8 types), key API routes (`/api/quests/[code]/progress`).
 7. **npm vulnerability fixes**: assess breaking changes of `sharp@0.35.5` and `@mdxeditor/editor@4.5.0` (the latter not yet used by the code).
 
-### 7.2 Deps cleanup (deferred — to do in Phase 1)
+### 7.2 Deps cleanup (deferred: to do in Phase 1)
 
 A `depcheck` pass will help remove deps that became useless after removing the 36 shadcn components:
 

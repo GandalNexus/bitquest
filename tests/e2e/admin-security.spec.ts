@@ -1,22 +1,22 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * E2E admin flows — gates & cron (LOT 55).
+ * E2E admin flows: gates & cron (LOT 55).
  *
- * Vérifie que :
- *   - Routes admin exigent auth + role (401 anon, 403 role insuffisant).
- *   - /api/cron/purge-expired-attempts refuse sans CRON_SECRET.
- *   - Headers X-Protocol-Version présents même sur les refus.
+ * Verifies that:
+ *   - Admin routes require auth + role (401 anon, 403 insufficient role).
+ *   - /api/cron/purge-expired-attempts refuses without CRON_SECRET.
+ *   - X-Protocol-Version headers present even on rejections.
  *
- * On ne crée pas de session admin (pas de seed admin@bitquest.local
- * actuellement), on se concentre sur les paths rejet qui prouvent
- * les guards.
+ * We do not create an admin session (no admin@bitquest.local seed
+ * at the moment); we focus on the rejection paths that prove
+ * the guards.
  */
 
 test("cron purge refuse sans CRON_SECRET (503 ou 401)", async ({ request }) => {
   const res = await request.post("/api/cron/purge-expired-attempts");
-  // 503 si CRON_SECRET non configuré en env, 401 si configuré mais
-  // header absent (cas prod vs cas dev).
+  // 503 if CRON_SECRET is not configured in env, 401 if configured but
+  // header missing (prod case vs dev case).
   expect([503, 401].includes(res.status())).toBe(true);
 });
 
@@ -24,8 +24,8 @@ test("cron purge refuse secret incorrect (401)", async ({ request }) => {
   const res = await request.post("/api/cron/purge-expired-attempts", {
     headers: { "x-cron-secret": "wrong".repeat(10) },
   });
-  // 503 si CRON_SECRET absent (helper toujours fermé), 401 si
-  // présent mais mismatch.
+  // 503 if CRON_SECRET absent (helper always closed), 401 if
+  // present but mismatched.
   expect([503, 401].includes(res.status())).toBe(true);
 });
 
@@ -63,8 +63,8 @@ test("PATCH /api/admin/feature-flags/[key] EDITOR (pas ADMIN) → 403", async ({
       data: { enabled: true },
     },
   );
-  // 403 car editor n'a pas le rôle ADMIN requis pour feature flags
-  // (LOT 24 : guard requireRoleAndCsrf("ADMIN") strict).
+  // 403 because editor lacks the ADMIN role required for feature flags
+  // (LOT 24: strict requireRoleAndCsrf("ADMIN") guard).
   expect(res.status()).toBe(403);
 });
 
@@ -89,8 +89,8 @@ test("POST /api/admin/chapters/<id>/quests EDITOR autorisé (404 si chapter n'ex
       data: { questCode: "genesis", order: 1 },
     },
   );
-  // LOT 23 : EDITOR peut gérer ChapterQuest. Chapter inexistant → 404
-  // (pas 401/403 → prouve que le guard a laissé passer EDITOR).
+  // LOT 23: EDITOR can manage ChapterQuest. Non-existent chapter → 404
+  // (not 401/403 → proves the guard let EDITOR through).
   expect(res.status()).toBe(404);
 });
 
@@ -121,9 +121,9 @@ test("/admin/* EDITOR login → écran deny ADMIN-only (status < 400)", async ({
   });
   expect(login.status()).toBe(200);
 
-  // EDITOR peut accéder au layout admin (LOT 5 gate EDITOR) mais
-  // les pages ADMIN-only renvoient leur écran de refus via
-  // requireAdminOrDenied() — rendu 200 avec UI « Access denied ».
+  // EDITOR can access the admin layout (LOT 5 EDITOR gate) but
+  // ADMIN-only pages return their deny screen via
+  // requireAdminOrDenied(): 200 render with "Access denied" UI.
   for (const path of [
     "/admin/attestations",
     "/admin/certificates",

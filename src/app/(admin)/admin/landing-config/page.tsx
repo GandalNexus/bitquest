@@ -50,7 +50,7 @@ export default async function AdminLandingConfigPage() {
           </CardTitle>
           <CardDescription>
             Toutes les URL doivent commencer par <code className="font-mono">http://</code> ou{" "}
-            <code className="font-mono">https://</code>. La landing retombe sur ses defaults codés en dur si
+PLACEHOLDER_LANDING
             l&apos;API est injoignable.
           </CardDescription>
         </CardHeader>

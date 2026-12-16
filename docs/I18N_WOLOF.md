@@ -1,4 +1,4 @@
-# i18n contribution — Wolof
+# i18n contribution: Wolof
 
 BitQuest supports three languages: **French** (primary target
 audience, default locale), **English** and **Wolof**. The Wolof file
@@ -14,7 +14,7 @@ This document explains how to contribute translations.
 Ideally a **native Wolof speaker** with:
 - strong written proficiency (CLAD/CNC standardized orthography),
 - some notions of tech culture (Bitcoin / Lightning useful but not
-  required — some terms can stay in French if the Wolof equivalent
+  required, some terms can stay in French if the Wolof equivalent
   is not natural).
 
 You don't need to be a developer: the file is a simple JSON, editable
@@ -24,7 +24,7 @@ with any text editor.
 
 1. **Fork + clone** the repo.
 2. Open `src/i18n/messages/wo.json`. The file already contains part
-   of the keys — feel free to refine these translations or to fill
+   of the keys, feel free to refine these translations or to fill
    them out.
 3. To add/refine a translation, check the equivalent key in
    `src/i18n/messages/fr.json`: it serves as the reference. The EN

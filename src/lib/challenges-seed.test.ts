@@ -17,7 +17,7 @@ describe("offsetIsoDay", () => {
 
   it("franchit les fins de mois", () => {
     expect(offsetIsoDay("2026-01-31", 1)).toBe("2026-02-01");
-    expect(offsetIsoDay("2024-02-28", 1)).toBe("2024-02-29"); // année bissextile
+    expect(offsetIsoDay("2024-02-28", 1)).toBe("2024-02-29"); // leap year
   });
 
   it("franchit les fins d'année", () => {

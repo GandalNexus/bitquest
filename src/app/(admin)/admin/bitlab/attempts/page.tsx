@@ -63,9 +63,9 @@ export default async function AdminBitlabAttemptsPage({
     ...(questCode ? { questCode } : {}),
   };
 
-  // Stats rolling 24h — agrégation côté DB. new Date() au lieu de
-  // Date.now() pour contenter react-hooks/purity (ce composant est async
-  // server-side, mais le lint applique la règle au body de fonction).
+  // Rolling 24h stats: aggregation in the DB. new Date() instead of
+  // Date.now() to satisfy react-hooks/purity (this component is async
+  // server-side, but lint applies the rule to function bodies).
   const now = new Date();
   const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const [entries, totalCount, byOutcome24h, allKnownQuests] = await Promise.all([
@@ -89,7 +89,7 @@ export default async function AdminBitlabAttemptsPage({
     }),
   ]);
 
-  // Enrichit avec pseudo utilisateur (jointure côté app, on a pas de FK)
+  // Enrich with the user pseudo (app-side join, there is no FK)
   const userIds = Array.from(new Set(entries.map((e) => e.userId)));
   const users =
     userIds.length > 0
@@ -131,8 +131,8 @@ export default async function AdminBitlabAttemptsPage({
           <Link
             href={buildExportHref(outcome, questCode)}
             prefetch={false}
-            // Reload={false} laisse Next gérer la navigation vers la route ; l'en-tête
-            // Content-Disposition déclenche le téléchargement côté navigateur.
+            // Reload={false} lets Next handle navigation to the route; the
+            // Content-Disposition header triggers the browser download.
           >
             <Download className="h-4 w-4" aria-hidden />
             Exporter CSV

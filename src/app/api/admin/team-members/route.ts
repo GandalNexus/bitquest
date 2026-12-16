@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminTeamMemberCreateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** POST /api/admin/team-members — crée un membre de l'équipe (ADMIN). */
+/** POST /api/admin/team-members: creates a team member (ADMIN). */
 export async function POST(req: Request) {
   const guard = await requireRoleAndCsrf(req, "ADMIN");
   if (!guard.ok) return guard.response;

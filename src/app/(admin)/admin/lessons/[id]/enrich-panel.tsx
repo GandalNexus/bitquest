@@ -11,11 +11,11 @@ import { PendingButton } from "@/components/ui/pending-button";
 import { useToast } from "@/hooks/use-toast";
 
 /**
- * Panel "Enrichir avec l'IA" sur /admin/lessons/[id].
+ * "Enrich with AI" panel on /admin/lessons/[id].
  *
- * Génère un contenu annexe (quête ou défi) contextualisé à la leçon.
- * Les quêtes sont auto-linkées au chapitre parent via `_bitquestMeta`
- * injecté par l'endpoint related. Les contenus arrivent en review.
+ * Generates lesson-related content (quest or challenge).
+ * Quests are auto-linked to the parent chapter via `_bitquestMeta`
+ * injected by the related endpoint. Content goes through review.
  */
 export function LessonEnrichPanel({
   lessonId,

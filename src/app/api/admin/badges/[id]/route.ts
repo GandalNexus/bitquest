@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminBadgeUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/badges/[id] — met à jour un badge (ADMIN). Code immuable. */
+/** PATCH /api/admin/badges/[id]: updates a badge (ADMIN). Immutable code. */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -46,10 +46,10 @@ export async function PATCH(
 /**
  * DELETE /api/admin/badges/[id]
  *
- * Supprime un badge. Si des utilisateurs l'ont déjà obtenu, le schéma Prisma
- * cascade sur UserBadge (les lignes sont effacées). On refuse par défaut et
- * on exige un paramètre `?force=true` pour prévenir une perte d'historique
- * accidentelle côté apprenants.
+ * Deletes a badge. If users already earned it, the Prisma schema
+ * cascades onto UserBadge (rows are erased). We refuse by default and
+ * require a `?force=true` parameter to prevent accidental history
+ * loss on the learner side.
  */
 export async function DELETE(
   req: Request,

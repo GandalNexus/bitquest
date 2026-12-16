@@ -2,8 +2,8 @@ import { ContentLink as Link } from "@/components/admin/content-link";
 import { ChevronRight, Home } from "lucide-react";
 
 /**
- * Breadcrumbs pour les pages admin de contenu pédagogique.
- * Aide à naviguer Cours → Chapitre → Leçon en un clic.
+ * Breadcrumbs for the pedagogical content admin pages.
+ * Helps navigate Course, Chapter, Lesson in one click.
  */
 export interface BreadcrumbItem {
   label: string;

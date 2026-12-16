@@ -5,18 +5,18 @@ import {
 } from "@/lib/certificates/schnorr";
 
 /**
- * GET /api/nostr-json — accessible publiquement via le rewrite
+ * GET /api/nostr-json: publicly reachable via the rewrite
  * `/.well-known/nostr.json` (voir next.config.ts).
  *
- * Variante NIP-11 pour BitQuest : expose la pubkey Schnorr qui signe
- * les Certificates v2. Permet à n'importe quel client Nostr ou
- * portfolio de vérifier offline une attestation BitQuest.
+ * NIP-11 variant for BitQuest: exposes the Schnorr pubkey that signs
+ * the Certificates v2. Lets any Nostr client or
+ * portfolio verify a BitQuest attestation offline.
  *
- * Champs standards NIP-11 présents (name, description, pubkey,
+ * Standard NIP-11 fields present (name, description, pubkey,
  * contact, supported_nips, software, version) + extension
- * `bitquest` avec les endpoints de l'écosystème.
+ * `bitquest` with the ecosystem endpoints.
  *
- * Public, read-only, zéro secret. La pubkey est publiable par design.
+ * Public, read-only, zero secrets. The pubkey is public by design.
  */
 export function GET(): Response {
   const schnorrEnabled = hasInstanceSchnorrKey();

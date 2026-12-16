@@ -5,18 +5,18 @@ import type { Network } from "./mempool";
 const log = logger("lightning");
 
 /* ============================================================
- * LightningClient — Phase 3 (CHANNEL lookup).
+ * LightningClient: Phase 3 (CHANNEL lookup).
  *
- * Client minimal pour mempool.space /api/v1/lightning/channels/{id}.
+ * Minimal client for mempool.space /api/v1/lightning/channels/{id}.
  *
- * Portée : récupérer métadonnées publiques d'un channel Lightning
- * (capacité, statut, pubkeys des 2 nodes) pour vérifier la preuve
- * d'une mission BITLAB_PROOF kind=CHANNEL.
+ * Scope: fetch public metadata of a Lightning channel
+ * (capacity, status, pubkeys of both nodes) to verify the proof
+ * of a BITLAB_PROOF mission, kind=CHANNEL.
  *
- * Limitation documentée : mempool.space n'indexe que mainnet pour
- * Lightning. Les réseaux testnet4/signet/regtest ne disposent pas
- * d'explorateur public fiable — un futur LND REST client pourra
- * couvrir ces cas (ouverture + vérif via node propre).
+ * Documented limitation: mempool.space only indexes mainnet for
+ * Lightning. The testnet4/signet/regtest networks have no
+ * reliable public explorer; a future LND REST client could
+ * cover those cases (opening + verification via their own node).
  * ============================================================ */
 
 export interface ChannelInfo {
@@ -30,7 +30,7 @@ export interface ChannelInfo {
   nodeRightPub: string | null;
 }
 
-/** Short channel ID (`<block>x<tx>x<vout>`) ou channel ID numérique. */
+/** Short channel ID (`<block>x<tx>x<vout>`) or numeric channel ID. */
 export function isValidChannelIdentifier(value: string): boolean {
   const trimmed = value.trim();
   if (/^\d+x\d+x\d+$/.test(trimmed)) return true;
@@ -68,8 +68,8 @@ interface MempoolChannelRaw {
 }
 
 /**
- * Lookup d'un channel Lightning via mempool.space.
- * Retourne null si introuvable (404) ou si l'explorateur est en erreur.
+ * Looks up a Lightning channel via mempool.space.
+ * Returns null if not found (404) or if the explorer errors out.
  */
 export async function getChannel(identifier: string): Promise<ChannelInfo | null> {
   const id = identifier.trim();
@@ -101,11 +101,11 @@ export async function getChannel(identifier: string): Promise<ChannelInfo | null
 }
 
 /**
- * Dispatcher de lookup Lightning :
- *   - testnet4 / signet / regtest : LND REST si LND_REST_URL+LND_MACAROON_HEX
- *     sont définis. Si LND n'est pas configuré, la vérif n'est pas possible
- *     et la fonction retourne null (le handler route répondra 501).
- *   - sinon : fallback mempool.space (mainnet-only, bon pour démo).
+ * Lightning lookup dispatcher:
+ *   - testnet4 / signet / regtest: LND REST if LND_REST_URL+LND_MACAROON_HEX
+ *     are set. If LND is not configured, verification is not possible
+ *     and the function returns null (the route handler will answer 501).
+ *   - otherwise: mempool.space fallback (mainnet-only, fine for demo).
  */
 export async function resolveChannel(
   network: Network,

@@ -4,26 +4,26 @@ import wo from "./messages/wo.json";
 import { DEFAULT_LOCALE, type Locale } from "./config";
 
 /**
- * Dictionnaires statiques : résolution O(1) côté client ET côté serveur,
- * sans fetch ni async. Les fichiers sont bundlés ensemble ; le code-split
- * viendra si les dicos grossissent au-delà de ~50 KB chacun.
+ * Static dictionaries: O(1) resolution on both client and server,
+ * no fetch, no async. Files are bundled together; code-splitting can
+ * come later if the dictionaries grow past ~50 KB each.
  *
- * `wo.json` est volontairement incomplet (squelette à remplir par un
- * contributeur locuteur) ; les clés absentes tombent en fallback FR via
- * `translate()`. Voir docs/I18N_WOLOF.md.
+ * `wo.json` is intentionally incomplete (skeleton to be filled by a
+ * native-speaker contributor); missing keys fall back to FR via
+ * `translate()`. See docs/I18N_WOLOF.md.
  */
 const DICTIONARIES: Record<Locale, Record<string, string>> = { fr, en, wo };
 
-/** Dictionnaire pour une locale. */
+/** Dictionary for a locale. */
 export function dictionary(locale: Locale): Record<string, string> {
   return DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE];
 }
 
 /**
- * Traduction d'une clé avec fallback sur la locale par défaut puis sur
- * la clé elle-même. Une valeur vide "" dans un dictionnaire est aussi
- * traitée comme absente pour permettre à un locuteur de pousser un
- * fichier partiel avec les clés vides sans modifier la liste.
+ * Translate a key with fallback to the default locale, then to the
+ * key itself. An empty "" value in a dictionary is treated as missing
+ * too, so a native speaker can push a partial file with empty keys
+ * without touching the key list.
  */
 export function translate(locale: Locale, key: string): string {
   const d = DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE];

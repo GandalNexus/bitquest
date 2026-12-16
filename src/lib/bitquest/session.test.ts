@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { clientIp, rateLimitInMemory } from "./session";
 
 /* ------------------------------------------------------------------ */
-/* rateLimit (backend in-memory)                                       */
+/* rateLimit (in-memory backend)                                       */
 /*                                                                     */
-/* Fenêtre glissante en mémoire. Chaque appel enregistre un hit pour   */
-/* la clé fournie. Les appels au-delà de `max` dans `windowMs`         */
-/* retournent `false`.                                                 */
+/* In-memory sliding window. Each call records one hit for the given  */
+/* key. Calls beyond `max` within `windowMs` are rejected and return  */
+/* `false`.                                                            */
 /*                                                                     */
-/* Depuis Phase 1.4, rateLimit() est async et tente Redis d'abord.     */
-/* Les tests portent sur le backend in-memory pur.                     */
+/* Since Phase 1.4, rateLimit() is async and tries Redis first.        */
+/* These tests target the pure in-memory backend.                      */
 /* ------------------------------------------------------------------ */
 
 function uniqueKey(prefix: string) {
@@ -29,8 +29,8 @@ describe("rateLimitInMemory", () => {
     const k1 = uniqueKey("iso-k1");
     const k2 = uniqueKey("iso-k2");
     for (let i = 0; i < 3; i++) expect(rateLimitInMemory(k1, 3, 1000)).toBe(true);
-    expect(rateLimitInMemory(k1, 3, 1000)).toBe(false); // k1 saturé
-    expect(rateLimitInMemory(k2, 3, 1000)).toBe(true); // k2 encore libre
+    expect(rateLimitInMemory(k1, 3, 1000)).toBe(false); // k1 saturated
+    expect(rateLimitInMemory(k2, 3, 1000)).toBe(true); // k2 still free
   });
 
   it("gère un max de 0 : refuse systématiquement", () => {
@@ -54,7 +54,7 @@ describe("rateLimitInMemory", () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* clientIp — extraction de l'IP client depuis les headers HTTP        */
+/* clientIp: extract the client IP from HTTP headers                  */
 /* ------------------------------------------------------------------ */
 
 function reqWith(headers: Record<string, string>): Request {

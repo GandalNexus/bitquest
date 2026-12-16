@@ -14,21 +14,21 @@ import { logger } from "@/lib/log";
 const log = logger("account-delete");
 
 /**
- * POST /api/me/delete — soft-delete RGPD de l'utilisateur courant.
+ * POST /api/me/delete: GDPR soft-delete of the current user.
  *
  * Effets :
- *   - deletedAt = now (filtre partout dans l'app)
- *   - email = null (PII effacé)
- *   - pseudo = `deleted-<id8>` (préserve l'unicité sans exposer)
+ *   - deletedAt = now (filtered everywhere in the app)
+ *   - email = null (PII erased)
+ *   - pseudo = `deleted-<id8>` (keeps uniqueness without exposing)
  *   - passwordHash = null (impossible de se reconnecter)
- *   - token rotaté (invalide toutes les sessions)
- *   - Clear-Cookie sur bq_session et bq_csrf
+ *   - token rotated (invalidates all sessions)
+ *   - Clear-Cookie on bq_session and bq_csrf
  *   - UserEvent ACCOUNT_DELETED (audit trail)
  *
- * On préserve xp / sats / streak / badges / progression : la row existe
- * toujours pour l'intégrité des références (badges d'autres users, audit
- * logs d'admin, etc.). Pour purger complètement, admin peut forcer un
- * hard-delete ultérieur.
+ * We preserve xp / sats / streak / badges / progression: the row still
+ * exists for referential integrity (badges of other users, admin audit
+ * logs, etc.). For a full purge, an admin can force a
+ * hard-delete later.
  */
 export async function POST(req: Request) {
   const user = await authenticate(req);
@@ -45,14 +45,14 @@ export async function POST(req: Request) {
   if (!parsed.ok) return parsed.response;
   const { currentPassword } = parsed.data;
 
-  // Pour les comptes enregistrés, vérifier le mot de passe actuel.
+  // For registered accounts, verify the current password.
   if (!user.isGuest && user.passwordHash) {
     if (!currentPassword || !verifyPassword(currentPassword, user.passwordHash)) {
       return Response.json({ error: "Mot de passe actuel incorrect." }, { status: 401 });
     }
   }
 
-  // Un ADMIN ne peut pas s'auto-détruire (évite un lockout si c'est le dernier)
+  // An ADMIN cannot self-delete (avoids lockout if they are the last one)
   if (user.role === "ADMIN") {
     const remainingAdmins = await db.user.count({
       where: { deletedAt: null, role: "ADMIN", id: { not: user.id } },

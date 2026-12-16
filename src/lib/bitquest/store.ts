@@ -31,7 +31,7 @@ interface BitQuestStore {
   openQuest: (code: string) => void;
   closeQuest: () => void;
 
-  /* Utilisateur sélectionné dans le joueur de quête */
+  /* User selected in the quest player */
   celebrate: number; // incrémenté pour déclencher une célébration globale
   triggerCelebrate: () => void;
 }

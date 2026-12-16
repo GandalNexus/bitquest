@@ -8,7 +8,7 @@ import { QuizEditor } from "./quiz-editor";
 
 export const dynamic = "force-dynamic";
 
-/* ============ Hydratation depuis le format DB ============ */
+/* ============ Hydration from the DB format ============ */
 
 type EditorQuestion =
   | {

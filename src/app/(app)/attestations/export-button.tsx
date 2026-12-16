@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 
 /**
- * Bouton « Exporter » sur chaque Attestation (LOT 28).
- * POST /api/me/attestations/[id]/certificate → signedBlob .enc à DL.
+ * "Exporter" button on each Attestation (LOT 28).
+ * POST /api/me/attestations/[id]/certificate returns the .enc
+ * signedBlob available for download.
  */
 export function ExportCertificateButton({
   attestationId,
@@ -83,7 +84,7 @@ export function ExportCertificateButton({
           description: "Toute personne avec cette URL peut vérifier le certificat.",
         });
       } else {
-        // Fallback : ouvrir dans un nouvel onglet pour copie manuelle
+        // Fallback: open in a new tab for manual copy
         window.open(url, "_blank", "noopener,noreferrer");
       }
     } finally {

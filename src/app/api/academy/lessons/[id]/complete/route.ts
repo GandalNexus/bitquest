@@ -2,7 +2,7 @@ import { authenticate, rateLimit, unauthorized } from "@/lib/bitquest/session";
 import { isCookieAuthenticated, requireCsrf } from "@/lib/auth/csrf";
 import { completeLesson } from "@/lib/bitquest/academy";
 
-/** Marque une leçon comme terminée pour l'utilisateur authentifié (idempotent). */
+/** Marks a lesson as completed for the authenticated user (idempotent). */
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

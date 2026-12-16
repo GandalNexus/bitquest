@@ -2,15 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /**
- * Audit a11y des pages publiques — Phase 5.3.
+ * A11y audit of public pages: Phase 5.3.
  *
- * On scanne avec axe-core (règles WCAG 2.1 AA par défaut) et on échoue
- * s'il reste des violations de sévérité `serious` ou `critical`. Les
- * violations `minor` et `moderate` sont rapportées mais non bloquantes.
+ * We scan with axe-core (WCAG 2.1 AA rules by default) and fail
+ * if any `serious` or `critical` violations remain. `minor` and
+ * `moderate` violations are reported but not blocking.
  *
- * Note : ces tests nécessitent un browser complet. Dans le dev container
- * minimaliste, Chromium ne démarre pas (libglib absent). Ils passent en
- * CI avec `playwright install --with-deps chromium`.
+ * Note: these tests require a full browser. In the minimal dev
+ * container, Chromium does not start (missing libglib). They pass
+ * in CI with `playwright install --with-deps chromium`.
  */
 
 const PAGES_TO_AUDIT: { path: string; name: string }[] = [
@@ -22,7 +22,7 @@ const PAGES_TO_AUDIT: { path: string; name: string }[] = [
 for (const { path, name } of PAGES_TO_AUDIT) {
   test(`${name} — pas de violation WCAG serious/critical`, async ({ page }) => {
     await page.goto(path);
-    // Laisse le temps aux hydrations client
+    // Allow time for client hydration
     await page.waitForLoadState("networkidle").catch(() => {});
 
     const results = await new AxeBuilder({ page })

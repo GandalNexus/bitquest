@@ -6,9 +6,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { readThemeFromQuery, stripThemeFromUrl } from "@/lib/theme-sync";
 
 /**
- * Au mount, applique `?theme=dark|light` reçu depuis BitLab (ou une autre
- * app du nexus) puis retire le param. Monté *dans* `ThemeProvider` pour
- * accéder au `setTheme` de next-themes.
+ * On mount, applies `?theme=dark|light` received from BitLab (or another
+ * nexus app) then strips the param. Mounted *inside* `ThemeProvider` to
+ * access next-themes' `setTheme`.
  */
 function ThemeQuerySync() {
   const { setTheme } = useTheme();
@@ -23,17 +23,18 @@ function ThemeQuerySync() {
 }
 
 /**
- * Providers globaux montés depuis `app/layout.tsx` (server component).
+ * Global providers mounted from `app/layout.tsx` (server component).
  *
- * - `ThemeProvider` doit vivre AU DESSUS de tout `"use client"` racine :
- *   son `<script>` anti-FOUC est rendu dans le HTML initial par le SSR
- *   (le composant est client mais appelé par un server layout, donc
- *   React Server Component fournit son balisage initial). Sinon React
- *   warn « Encountered a script tag while rendering React component »
- *   parce que le script est injecté au runtime client → jamais exécuté.
- * - `QueryClientProvider` est centralisé ici pour partager un seul
- *   cache entre tous les segments de l'app. L'instance est mémorisée
- *   par `useState(() => new …)` pour survivre aux re-renders.
+ * - `ThemeProvider` must live ABOVE any root `"use client"` boundary:
+ *   its anti-FOUC `<script>` is rendered into the initial HTML by SSR
+ *   (the component is a client one but invoked from a server layout,
+ *   so React Server Component provides its initial markup). Otherwise
+ *   React warns "Encountered a script tag while rendering React
+ *   component" because the script is injected at client runtime and
+ *   never executes.
+ * - `QueryClientProvider` is centralized here to share a single cache
+ *   across all app segments. The instance is memoized via
+ *   `useState(() => new ...)` to survive re-renders.
  */
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(

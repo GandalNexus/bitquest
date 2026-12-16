@@ -3,11 +3,11 @@ import { request as httpRequest } from "node:http";
 import type { LndConfig } from "@/lib/bitlab/lnd";
 
 /* ============================================================
- * Couche wire LND pour `sendReward` — POST /v2/router/send (sync,
- * no_inflight_updates). Isolé dans son propre module pour permettre
- * aux tests de `sendReward` de mocker ce fichier via `vi.mock()` sans
- * toucher à `node:https` global (Prisma / Vitest internals en
- * dépendent).
+ * LND wire layer for `sendReward`: POST /v2/router/send (sync,
+ * no_inflight_updates). Isolated in its own module so tests of
+ * `sendReward` can mock this file via `vi.mock()` without
+ * touching the global `node:https` (Prisma / Vitest internals
+ * depend on it).
  * ============================================================ */
 
 export const LND_PAY_TIMEOUT_MS = 30_000;

@@ -6,16 +6,16 @@ import { Download, FileImage } from "lucide-react";
 import type { CertificatePayload } from "@/lib/certificates/sign";
 
 /**
- * Composant client affiché sur /verify quand la signature est vérifiée.
+ * Client component rendered on /verify when the signature checks out.
  *
- * - Rend un aperçu SVG format paysage du certificat avec le logo
- *   GandalNexus (l'Orbite) et toutes les infos du payload.
- * - Deux boutons de téléchargement :
- *     1. SVG   → export vectoriel scalable, idéal pour impression.
- *     2. PNG   → bitmap 2x la résolution pour partage social / docs.
- * - Le rendu se fait 100% client — aucune route serveur, aucun secret
- *   exposé. Le certificat téléchargé est auto-contenu (texte + logo
- *   inline SVG) et ne dépend d'aucun fichier externe.
+ * - Renders a landscape SVG preview of the certificate with the
+ *   GandalNexus (Orbite) logo and all payload info.
+ * - Two download buttons:
+ *     1. SVG: scalable vector export, ideal for printing.
+ *     2. PNG: bitmap at 2x resolution for social sharing / docs.
+ * - Rendering is 100% client-side: no server route, no exposed
+ *   secret. The downloaded certificate is self-contained (text +
+ *   inline SVG logo) and depends on no external file.
  */
 export function CertificateDownload({
   payload,
@@ -28,17 +28,17 @@ export function CertificateDownload({
   const [exportingPng, setExportingPng] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
-  // URL complète de vérification — pointe sur le serveur émetteur
-  // (propagé dans `payload.issuer`). Le scanner d'un QR code arrive
-  // directement sur /verify avec le blob, zéro saisie manuelle.
+  // Full verification URL: points at the issuing server (carried in
+  // `payload.issuer`). A QR code scanner lands directly on /verify
+  // with the blob, zero manual input.
   const verifyUrl = `https://${payload.issuer}/verify?blob=${encodeURIComponent(blob)}`;
 
   useEffect(() => {
     let cancelled = false;
     QRCode.toDataURL(verifyUrl, {
-      // Niveau H = ~30% de récupération d'erreur, nécessaire pour
-      // tolérer le logo GandalNexus overlay au centre du QR sans
-      // casser le décodage par les scanners.
+      // Level H = ~30% error recovery, needed to tolerate the
+      // GandalNexus logo overlaid at the QR center without breaking
+      // scanner decoding.
       errorCorrectionLevel: "H",
       margin: 1,
       width: 320,
@@ -51,8 +51,8 @@ export function CertificateDownload({
         if (!cancelled) setQrDataUrl(dataUrl);
       })
       .catch(() => {
-        // Silence : si le QR échoue (URL trop longue p.ex.) on garde le
-        // certificat sans QR plutôt que de bloquer le téléchargement.
+        // Silent: if the QR fails (e.g. URL too long) keep the
+        // certificate without a QR instead of blocking the download.
       });
     return () => {
       cancelled = true;
@@ -77,7 +77,7 @@ export function CertificateDownload({
   const downloadSvg = () => {
     const svg = svgRef.current;
     if (!svg) return;
-    // Clone + XML namespace pour que le fichier .svg s'ouvre partout.
+    // Clone + XML namespace so the .svg file opens everywhere.
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
@@ -199,7 +199,7 @@ export function CertificateDownload({
 
           {/* Top-left : logo + wordmark */}
           <g transform="translate(70, 72)">
-            {/* Orbite logo — dark-theme adaptation */}
+            {/* Orbite logo: dark-theme adaptation */}
             <g transform="scale(0.11)">
               <ellipse
                 cx="256"
@@ -356,7 +356,7 @@ export function CertificateDownload({
             strokeWidth="1"
           />
 
-          {/* Metadata row — shifted left to leave room for the QR */}
+          {/* Metadata row: shifted left to leave room for the QR */}
           <g fontFamily="JetBrains Mono, monospace" fill="#eaeaf0">
             {xp !== null && (
               <g transform="translate(90, 540)">
@@ -456,12 +456,12 @@ export function CertificateDownload({
             )}
           </g>
 
-          {/* QR code — scan to open /verify?blob=... on any phone. The
+          {/* QR code: scan to open /verify?blob=... on any phone. The
               QR encodes the full verify URL on the issuer domain, so the
               certificate is self-sufficient : paste anywhere, scan, done. */}
           {qrDataUrl ? (
             <g transform="translate(960, 510)">
-              {/* Carte blanche pour contraste scan */}
+              {/* White card for scan contrast */}
               <rect
                 x="0"
                 y="0"

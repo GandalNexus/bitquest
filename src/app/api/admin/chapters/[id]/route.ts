@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminChapterUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/chapters/[id] — met à jour un chapitre. */
+/** PATCH /api/admin/chapters/[id]: updates a chapter. */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -48,7 +48,7 @@ export async function PATCH(
   return Response.json({ ok: true, chapter });
 }
 
-/** DELETE /api/admin/chapters/[id] — refuse si des leçons sont encore liées. */
+/** DELETE /api/admin/chapters/[id]: refuses when lessons are still linked. */
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

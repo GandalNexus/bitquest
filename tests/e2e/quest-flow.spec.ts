@@ -1,20 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Flow quête — scénario d'intégration niveau API :
+ * Quest flow: API-level integration scenario.
  *
- *   register → start quest → read section → mission_start bloquée par quiz.
+ *   register → start quest → read section → mission_start blocked by quiz.
  *
- * On ne va pas jusqu'au mission_submit → COMPLETED parce que les réponses
- * de quiz sont stockées server-side (JSON encrypté) et le test ne doit pas
- * dépendre de la connaissance du seed. Ce qui est testé ici :
- *   1. Pipeline register → cookie session + CSRF.
- *   2. Validation Zod password ≥ 10 chars (LOT 14).
- *   3. Action `start` sur une quête SIMULATED (genesis = block_explorer).
- *   4. Progression `read_section` → sectionsRead++.
- *   5. State machine : `mission_start` refusé 403 si quiz pas encore passé.
+ * We do not go all the way to mission_submit → COMPLETED because quiz
+ * answers are stored server-side (encrypted JSON) and the test must not
+ * depend on seed knowledge. What is tested here:
+ *   1. Register pipeline → session cookie + CSRF.
+ *   2. Zod password validation ≥ 10 chars (LOT 14).
+ *   3. `start` action on a SIMULATED quest (genesis = block_explorer).
+ *   4. `read_section` progression → sectionsRead++.
+ *   5. State machine: `mission_start` refused 403 if quiz not yet passed.
  *
- * Idempotence : chaque test utilise un email unique via `Date.now()`.
+ * Idempotency: each test uses a unique email via `Date.now()`.
  */
 
 test("register avec password 9 chars → 400 (Zod)", async ({ request }) => {
@@ -24,7 +24,7 @@ test("register avec password 9 chars → 400 (Zod)", async ({ request }) => {
       action: "register",
       email: `e2e-short-${now}@test.local`,
       pseudo: `e2e-short-${now % 10_000_000}`,
-      password: "123456789", // 9 chars < 10 requis
+      password: "123456789", // 9 chars < 10 required
     },
   });
   expect(res.status()).toBe(400);
@@ -50,13 +50,13 @@ test("register → start genesis → read section → mission_start bloquée", a
   const regBody = await register.json();
   expect(regBody.user.pseudo).toBe(pseudo);
 
-  // 2. Récupère le CSRF cookie readable
+  // 2. Read the CSRF (readable) cookie
   const state = await request.storageState();
   const csrf = state.cookies.find((c) => c.name === "bq_csrf");
   expect(csrf).toBeTruthy();
   const headers = { "X-CSRF-Token": csrf!.value };
 
-  // 3. Start quest `genesis` (SIMULATED : block_explorer)
+  // 3. Start quest `genesis` (SIMULATED: block_explorer)
   const start = await request.post("/api/quests/genesis/progress", {
     headers,
     data: { action: "start" },
@@ -65,7 +65,7 @@ test("register → start genesis → read section → mission_start bloquée", a
   const startBody = await start.json();
   expect(startBody.progress.status).toBeTruthy();
 
-  // 4. Read section 0 → sectionsRead doit incrémenter à 1
+  // 4. Read section 0 → sectionsRead must increment to 1
   const section0 = await request.post("/api/quests/genesis/progress", {
     headers,
     data: { action: "read_section", sectionIndex: 0 },
@@ -74,8 +74,8 @@ test("register → start genesis → read section → mission_start bloquée", a
   const section0Body = await section0.json();
   expect(section0Body.progress.sectionsRead).toBeGreaterThanOrEqual(1);
 
-  // 5. Tenter mission_start sans avoir validé le quiz → 403
-  //    (QUIZ_PASS_THRESHOLD = 70% — quiz non tenté donc blocké)
+  // 5. Try mission_start without having passed the quiz → 403
+  //    (QUIZ_PASS_THRESHOLD = 70%, quiz not attempted so blocked)
   const missionStart = await request.post("/api/quests/genesis/progress", {
     headers,
     data: { action: "mission_start" },

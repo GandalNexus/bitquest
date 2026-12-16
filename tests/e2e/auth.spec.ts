@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Parcours d'authentification côté API : guest + login + mauvais login.
- * On vérifie la pose du cookie bq_session et la validité de /api/me.
+ * API-side authentication flows: guest + login + bad login.
+ * Checks that bq_session is set and that /api/me is valid.
  */
 
 test("guest login pose les cookies et /api/me répond avec le user", async ({ request }) => {
@@ -15,13 +15,13 @@ test("guest login pose les cookies et /api/me répond avec le user", async ({ re
   expect(body.user.isGuest).toBe(true);
   expect(body.user.role).toBe("APPRENTICE");
 
-  // Vérifie que les cookies ont été posés par le serveur.
+  // Check that the server set the cookies.
   const cookies = await request.storageState();
   const names = cookies.cookies.map((c) => c.name);
   expect(names).toContain("bq_session");
   expect(names).toContain("bq_csrf");
 
-  // /api/me doit maintenant répondre avec le même user.
+  // /api/me must now respond with the same user.
   const me = await request.get("/api/me");
   expect(me.status()).toBe(200);
   const meBody = await me.json();

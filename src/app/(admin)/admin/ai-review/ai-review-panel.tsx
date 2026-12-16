@@ -99,7 +99,7 @@ export function AIReviewPanel({
 }
 
 /* ========================================================================
- * Formulaire de génération
+ * Generation form
  * ====================================================================== */
 function GenerationForm({ courses }: { courses: CourseOption[] }) {
   const router = useRouter();
@@ -119,7 +119,7 @@ function GenerationForm({ courses }: { courses: CourseOption[] }) {
   const [chapterSlug, setChapterSlug] = useState<string>("");
   const [challengeFormat, setChallengeFormat] = useState<ChallengeFormat>("QUESTION");
 
-  // Modes verrouillent partiellement les types pour éviter les combinaisons absurdes.
+  // Modes partially lock the types to avoid absurd combinations.
   const availableTypes: DraftType[] = useMemo(() => {
     switch (mode) {
       case "NEW":
@@ -133,7 +133,7 @@ function GenerationForm({ courses }: { courses: CourseOption[] }) {
     }
   }, [mode]);
 
-  // Si le type courant n'est plus valide pour le mode, fallback.
+  // If the current type is no longer valid for the mode, fall back.
   if (!availableTypes.includes(type)) {
     setType(availableTypes[0]);
   }
@@ -275,7 +275,7 @@ function GenerationForm({ courses }: { courses: CourseOption[] }) {
           </div>
         </div>
 
-        {/* Course picker (COURSE_FILL / ENRICH) — SearchableSelect lazy + paginé */}
+        {/* Course picker (COURSE_FILL / ENRICH): lazy paginated SearchableSelect */}
         {needsCourse && (
           <div className="space-y-2 rounded-md border bg-muted/30 p-3">
             <div className="space-y-1.5">
@@ -337,7 +337,7 @@ function GenerationForm({ courses }: { courses: CourseOption[] }) {
           </div>
         )}
 
-        {/* Subject — champ principal */}
+        {/* Subject: main field */}
         <div className="space-y-1.5">
           <Label htmlFor="subject" className="text-xs">
             Idée / sujet principal <span className="text-destructive">*</span>
@@ -355,7 +355,7 @@ function GenerationForm({ courses }: { courses: CourseOption[] }) {
           />
         </div>
 
-        {/* Toggle avancé */}
+        {/* Advanced toggle */}
         <button
           type="button"
           onClick={() => setAdvanced(!advanced)}
@@ -440,7 +440,7 @@ const PLACEHOLDERS: Record<DraftType, string> = {
 };
 
 /* ========================================================================
- * Draft card + history row — réutilisé de la v1 avec léger enrichissement
+ * Draft card + history row, reused from v1 with light enrichment
  * ====================================================================== */
 function DraftCard({ draft }: { draft: DraftRow }) {
   const router = useRouter();
@@ -593,7 +593,7 @@ function DraftCard({ draft }: { draft: DraftRow }) {
   );
 }
 
-/** Rendu lisible des champs structurés selon le type. */
+/** Readable rendering of structured fields per type. */
 function DraftPreview({ type, payload }: { type: string; payload: Record<string, unknown> }) {
   const asStrings = (v: unknown): string[] =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];

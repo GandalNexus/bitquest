@@ -5,18 +5,18 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Bouton standard pour les actions CRUD : affiche un spinner et un label
+ * Standard button for CRUD actions: shows a spinner and a label
  * dynamique quand `pending=true`, et devient non-cliquable automatiquement.
  *
- * Wrapper minimal sur un <button> HTML (sans dépendance au composant Button
- * shadcn) parce que les formulaires CRUD admin utilisent déjà des styles
- * tailwind inline → pas de breakage visuel.
+ * Minimal wrapper over a plain <button> (no dependency on the shadcn Button
+ * component) because the admin CRUD forms already use inline tailwind
+ * styles, so no visual breakage.
  */
 interface PendingButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   pending: boolean;
-  /** Label affiché quand `pending` est `false`. */
+  /** Label shown when `pending` is `false`. */
   children: ReactNode;
-  /** Label affiché quand `pending` est `true`. Default : "Enregistrement…". */
+  /** Label shown when `pending` is `true`. Default: "Enregistrement…". */
   pendingLabel?: ReactNode;
 }
 

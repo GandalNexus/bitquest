@@ -3,14 +3,14 @@ import { isCookieAuthenticated, requireCsrf } from "./csrf";
 import { requireRole, type Role } from "./roles";
 
 /**
- * Pattern commun aux routes API mutantes qui exigent un rôle :
+ * Pattern shared by mutating API routes that require a role:
  *   const guard = await requireRoleAndCsrf(req, "ADMIN");
  *   if (!guard.ok) return guard.response;
  *   const user = guard.user;
  *
- * - Vérifie le rôle (401 ou 403).
- * - Si l'auth passe par cookie, exige également un X-CSRF-Token valide.
- * - Les requêtes via headers legacy x-gn-* sont immunes au CSRF.
+ * - Verifies the role (401 or 403).
+ * - If auth goes through a cookie, also requires a valid X-CSRF-Token.
+ * - Requests via legacy x-gn-* headers are exempt from CSRF.
  */
 export async function requireRoleAndCsrf(
   req: Request,

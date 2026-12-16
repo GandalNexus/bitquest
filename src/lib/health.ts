@@ -2,14 +2,13 @@ import { db } from "@/lib/db";
 import { getRedis } from "@/lib/cache/redis";
 
 /* ============================================================
- * Health check — Phase 5.1a / 5.1c
+ * Health check: Phase 5.1a / 5.1c
  *
- * Expose un état agrégé pour les load balancers et la page admin.
- * - "ok"        : DB répond vite ET Redis OK (ou désactivé proprement)
- * - "degraded" : latence DB élevée OU Redis indisponible (le fallback
- *                in-memory fonctionne mais le rate-limit n'est plus
- *                distribué)
- * - "down"      : DB inaccessible (service non-opérationnel)
+ * Exposes an aggregated status for load balancers and the admin page.
+ * - "ok": DB answers fast AND Redis OK (or cleanly disabled)
+ * - "degraded": high DB latency OR Redis unavailable (the in-memory
+ *   fallback works but rate-limiting is no longer distributed)
+ * - "down": DB unreachable (service non-operational)
  * ============================================================ */
 
 export const HEALTH_DEGRADED_MS = 500;
@@ -25,7 +24,7 @@ export interface HealthReport {
   status: HealthStatus;
   db: { status: "ok" | "error"; latencyMs: number | null; error: string | null };
   redis: RedisCheck;
-  uptime: number; // en secondes depuis le démarrage du process
+  uptime: number; // seconds since process start
   env: string;
   version: string;
   now: string;
@@ -35,10 +34,10 @@ function readVersion(): string {
   return process.env.npm_package_version ?? "0.0.0";
 }
 
-/** Date de démarrage du process (fige à la première évaluation du module). */
+/** Process start date (frozen at first module evaluation). */
 const STARTED_AT = Date.now();
 
-/** Ping DB non-destructif. Compatible SQLite et Postgres. */
+/** Non-destructive DB ping. Works with SQLite and Postgres. */
 async function pingDb(): Promise<{ latencyMs: number; error: null } | { latencyMs: null; error: string }> {
   const start = Date.now();
   try {
@@ -53,10 +52,10 @@ async function pingDb(): Promise<{ latencyMs: number; error: null } | { latencyM
 }
 
 /**
- * Ping Redis non-bloquant. Trois états :
- *   - skipped : REDIS_URL non défini (dev sans Redis) — pas une erreur
- *   - ok      : PING a renvoyé PONG
- *   - error   : commande a jeté
+ * Non-blocking Redis ping. Three states:
+ *   - skipped: REDIS_URL unset (dev without Redis), not an error
+ *   - ok: PING returned PONG
+ *   - error: command threw
  */
 async function pingRedis(): Promise<RedisCheck> {
   const client = await getRedis();

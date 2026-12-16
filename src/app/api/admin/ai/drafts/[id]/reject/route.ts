@@ -1,5 +1,5 @@
 /**
- * POST /api/admin/ai/drafts/[id]/reject — marque un brouillon comme REJECTED.
+ * POST /api/admin/ai/drafts/[id]/reject: marks a draft as REJECTED.
  */
 import { db } from "@/lib/db";
 import { requireRoleAndCsrf } from "@/lib/auth/guard";

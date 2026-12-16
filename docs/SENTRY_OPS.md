@@ -1,4 +1,4 @@
-# Sentry — ops guide (Phase 5)
+# Sentry: ops guide (Phase 5)
 
 ## Overview
 
@@ -8,9 +8,9 @@ adds zero overhead (neither in performance nor network calls).
 
 Three instrumented surfaces:
 
-- **Client** (`sentry.client.config.ts`) — browser JS errors.
-- **Server** (`sentry.server.config.ts`) — Node runtime errors.
-- **Edge** (`sentry.edge.config.ts`) — middleware/edge function errors.
+- **Client** (`sentry.client.config.ts`), browser JS errors.
+- **Server** (`sentry.server.config.ts`), Node runtime errors.
+- **Edge** (`sentry.edge.config.ts`), middleware/edge function errors.
 
 An application wrapper (`src/lib/obs/sentry.ts`) exposes
 `captureException()` and `captureMessage()`. The pino logger
@@ -44,7 +44,7 @@ SENTRY_DSN=https://xxx@yyy.ingest.sentry.io/zzz
 SENTRY_TRACES_SAMPLE_RATE=0.1   # 10% of transactions sampled
 ```
 
-**Production (client)** — these vars start with `NEXT_PUBLIC_` so
+**Production (client)**, these vars start with `NEXT_PUBLIC_` so
 they're injected into the browser bundle:
 
 ```bash
@@ -56,7 +56,7 @@ NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE=0.1
 `NODE_ENV` automatically drives the `environment` field (production /
 development / test). No need for a separate `SENTRY_ENV` variable.
 
-> The public DSN **can** be exposed in the bundle — it's by Sentry
+> The public DSN **can** be exposed in the bundle, it's by Sentry
 > design (the DSN is not a secret, just a project identifier).
 > But NEVER expose a CI integration Auth Token on the client side.
 
@@ -91,10 +91,10 @@ fields via its redact list. If you add a new sensitive field
 
 Create on Sentry:
 
-- **Alert: errors > 10/min** — Slack webhook on `#bitquest-alerts` channel.
-- **Issue filter: environment:production tag:scope** — each `logger("scope")`
+- **Alert: errors > 10/min**: Slack webhook on `#bitquest-alerts` channel.
+- **Issue filter: environment:production tag:scope**, each `logger("scope")`
   automatically attaches this tag (via internal enrichment of the wrapper).
-- **Performance → BitLab proof flow** — transactions named
+- **Performance → BitLab proof flow**, transactions named
   `POST /api/bitlab/proof` and `POST /api/bitlab/challenge`. Target
   p95 < 400ms, p99 < 1.5s.
 

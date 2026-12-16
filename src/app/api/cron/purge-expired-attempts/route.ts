@@ -5,23 +5,23 @@ import crypto from "crypto";
 
 const log = logger("cron-purge-attempts");
 
-/** Seuil au-delà duquel une purge est anormale (incident à investiguer). */
+/** Threshold beyond which a purge is abnormal (incident to investigate). */
 const PURGE_ANOMALY_THRESHOLD = 100;
 
 /**
  * POST /api/cron/purge-expired-attempts
  *
- * Batch de maintenance : marque `EXPIRED` tous les `MissionAttempt`
- * actifs dont `expiresAt < now`. Idempotent (updateMany conditionnel).
- * À appeler par un cron externe (cf. `docs/POSTGRES_PROD.md`).
+ * Maintenance batch: marks all active `MissionAttempt` rows
+ * with `expiresAt < now` as `EXPIRED`. Idempotent (conditional updateMany).
+ * To be called by an external cron (see `docs/POSTGRES_PROD.md`).
  *
  * Auth :
- *   - Header `X-Cron-Secret` qui matche la var env `CRON_SECRET`
+ *   - Header `X-Cron-Secret` matching the `CRON_SECRET` env var
  *     (comparaison en temps constant).
- *   - En l'absence de `CRON_SECRET` (dev), la route refuse 503 pour
- *     éviter d'ouvrir un endpoint non protégé.
+ *   - Without `CRON_SECRET` (dev), the route returns 503 to
+ *     avoid opening an unprotected endpoint.
  *
- * Réponse :
+ * Response:
  *   { ok: true, expired: <count>, elapsedMs: <int> }
  */
 export async function POST(req: Request): Promise<Response> {
@@ -34,7 +34,7 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
   const provided = req.headers.get("x-cron-secret") ?? "";
-  // timing-safe : égalise les longueurs via pad / rejette si différent.
+  // timing-safe: equalize lengths via pad / reject if different.
   const a = Buffer.from(expected);
   const b = Buffer.from(provided.padEnd(expected.length, "\0").slice(0, expected.length));
   const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -48,8 +48,8 @@ export async function POST(req: Request): Promise<Response> {
   const elapsedMs = Date.now() - start;
   log.info({ expired, elapsedMs }, "mission attempts purge batch");
   if (expired > PURGE_ANOMALY_THRESHOLD) {
-    // LOT 31 : surveillance ops — à ce volume, probablement un incident
-    // (BitLab down ? grosse vague utilisateurs abandonnant leur quête ?).
+    // LOT 31: ops monitoring, at this volume probably an incident
+    // (BitLab down? big wave of users abandoning their quest?).
     captureBusinessWarning(
       "mission attempts purge above threshold",
       { scope: "cron-purge-attempts", outcome: "ANOMALY" },
@@ -59,7 +59,7 @@ export async function POST(req: Request): Promise<Response> {
   return Response.json({ ok: true, expired, elapsedMs });
 }
 
-// GET interdit (idempotence batch = POST only, évite les crawlers)
+// GET forbidden (batch idempotency = POST only, avoids crawlers)
 export function GET() {
   return Response.json({ error: "POST uniquement." }, { status: 405 });
 }

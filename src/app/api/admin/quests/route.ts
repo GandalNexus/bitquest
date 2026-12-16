@@ -4,15 +4,15 @@ import { logAdminAction } from "@/lib/auth/audit";
 import { adminQuestCreateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
 /**
- * POST /api/admin/quests — crée une quête (coquille éditable).
+ * POST /api/admin/quests: creates a quest (editable shell).
  *
- * - Guard EDITOR+ via `requireRoleAndCsrf` (même pattern que les autres
+ * - EDITOR+ guard via `requireRoleAndCsrf` (same pattern as the other
  *   routes mutantes).
- * - `code` doit être unique en base (409 sinon). Normalisé en kebab-case
- *   par le schéma Zod (`toLowerCase()`).
- * - `theorySections` initialisé à `[]` et `missionConfig` à une enveloppe
- *   vide `{ brief: "", hint: "" }` — à remplir ensuite via les builders
- *   dédiés (`/admin/quests/[code]/theory|quiz|mission`).
+ * - `code` must be unique in the DB (409 otherwise). Normalized to kebab-case
+ *   by the Zod schema (`toLowerCase()`).
+ * - `theorySections` initialized to `[]` and `missionConfig` to an empty
+ *   `{ brief: "", hint: "" }` envelope, to be filled later via the dedicated
+ *   builders (`/admin/quests/[code]/theory|quiz|mission`).
  */
 export async function POST(req: Request) {
   const guard = await requireRoleAndCsrf(req, "EDITOR");

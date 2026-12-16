@@ -33,9 +33,9 @@ describe("verificationEmailTemplate", () => {
       pseudo: "alice",
       url: 'https://x/y?token=abc&redirect="evil"',
     });
-    // L'attribut href doit toujours contenir l'URL échappée
+    // The href attribute must always contain the escaped URL
     expect(m.html).toContain("https://x/y?token=abc&amp;redirect=&quot;evil&quot;");
-    // Le text reste brut (pas un contexte HTML)
+    // The text stays raw (not an HTML context)
     expect(m.text).toContain('https://x/y?token=abc&redirect="evil"');
   });
 

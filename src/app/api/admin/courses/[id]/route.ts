@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminCourseUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/courses/[id] — met à jour un cours (ADMIN). */
+/** PATCH /api/admin/courses/[id]: updates a course (ADMIN). */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -21,7 +21,7 @@ export async function PATCH(
   if (!parsed.ok) return parsed.response;
   const data = parsed.data;
 
-  // Si on change le slug, vérifier l'unicité.
+  // When the slug changes, verify uniqueness.
   if (data.slug && data.slug !== existing.slug) {
     const slugTaken = await db.course.findUnique({ where: { slug: data.slug } });
     if (slugTaken) {
@@ -50,7 +50,7 @@ export async function PATCH(
   return Response.json({ ok: true, course });
 }
 
-/** DELETE /api/admin/courses/[id] — supprime un cours (ADMIN). Refuse si chapitres associés. */
+/** DELETE /api/admin/courses/[id]: deletes a course (ADMIN). Refuses when chapters are attached. */
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

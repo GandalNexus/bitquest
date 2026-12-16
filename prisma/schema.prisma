@@ -22,9 +22,9 @@ model User {
   streak          Int      @default(1)
   lastActiveDate  String?
   createdAt       DateTime @default(now())
-  deletedAt       DateTime? // soft-delete RGPD : row conservée pour l'audit, PII effacées à la suppression
-  emailVerifiedAt DateTime? // null = email non vérifié
-  verificationToken String? @unique // token actif courant (null une fois utilisé)
+  deletedAt       DateTime? // GDPR soft-delete: row kept for audit, PII wiped on deletion
+  emailVerifiedAt DateTime? // null = email not verified
+  verificationToken String? @unique // current active token (null once used)
 
   progress       UserQuestProgress[]
   badges         UserBadge[]
@@ -136,9 +136,9 @@ model UserEvent {
 }
 
 /* =============================================================
- * ACADEMY  — Sprint 1B
- * Parcours pédagogique structuré (Course → Chapter → Lesson),
- * complémentaire du système de quêtes gamifiées.
+ * ACADEMY: Sprint 1B
+ * Structured learning path (Course → Chapter → Lesson),
+ * complementing the gamified quest system.
  * ============================================================= */
 
 model Course {
@@ -216,8 +216,8 @@ model ChapterQuest {
 }
 
 /* =============================================================
- * ADMIN AUDIT LOG — Phase 2.3+
- * Trace toutes les mutations admin (role change, CRUD contenu, etc.)
+ * ADMIN AUDIT LOG: Phase 2.3+
+ * Traces every admin mutation (role change, content CRUD, etc.)
  * ============================================================= */
 
 model AdminAuditLog {
@@ -225,8 +225,8 @@ model AdminAuditLog {
   actorId   String
   actor     User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
   action    String   // ROLE_CHANGE | COURSE_CREATE | COURSE_UPDATE | COURSE_DELETE | CHAPTER_* | LESSON_*
-  resource  String   // ex. "course:cmwb...", "lesson:cmw9..."
-  meta      String   // JSON snapshot (changements, contexte)
+  resource  String   // e.g. "course:cmwb...", "lesson:cmw9..."
+  meta      String   // JSON snapshot (changes, context)
   createdAt DateTime @default(now())
 
   @@index([createdAt])
@@ -234,16 +234,16 @@ model AdminAuditLog {
 }
 
 /* =============================================================
- * DAILY CHALLENGE — Phase 2.8
- * Un défi par jour-calendrier. Pas de création/completion automatique,
- * c'est un apport pédagogique léger qui vit à côté des quêtes.
+ * DAILY CHALLENGE: Phase 2.8
+ * One challenge per calendar day. No automatic creation/completion:
+ * a light pedagogical addition that lives alongside quests.
  * ============================================================= */
 
 model DailyChallenge {
   id         String   @id @default(cuid())
-  date       String   @unique // ISO day "YYYY-MM-DD" — timezone UTC
+  date       String   @unique // ISO day "YYYY-MM-DD", UTC timezone
   title      String
-  prompt     String   // description courte
+  prompt     String   // short description
   xpReward   Int      @default(10)
   satsReward Int      @default(50)
   createdAt  DateTime @default(now())
@@ -263,22 +263,22 @@ model DailyChallengeCompletion {
 }
 
 /* =============================================================
- * BITLAB INTEGRATION — Phase 3 foundation
- * Preuves cryptographiques de mission réelle (txid testnet4, invoice BOLT11).
- * Pour l'instant, aucun Quest n'est câblé sur ce modèle — c'est une fondation
- * à activer quête par quête dans un sprint ultérieur.
+ * BITLAB INTEGRATION: Phase 3 foundation
+ * Cryptographic proofs of real missions (testnet4 txid, BOLT11 invoice).
+ * For now no Quest is wired to this model: it is a foundation
+ * to activate quest by quest in a later sprint.
  * ============================================================= */
 
 model BitLabProof {
   id         String   @id @default(cuid())
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  questCode  String // code de la quête concernée (pas FK — on garde la preuve même si la quête est supprimée)
+  questCode  String // quest code concerned (no FK: the proof is kept even if the quest is deleted)
   kind       String // TX | BLOCK | INVOICE | CHANNEL | ADDRESS
   network    String // testnet4 | signet | regtest
   payload    String // JSON { txid, blockHash, bolt11, … }
   verifiedAt DateTime @default(now())
-  consumed   Boolean  @default(false) // true quand la preuve a déjà donné lieu à l'octroi de récompense
+  consumed   Boolean  @default(false) // true once the proof has already yielded a reward grant
 
   @@unique([userId, questCode, kind])
   @@index([userId])
@@ -286,32 +286,32 @@ model BitLabProof {
 }
 
 /**
- * MissionAttempt — Phase 4 (intégration unifiée GandalNexus)
+ * MissionAttempt: Phase 4 (unified GandalNexus integration)
  *
- * Trace durable d'une tentative de mission BitLab lancée depuis BitQuest.
- * Résout le problème : avant, une mission exécutée dans BitLab pouvait être
- * perdue si l'utilisateur fermait le navigateur avant la redirection de retour.
- * Désormais, chaque deep-link crée une row ici qui survit à toutes les
- * interruptions et permet la reprise + le suivi côté dashboard.
+ * Durable trace of a BitLab mission attempt launched from BitQuest.
+ * Solves the problem where a mission executed in BitLab could be lost
+ * if the user closed the browser before the return redirect. Now each
+ * deep-link creates a row here that survives any interruption and
+ * enables resume + dashboard-side tracking.
  *
- * État = machine finie. Transitions contrôlées côté serveur :
- *   CREATED → IN_PROGRESS (challenge JWT consommé)
- *   IN_PROGRESS → PROOF_PENDING (preuve reçue, pré-validation OK)
- *   PROOF_PENDING → VERIFYING (format OK, appel mempool/LND)
- *   VERIFYING → COMPLETED (preuve validée + récompense attribuée)
- *   VERIFYING → FAILED (preuve rejetée)
- *   {CREATED,IN_PROGRESS,PROOF_PENDING} → ABANDONED (user clique "abandonner")
- *   {CREATED,IN_PROGRESS,PROOF_PENDING} → EXPIRED (TTL dépassé, 2h par défaut)
+ * State = finite machine. Transitions controlled server-side:
+ *   CREATED → IN_PROGRESS (JWT challenge consumed)
+ *   IN_PROGRESS → PROOF_PENDING (proof received, pre-validation OK)
+ *   PROOF_PENDING → VERIFYING (format OK, mempool/LND call)
+ *   VERIFYING → COMPLETED (proof validated + reward granted)
+ *   VERIFYING → FAILED (proof rejected)
+ *   {CREATED,IN_PROGRESS,PROOF_PENDING} → ABANDONED (user clicks "abandon")
+ *   {CREATED,IN_PROGRESS,PROOF_PENDING} → EXPIRED (TTL exceeded, 2h default)
  *
- * La récompense finale reste attribuée par `/api/quests/[code]/progress`
- * (mission_submit) ; `resultJson` ici n'est qu'un snapshot pour l'UI.
+ * The final reward is still granted by `/api/quests/[code]/progress`
+ * (mission_submit); `resultJson` here is only a snapshot for the UI.
  */
 model MissionAttempt {
   id          String    @id @default(cuid())
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   questId     String
-  questCode   String // dénormalisé : la row survit à la suppression de la quête
+  questCode   String // denormalized: the row survives quest deletion
   kind        String // TX | BLOCK | INVOICE | CHANNEL | ADDRESS
   network     String // testnet4 | signet | regtest
   state       String    @default("CREATED") // CREATED | IN_PROGRESS | PROOF_PENDING | VERIFYING | COMPLETED | FAILED | EXPIRED | ABANDONED
@@ -320,10 +320,10 @@ model MissionAttempt {
   completedAt DateTime?
   abandonedAt DateTime?
   failedAt    DateTime?
-  failReason  String? // message court en FR (null si succès)
-  proofId     String? // FK logique vers BitLabProof si COMPLETED (pas de FK dure : BitLabProof peut être upserted plus tard)
+  failReason  String? // short message in FR (null on success)
+  proofId     String? // logical FK to BitLabProof when COMPLETED (no hard FK: BitLabProof may be upserted later)
   resultJson  String? // JSON snapshot { xpEarned, satsEarned, badgesEarned, questStatus }
-  returnTo    String? // URL de retour BitQuest, pour reprise interface
+  returnTo    String? // BitQuest return URL, for UI resume
 
   @@index([userId, state])
   @@index([userId, launchedAt])
@@ -332,11 +332,11 @@ model MissionAttempt {
 }
 
 /**
- * Journal d'audit de chaque soumission à /api/bitlab/proof.
- * Enregistre les succès ET les refus pour permettre à l'ops de
- * mesurer le taux de succès, détecter des tentatives abusives, et
- * débuguer les problèmes BitLab/LND/mempool. Volumétrie attendue
- * modérée (une entrée par tentative, pas par preuve vérifiée).
+ * Audit log of every submission to /api/bitlab/proof.
+ * Records successes AND rejections so ops can measure the success
+ * rate, detect abusive attempts, and debug BitLab/LND/mempool
+ * issues. Expected volume is moderate (one entry per attempt,
+ * not per verified proof).
  */
 model BitLabProofAttempt {
   id            String   @id @default(cuid())
@@ -345,8 +345,8 @@ model BitLabProofAttempt {
   kind          String // TX | BLOCK | INVOICE | CHANNEL | ADDRESS
   network       String
   outcome       String // ACCEPTED | REJECTED | NOT_FOUND | UNAVAILABLE | INVALID_JWT | MEMPOOL | BAD_REQUEST | RATE_LIMITED | DUPLICATE
-  reasonMessage String? // message court en français (facultatif)
-  latencyMs     Int // durée totale du handler
+  reasonMessage String? // short message in French (optional)
+  latencyMs     Int // total handler duration
   createdAt     DateTime @default(now())
 
   @@index([userId, createdAt])
@@ -355,11 +355,11 @@ model BitLabProofAttempt {
 }
 
 /**
- * Feature flags dynamiques (P3). Permet d'activer/désactiver du code
- * par environnement ou par utilisateur sans redéploiement. Deux modes :
- *   - Global : `enabled` s'applique à tous.
- *   - Per-user : `userIds` (JSON array) override — le flag est "on"
- *     pour ces userIds même si enabled=false. Pattern release canary.
+ * Dynamic feature flags (P3). Enable/disable code per environment
+ * or per user without redeploying. Two modes:
+ *   - Global: `enabled` applies to everyone.
+ *   - Per-user: `userIds` (JSON array) override: the flag is "on"
+ *     for those userIds even if enabled=false. Canary release pattern.
  */
 model FeatureFlag {
   id          String   @id @default(cuid())
@@ -374,14 +374,14 @@ model FeatureFlag {
 }
 
 /**
- * Attestation signée d'une réalisation d'apprentissage (P3). Snapshot
- * immuable ; l'émission d'un véritable certificat (NIP, X.509, PDF
- * signé) se greffera dessus plus tard via Certificate.
+ * Signed attestation of a learning achievement (P3). Immutable
+ * snapshot; issuing a real certificate (NIP, X.509, signed PDF)
+ * will plug into it later via Certificate.
  *
- * Types :
- *   - QUEST_COMPLETED : l'user a complété la quête `targetCode`.
- *   - COURSE_COMPLETED : toutes les leçons publiées du cours lues.
- *   - BADGE_EARNED : l'user a débloqué le badge `targetCode`.
+ * Types:
+ *   - QUEST_COMPLETED: the user completed quest `targetCode`.
+ *   - COURSE_COMPLETED: all published lessons of the course read.
+ *   - BADGE_EARNED: the user unlocked badge `targetCode`.
  */
 model Attestation {
   id          String        @id @default(cuid())
@@ -400,10 +400,10 @@ model Attestation {
 }
 
 /**
- * Certificat exportable (P3, placeholder pour phase 5+). Référence une
- * Attestation et ajoute les champs d'export (format, URL publique,
- * signature externe). Simple snapshot JSON pour l'instant ; la
- * signature cryptographique arrivera avec le module nostr/NIP.
+ * Exportable certificate (P3, placeholder for phase 5+). References
+ * an Attestation and adds export fields (format, public URL,
+ * external signature). Simple JSON snapshot for now; cryptographic
+ * signing will come with the nostr/NIP module.
  */
 model Certificate {
   id            String      @id @default(cuid())
@@ -419,38 +419,38 @@ model Certificate {
 }
 
 /**
- * Récompense Lightning réelle (P4). Enregistre chaque tentative de
- * paiement Lightning vers un invoice fourni par l'apprenant. Isolé
- * strictement des « sats » simulés du jeu (champ `User.sats`) — ne
- * jamais mélanger les deux flux comptables (manifesto GandalNexus).
+ * Real Lightning reward (P4). Records every Lightning payment attempt
+ * toward an invoice provided by the learner. Strictly isolated from
+ * the simulated game "sats" (`User.sats` field): never mix the two
+ * accounting flows (GandalNexus manifesto).
  *
- * Status :
- *   - PENDING : créé, LND pas encore sollicité ou en route.
- *   - PAID    : LND a renvoyé un preimage — succès confirmé.
- *   - FAILED  : LND a renvoyé une erreur (réseau, no route, expired,
- *               cancelled). `failureReason` contient le message court.
+ * Status:
+ *   - PENDING: created, LND not yet called or call in flight.
+ *   - PAID    : LND returned a preimage, success confirmed.
+ *   - FAILED  : LND returned an error (network, no route, expired,
+ *               cancelled). `failureReason` holds the short message.
  *
- * Activation : feature flag `lightning.rewards` (off par défaut) ET
- * variables d'env LND configurées. Sans les deux : `sendReward()`
- * refuse de créer la ligne et n'appelle jamais LND.
+ * Activation: feature flag `lightning.rewards` (off by default) AND
+ * LND env vars configured. Without both, `sendReward()` refuses to
+ * create the row and never calls LND.
  */
 /**
- * Membre de l'équipe GandalNexus affiché sur la landing publique
- * `/gandalnexus`. CRUD administré depuis `/admin/team-members`.
+ * GandalNexus team member displayed on the public landing
+ * `/gandalnexus`. CRUD managed from `/admin/team-members`.
  *
- * - `publishedAt` null = brouillon (non affiché publiquement).
- * - `order` croissant pour contrôler l'ordre d'affichage.
- * - `initials` sert d'avatar fallback si `avatarUrl` absent (ex. "AD").
+ * - `publishedAt` null = draft (not shown publicly).
+ * - `order` ascending controls display order.
+ * - `initials` is the avatar fallback when `avatarUrl` is absent (e.g. "AD").
  */
 model TeamMember {
   id           String    @id @default(cuid())
   name         String
-  role         String // ex. "Lead ingénieur · architecte"
-  contribution String // description longue (max ~1KB)
-  initials     String // 1-4 caractères, avatar fallback
-  avatarUrl    String? // URL image optionnelle
+  role         String // e.g. "Lead engineer · architect"
+  contribution String // long description (max ~1KB)
+  initials     String // 1-4 chars, avatar fallback
+  avatarUrl    String? // optional image URL
   order        Int       @default(0)
-  publishedAt  DateTime? // null = brouillon
+  publishedAt  DateTime? // null = draft
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -459,25 +459,25 @@ model TeamMember {
 }
 
 /**
- * Sponsors / partenaires affichés publiquement sur la landing /gandalnexus.
+ * Sponsors / partners displayed publicly on the /gandalnexus landing.
  *
- * - `tier` catégorise l'affichage : SPONSOR (partenaire financier, affichage
- *   proéminent), PARTNER (partenariat institutionnel ou technique), SUPPORTER
- *   (soutien communautaire).
- * - `publishedAt` null = brouillon (non affiché publiquement).
- * - `logoUrl` optionnel ; fallback = `initials` comme pour TeamMember.
- * - `websiteUrl` optionnel ; si présent, le logo/nom devient un lien externe.
+ * - `tier` categorizes the display: SPONSOR (financial partner,
+ *   prominent display), PARTNER (institutional or technical
+ *   partnership), SUPPORTER (community support).
+ * - `publishedAt` null = draft (not shown publicly).
+ * - `logoUrl` optional; fallback = `initials` like TeamMember.
+ * - `websiteUrl` optional; when set, logo/name becomes an external link.
  */
 model Partner {
   id          String    @id @default(cuid())
   name        String
   tier        String // SPONSOR | PARTNER | SUPPORTER
-  description String // courte description max ~500 chars
-  websiteUrl  String? // URL externe optionnelle
-  logoUrl     String? // URL image optionnelle
-  initials    String // 2-4 caractères, fallback logo
+  description String // short description, max ~500 chars
+  websiteUrl  String? // optional external URL
+  logoUrl     String? // optional image URL
+  initials    String // 2-4 chars, logo fallback
   order       Int       @default(0)
-  publishedAt DateTime? // null = brouillon
+  publishedAt DateTime? // null = draft
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -486,40 +486,40 @@ model Partner {
   @@index([tier])
 }
 
-// Singleton config consommé par la landing statique (repo `landing/`).
-// Permet aux admins de changer les URL de redirection à tout moment sans
-// toucher au code HTML — essentiel quand l'hébergement migre (ex. Vercel
-// → Cloudflare). Les URL par défaut restent dans la landing comme
-// fallback si l'API publique est injoignable.
+// Singleton config consumed by the static landing (repo `landing/`).
+// Lets admins change redirect URLs at any time without touching the
+// HTML: essential when hosting migrates (e.g. Vercel
+// → Cloudflare). Default URLs stay in the landing as
+// fallback if the public API is unreachable.
 model LandingConfig {
-  id            String   @id @default("singleton") // forcé à "singleton" : 1 seule ligne par environnement
-  bitquestUrl   String // URL publique de BitQuest
-  bitlabUrl     String // URL publique de BitLab
-  landingUrl    String   @default("https://www.gandalnexus.xyz") // URL du hub public (repo GandalNexus/landing). Consommée par le bouton « Nexus » dans BitQuest + BitLab.
+  id            String   @id @default("singleton") // forced to "singleton": 1 row per environment
+  bitquestUrl   String // public BitQuest URL
+  bitlabUrl     String // public BitLab URL
+  landingUrl    String   @default("https://www.gandalnexus.xyz") // public hub URL (repo GandalNexus/landing). Consumed by the "Nexus" button in BitQuest + BitLab.
   githubOrgUrl  String   @default("https://github.com/GandalNexus")
-  verifyUrl     String // URL de vérification d'un certificat BitQuest
-  // Liens contextuels optionnels : affichés par la landing s'ils sont
-  // renseignés, masqués sinon. Évite les liens « morts » si l'équipe
-  // n'a pas encore Twitter/Nostr/doc.
-  contactEmail  String? // mailto: cliquable dans le footer
-  twitterUrl    String? // compte X / Twitter officiel
-  nostrPubkey   String? // npub… ou hex — scannable via nostr clients
-  docsUrl       String? // lien vers les docs publiques (readthedocs, GitBook…)
+  verifyUrl     String // BitQuest certificate verification URL
+  // Optional contextual links: shown by the landing when set,
+  // hidden otherwise. Avoids "dead" links if the team has no
+  // Twitter/Nostr/docs yet.
+  contactEmail  String? // mailto: clickable in the footer
+  twitterUrl    String? // official X / Twitter account
+  nostrPubkey   String? // npub… or hex, scannable via nostr clients
+  docsUrl       String? // link to public docs (readthedocs, GitBook…)
   updatedAt     DateTime @updatedAt
-  updatedBy     String? // userId de l'admin ayant modifié en dernier (traçabilité)
+  updatedBy     String? // userId of the admin who last modified (traceability)
 }
 
 model LightningReward {
   id             String    @id @default(cuid())
   userId         String
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  invoiceBolt11  String // invoice fournie par l'utilisateur
-  amountMsat     Int // montant demandé (msats), copié depuis l'invoice
+  invoiceBolt11  String // invoice provided by the user
+  amountMsat     Int // requested amount (msats), copied from the invoice
   status         String    @default("PENDING") // PENDING | PAID | FAILED
-  preimageHex    String? // présent si status=PAID
-  feeMsat        Int? // frais LND effectivement payés
-  failureReason  String? // message court FR si status=FAILED
-  attemptContext String    @default("{}") // JSON libre : questCode, triggeredBy, etc.
+  preimageHex    String? // present when status=PAID
+  feeMsat        Int? // LND fees actually paid
+  failureReason  String? // short FR message when status=FAILED
+  attemptContext String    @default("{}") // free-form JSON: questCode, triggeredBy, etc.
   createdAt      DateTime  @default(now())
   paidAt         DateTime?
 
@@ -530,25 +530,25 @@ model LightningReward {
 }
 
 /**
- * Brouillons générés par IA (Claude) avant approbation humaine.
+ * AI (Claude) generated drafts pending human approval.
  *
- * Pipeline : AI génère → PENDING → admin review → APPROVED (crée Quest réel) | REJECTED.
- * Volontairement découplé des tables Quest/Lesson/etc. : pas de pollution des contenus
- * publiés, structure libre dans `payload` JSON pour tolérer les évolutions de schéma
- * du générateur sans migration, suppression facile des rejets.
+ * Pipeline: AI generates → PENDING → admin review → APPROVED (creates a real Quest) | REJECTED.
+ * Deliberately decoupled from the Quest/Lesson/etc. tables: no pollution of
+ * published content, free structure in the `payload` JSON to tolerate schema
+ * evolution of the generator without migration, easy rejection cleanup.
  */
 model AIDraft {
   id           String    @id @default(cuid())
   type         String    // QUEST | LESSON | CHAPTER | CHALLENGE
-  payload      String    // JSON du contenu généré (shape dépend de `type`)
+  payload      String    // JSON of the generated content (shape depends on `type`)
   status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
-  aiModel      String    // ex. "claude-opus-4-7"
-  promptHash   String?   // sha256 hex du prompt — pour détecter doublons éventuels
+  aiModel      String    // e.g. "claude-opus-4-7"
+  promptHash   String?   // sha256 hex of the prompt, to detect possible duplicates
   rejectReason String?
-  publishedId  String?   // ID du Quest/Lesson/etc. créé après approbation (traçabilité)
+  publishedId  String?   // ID of the Quest/Lesson/etc. created after approval (traceability)
   createdAt    DateTime  @default(now())
   reviewedAt   DateTime?
-  reviewedBy   String?   // userId admin qui a tranché
+  reviewedBy   String?   // userId of the admin who decided
   tokensInput  Int?      // observability + budget
   tokensOutput Int?
 
@@ -557,19 +557,20 @@ model AIDraft {
 }
 
 /**
- * Config du scheduler IA — 1 ligne par type de contenu (QUEST, LESSON, …).
+ * AI scheduler config: 1 row per content type (QUEST, LESSON, …).
  *
- * `cadenceHours` = nombre d'heures entre 2 runs. `maxPerRun` = nombre de
- * brouillons générés à chaque tick. Un tick ne s'exécute que si
- * `now - lastRunAt >= cadenceHours` ET `enabled = true`. Le kill-switch env
- * `AI_GENERATION_ENABLED` reste maître — s'il est off, la table est ignorée.
+ * `cadenceHours` = hours between 2 runs. `maxPerRun` = number of
+ * drafts generated per tick. A tick runs only if
+ * `now - lastRunAt >= cadenceHours` AND `enabled = true`. The env
+ * kill-switch `AI_GENERATION_ENABLED` stays in charge: when off,
+ * the table is ignored.
  */
 model AIGenerationConfig {
   type         String   @id // QUEST | LESSON | CHAPTER | CHALLENGE
   enabled      Boolean  @default(false)
   cadenceHours Int      @default(24)
   maxPerRun    Int      @default(1)
-  hint         String?  // hint par défaut passé au générateur
+  hint         String?  // default hint passed to the generator
   lastRunAt    DateTime?
   lastError    String?
   updatedAt    DateTime @updatedAt

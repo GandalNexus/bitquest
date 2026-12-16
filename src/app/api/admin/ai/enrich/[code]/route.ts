@@ -1,14 +1,14 @@
 /**
- * POST /api/admin/ai/enrich/[code] — génère un enrichissement (theory + quiz)
- * pour la quête ciblée et l'applique directement :
+ * POST /api/admin/ai/enrich/[code]: generates an enrichment (theory + quiz)
+ * for the target quest and applies it directly:
  *   - `quest.theorySections` ← JSON.stringify(sections)
- *   - crée `QuizQuestion` rows (après avoir supprimé les anciennes)
+ *   - creates `QuizQuestion` rows (after deleting the old ones)
  *
- * Endpoint "one-shot" : pas de review drafts (contrairement aux générations
- * de nouvelles ressources). L'admin voit le résultat final dans l'UI éditeur.
- * Pour tracer l'opération on logge via `logAdminAction` et on persiste une
- * entrée `AIDraft` type `QUEST_ENRICHMENT` status=APPROVED (traçabilité +
- * compteur dans le dashboard usage).
+ * "One-shot" endpoint: no review drafts (unlike new-resource
+ * generations). The admin sees the final result in the editor UI.
+ * To trace the operation we log via `logAdminAction` and persist an
+ * `AIDraft` entry type `QUEST_ENRICHMENT` status=APPROVED (traceability +
+ * counter in the usage dashboard).
  */
 import { db } from "@/lib/db";
 import { requireRoleAndCsrf } from "@/lib/auth/guard";
@@ -54,7 +54,7 @@ export async function POST(
     );
   }
 
-  // Application atomique : theory + quiz dans une transaction.
+  // Atomic application: theory + quiz in one transaction.
   await db.$transaction(async (tx) => {
     await tx.quest.update({
       where: { id: quest.id },
@@ -78,7 +78,7 @@ export async function POST(
     });
   });
 
-  // Audit draft : status=APPROVED (déjà appliqué), pour alimenter le dashboard tokens.
+  // Audit draft: status=APPROVED (already applied), feeds the tokens dashboard.
   const draft = await db.aIDraft.create({
     data: {
       type: "QUEST_ENRICHMENT",

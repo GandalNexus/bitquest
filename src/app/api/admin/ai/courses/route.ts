@@ -1,12 +1,12 @@
 /**
- * GET /api/admin/ai/courses — liste légère des cours pour le picker IA.
- * Retourne slug + title + chapters count. Rôle EDITOR+.
+ * GET /api/admin/ai/courses: lightweight course list for the AI picker.
+ * Returns slug + title + chapters count. Role EDITOR+.
  */
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/roles";
 
 export async function GET(req: Request) {
-  // GET read-only — pas de CSRF (opération idempotente).
+  // GET read-only, no CSRF (idempotent operation).
   const guard = await requireRole(req, "EDITOR");
   if (!guard.ok) return guard.response;
 

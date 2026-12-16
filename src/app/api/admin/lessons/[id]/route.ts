@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminLessonUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/lessons/[id] — met à jour une leçon. */
+/** PATCH /api/admin/lessons/[id]: updates a lesson. */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -53,7 +53,7 @@ export async function PATCH(
   return Response.json({ ok: true, lesson });
 }
 
-/** DELETE /api/admin/lessons/[id] — supprime une leçon (LessonProgress cascade par schéma). */
+/** DELETE /api/admin/lessons/[id]: deletes a lesson (LessonProgress cascade via schema). */
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

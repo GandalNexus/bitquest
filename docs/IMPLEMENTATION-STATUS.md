@@ -1,4 +1,4 @@
-# IMPLEMENTATION STATUS — GandalNexus
+# IMPLEMENTATION STATUS: GandalNexus
 
 > Implementation status **per acceptance criterion** (vs. the
 > "Mission audit / finalization" prompt). Updated 2026-11-14 · BATCH 14.
@@ -6,7 +6,7 @@
 > Structure: Platform · Module · Status · Files · Tests · Issues ·
 > Remaining action · Acceptance criterion.
 
-## P0 — Security, integrity, reliability
+## P0: Security, integrity, reliability
 
 ### BitQuest · Auth sessions & JWT
 
@@ -39,7 +39,7 @@
 - **Criterion**: Zod rejection if pw < 10 chars, consistent i18n label.
   **Met.**
 
-### BitQuest · Lightning rewards — 24h / 7d caps
+### BitQuest · Lightning rewards: 24h / 7d caps
 
 - **Status**: DONE (BATCH 14)
 - **Files**: `src/lib/lightning/rewards.ts:sumRewardsSince`,
@@ -68,9 +68,9 @@
   double-submitted proof returns 200 idempotent without re-crediting
   XP+sats. **Met.**
 
-## P1 — Functional completion & integration
+## P1: Functional completion & integration
 
-### BitQuest ↔ BitLab integration — full flow
+### BitQuest ↔ BitLab integration: full flow
 
 - **Status**: DONE
 - **Steps** (all verified):
@@ -121,14 +121,14 @@
   required prerequisite. **Partially met** (see
   `TECHNICAL-DEBT.md` for the missing gate).
 
-## P2 — UX, responsive, design system, translations
+## P2: UX, responsive, design system, translations
 
 ### i18n
 
 - **Status**: DONE FR/EN · PARTIAL WO
 - **Files**: `src/i18n/messages/{fr,en,wo}.json`
 - **Criterion**: FR 410 keys (ref), EN 410 keys, WO 138 keys (34%).
-  **Partially met** — Wolof to be completed for admin + rewards.
+  **Partially met**: Wolof to be completed for admin + rewards.
 
 ### BitLab mobile responsive
 
@@ -147,7 +147,7 @@
 - **Criterion**: both modes rendered without hardcoded colors breaking
   contrast. **Met.**
 
-## P3 — Marketplace, certifications, analytics, Nostr
+## P3: Marketplace, certifications, analytics, Nostr
 
 - **Status**: SCHEMAS DONE · UI TODO
 - **Files**: migration `20261113000000_add_feature_flag_attestation_certificate`,

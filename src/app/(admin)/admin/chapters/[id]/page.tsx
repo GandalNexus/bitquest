@@ -50,8 +50,8 @@ export default async function EditChapterPage({
   ]);
   if (!chapter) notFound();
 
-  // Charge le plan IA d'origine (si chapter a été créé via AI) + statut
-  // de chaque leçon planifiée (none / draft / published).
+  // Loads the original AI plan (if the chapter was created via AI) + the
+  // status of each planned lesson (none / draft / published).
   const chapterPlan = await loadChapterPlan(chapter.id);
   const planStatuses =
     chapterPlan.length > 0 ? await loadPlanStatuses(chapter.id, chapterPlan) : [];

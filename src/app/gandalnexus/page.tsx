@@ -35,9 +35,9 @@ const LANDING_CONFIG_DEFAULTS = {
 } as const;
 
 /**
- * Lit `bitlabUrl` depuis `LandingConfig` (singleton, admin-mutable à
- * chaud). Fallback silencieux sur la constante si la table n'existe
- * pas encore (ex. environnement fraîchement migré).
+ * Reads `bitlabUrl` from `LandingConfig` (singleton, hot-mutable by
+ * admins). Silently falls back to the constant if the table does not
+ * exist yet (e.g. a freshly migrated environment).
  */
 async function getBitlabUrlFromDb(): Promise<string> {
   try {
@@ -120,10 +120,10 @@ function buildProjects(bitlabUrl: string): Project[] {
 }
 
 /**
- * Fallback utilisé si la table TeamMember est vide (ex. post-déploiement
- * avant qu'un admin ne la peuple). Évite une page avec zéro équipe
- * affichée côté public. À retirer dès que la DB contient ≥ 1 membre
- * publié (vérifié dynamiquement dans `getPublishedMembers`).
+ * Fallback used when the TeamMember table is empty (e.g. right after
+ * deployment, before an admin populates it). Prevents a public page
+ * with an empty team. Remove once the DB always contains at least 1
+ * published member (checked dynamically in `getPublishedMembers`).
  */
 const FALLBACK_MEMBERS = [
   {
@@ -142,7 +142,7 @@ const FALLBACK_MEMBERS = [
   },
 ];
 
-/** Charge les membres publiés depuis la DB ; retombe sur le fallback si vide. */
+/** Loads published members from the DB; falls back if empty. */
 async function getPublishedMembers() {
   try {
     const rows = await db.teamMember.findMany({
@@ -160,7 +160,7 @@ async function getPublishedMembers() {
     if (rows.length === 0) return FALLBACK_MEMBERS;
     return rows;
   } catch {
-    // Table absente (migration pas encore appliquée) → fallback silencieux.
+    // Table missing (migration not applied yet): silent fallback.
     return FALLBACK_MEMBERS;
   }
 }
@@ -175,7 +175,7 @@ type PartnerRow = {
   initials: string;
 };
 
-/** Charge les partenaires publiés groupés par tier. Table absente → [] silencieux. */
+/** Loads published partners grouped by tier; missing table: silent []. */
 async function getPublishedPartners(): Promise<PartnerRow[]> {
   try {
     return await db.partner.findMany({
@@ -227,7 +227,7 @@ export default async function GandalNexusLandingPage() {
     <div className="relative min-h-screen bg-background">
       <div aria-hidden className="starfield pointer-events-none" />
 
-      {/* Topbar légère */}
+      {/* Lightweight topbar */}
       <header className="relative z-10 border-b bg-card/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-y-2 gap-x-3 px-4 py-3">
           <Link href="/gandalnexus" className="flex items-center gap-2 font-display font-bold">
@@ -411,7 +411,7 @@ export default async function GandalNexusLandingPage() {
         </ul>
       </section>
 
-      {/* Équipe */}
+      {/* Team */}
       <section className="relative z-10 border-t bg-muted/30">
         <div className="mx-auto w-full max-w-6xl px-4 py-16">
           <div className="mb-8 text-center">

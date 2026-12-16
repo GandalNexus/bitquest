@@ -9,15 +9,15 @@ function getSignSecret(): string | null {
 }
 
 /**
- * POST /api/bitlab/deep-link/verify-return — vérifie qu'un retour BitLab
- * est authentique (signature HMAC + ts frais).
+ * POST /api/bitlab/deep-link/verify-return: verifies a BitLab return
+ * is authentic (HMAC signature + fresh ts).
  *
- * Si BITLAB_SIGN_SECRET n'est pas configuré, l'endpoint renvoie
- * `{ ok: true, enforced: false }` (nothing to verify). Sinon, il
- * vérifie et retourne `{ ok: true | false, enforced: true }`.
+ * If BITLAB_SIGN_SECRET is not configured, the endpoint returns
+ * `{ ok: true, enforced: false }` (nothing to verify). Otherwise, it
+ * verifies and returns `{ ok: true | false, enforced: true }`.
  */
 export async function POST(req: Request) {
-  // Rate-limit IP AVANT auth (anti-DoS), ratio × 4 du userId limit.
+  // IP rate-limit BEFORE auth (anti-DoS), 4x the userId limit.
   if (!(await rateLimit(`bitlab-dl-verify-ip:${clientIp(req)}`, 240, 60_000))) {
     return jsonWithProtocolVersion({ error: "Trop de requêtes depuis cette IP." }, { status: 429 });
   }

@@ -1,4 +1,4 @@
-# Certificates v1 — Format and verification
+# Certificates v1: Format and verification
 
 > Specification of the Certificate v1 format issued by BitQuest
 > instances. Document for third-party integrators (portfolios, relays,
@@ -97,7 +97,7 @@ Response:
 
 In v1, the signature is symmetric (HMAC). Only the server holding
 `CERT_SIGN_SECRET` can re-sign and verify. This is intentionally
-constrained to simplify rollout — v2 Schnorr will open offline
+constrained to simplify rollout, v2 Schnorr will open offline
 verification to any client that knows the instance's pubkey (NIP-11
 Nostr style).
 

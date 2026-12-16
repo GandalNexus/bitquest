@@ -3,12 +3,12 @@ import { isCookieAuthenticated, requireCsrf } from "@/lib/auth/csrf";
 import { issueEmailVerification } from "@/lib/auth/email-verification";
 
 /**
- * POST /api/auth/verification/send — (ré)émet un lien de vérification
- * pour l'utilisateur courant. Utile après register ou pour relancer.
+ * POST /api/auth/verification/send: (re)sends a verification link for
+ * the current user. Useful after register or to trigger it again.
  *
- * - Refuse les guests (pas d'email)
- * - Refuse les users déjà vérifiés (économise un roundtrip SMTP futur)
- * - Rate-limite 3/min par userId (évite le spam SMTP)
+ * - Rejects guests (no email)
+ * - Rejects already-verified users (saves a future SMTP roundtrip)
+ * - Rate-limits 3/min per userId (prevents SMTP spam)
  */
 export async function POST(req: Request) {
   const user = await authenticate(req);
@@ -35,9 +35,9 @@ export async function POST(req: Request) {
   }
 
   const { url, dispatched } = await issueEmailVerification(user.id);
-  // devUrl exposé uniquement quand aucun provider réel n'a traité le
-  // mail (dev sans RESEND_API_KEY, ou erreur silencieuse). En prod avec
-  // provider actif, le front n'a pas besoin de l'URL.
+  // devUrl exposed only when no real provider handled the mail (dev
+  // without RESEND_API_KEY, or a silent error). In prod with an active
+  // provider the front end does not need the URL.
   const devUrl =
     process.env.NODE_ENV === "production" || dispatched ? undefined : url;
   return Response.json({ ok: true, dispatched, devUrl });

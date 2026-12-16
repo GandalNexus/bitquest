@@ -1,8 +1,8 @@
 import { db } from "@/lib/db";
 
-// Next 16 revalide la route toutes les 60s (aligné sur le cache CDN
-// annoncé via `cache-control`). Sans ça, le route handler serait rendu
-// statique au build et les modifications admin ne seraient jamais vues.
+// Next 16 revalidates the route every 60s (aligned with the CDN cache
+// announced via `cache-control`). Otherwise the route handler would be
+// built statically and admin changes would never show.
 export const revalidate = 60;
 
 const SINGLETON_ID = "singleton";
@@ -19,23 +19,23 @@ const PUBLIC_CORS_HEADERS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, OPTIONS",
   "access-control-max-age": "3600",
-  // Cache court côté CDN pour éviter de taper la DB à chaque visite.
-  // 60s = compromis : les modifications admin sont visibles rapidement,
-  // mais les visites répétées ne touchent pas la DB.
+  // Short CDN cache to avoid hitting the DB on every visit.
+  // 60s is the compromise: admin changes show up quickly,
+  // while repeated visits do not touch the DB.
   "cache-control": "public, max-age=60, s-maxage=60",
 } as const;
 
 /**
- * GET /api/public/landing-config — consommé par la landing statique (repo
- * `landing/`) pour récupérer les URL de redirection + les membres d'équipe
- * + les sponsors/partenaires configurés côté admin.
+ * GET /api/public/landing-config: consumed by the static landing (repo
+ * `landing/`) to fetch the redirect URLs + team members
+ * + sponsors/partners configured on the admin side.
  *
- * Volontairement public, sans auth, CORS *. Zéro donnée sensible : tout
- * ce qui est retourné est déjà exposé publiquement sur `/gandalnexus`.
+ * Deliberately public, no auth, CORS *. Zero sensitive data: everything
+ * returned is already publicly exposed on `/gandalnexus`.
  *
- * Si la DB est down, on retourne un payload minimal avec juste les URL
- * defaults — pour que la landing statique ne casse jamais, elle a elle
- * aussi ses propres defaults en HTML (double sécurité).
+ * If the DB is down, we return a minimal payload with just the URL
+ * defaults, so the static landing never breaks: it also carries
+ * its own HTML defaults (double safety net).
  */
 export async function GET() {
   try {
@@ -96,7 +96,7 @@ export async function GET() {
 
     return Response.json(payload, { headers: PUBLIC_CORS_HEADERS });
   } catch {
-    // DB injoignable → payload minimal, la landing a ses propres defaults.
+    // DB unreachable: minimal payload, the landing has its own defaults.
     return Response.json(
       {
         ...DEFAULT_URLS,

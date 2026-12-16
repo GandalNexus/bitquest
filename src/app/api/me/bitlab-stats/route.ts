@@ -2,18 +2,18 @@ import { authenticate, unauthorized } from "@/lib/bitquest/session";
 import { db } from "@/lib/db";
 
 /**
- * GET /api/me/bitlab-stats — stats d'activité BitLab de l'utilisateur
- * courant pour la tuile "Missions pratiques" du dashboard (I4).
+ * GET /api/me/bitlab-stats: BitLab activity stats of the current user
+ * for the dashboard "Missions pratiques" tile (I4).
  *
- * Retourne :
- *   - proofCount : nombre total de preuves BitLab vérifiées
- *   - consumedCount : subset ayant donné lieu à une récompense (quête
- *     complétée)
- *   - lastProof : la plus récente preuve enrichie du titre de la quête
- *     (ou null si l'user n'en a jamais soumis)
+ * Returns:
+ *   - proofCount: total number of verified BitLab proofs
+ *   - consumedCount: subset that led to a reward (quest
+ *     completed)
+ *   - lastProof: latest proof enriched with the quest title
+ *     (or null if the user never submitted one)
  *
- * Pas de rate-limit dédié : endpoint lecture-seule et scope user.
- * Le pattern suit la convention `/api/me/*` déjà en place.
+ * No dedicated rate limit: read-only endpoint, user scope.
+ * The pattern follows the existing `/api/me/*` convention.
  */
 export async function GET(req: Request) {
   const user = await authenticate(req);
@@ -35,9 +35,9 @@ export async function GET(req: Request) {
     }),
   ]);
 
-  // Pas de FK entre BitLabProof.questCode et Quest.code — on fait un
-  // lookup secondaire si une dernière preuve existe. Si la quête a
-  // été supprimée côté admin, on garde le questCode brut comme titre.
+  // No FK between BitLabProof.questCode and Quest.code, so we do a
+  // secondary lookup if a latest proof exists. If the quest was
+  // deleted on the admin side, keep the raw questCode as title.
   let lastProofEnriched: {
     questCode: string;
     questTitle: string;

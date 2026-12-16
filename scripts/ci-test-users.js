@@ -1,10 +1,10 @@
 /**
- * Script idempotent utilisé par la CI pour créer les comptes de test
- * (editor-test, learner-test) après le seed. Pas d'équivalent interactif
- * dans le seed principal — ces comptes sont spécifiques aux tests E2E.
+ * Idempotent script used by CI to create the test accounts
+ * (editor-test, learner-test) after the seed. No interactive
+ * equivalent in the main seed: these accounts are specific to E2E tests.
  *
- * NB: fichier .js volontairement en CommonJS pour tourner avec `node`
- * sans build intermédiaire.
+ * NB: .js file deliberately in CommonJS to run with `node`
+ * without an intermediate build.
  */
 /* eslint-disable @typescript-eslint/no-require-imports */
 const { PrismaClient } = require("@prisma/client");

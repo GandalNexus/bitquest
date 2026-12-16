@@ -19,9 +19,10 @@ import {
 } from "@/lib/auth/return-to";
 
 /**
- * Lit le `returnTo` dans les query params si on est en retour d'un SSO
- * BitLab (/api/auth/bitlab-sso sans session). Isolé sous une Suspense
- * boundary car `useSearchParams()` l'impose en App Router.
+ * Reads the `returnTo` query param when coming back from a BitLab SSO
+ * redirect (/api/auth/bitlab-sso without a session). Isolated under a
+ * Suspense boundary because `useSearchParams()` requires it in the
+ * App Router.
  */
 function ReturnToBridge() {
   const searchParams = useSearchParams();
@@ -32,9 +33,9 @@ function ReturnToBridge() {
     return raw && isSafeReturnTo(raw) ? raw : null;
   }, [searchParams]);
 
-  // Dès qu'une session est active, si on a un returnTo valide, on
-  // renavigue vers le flow SSO. BitQuest re-détectera son cookie et
-  // redirigera vers BitLab avec un launch_token frais.
+  // As soon as a session is active, if we have a valid returnTo,
+  // navigate back into the SSO flow. BitQuest will re-detect its
+  // cookie and redirect to BitLab with a fresh launch_token.
   useEffect(() => {
     if (!sessionReady || !userId || !returnTo) return;
     if (typeof window === "undefined") return;
@@ -115,12 +116,12 @@ function BitQuestApp() {
 }
 
 export default function Page() {
-  // ThemeProvider + QueryClientProvider sont désormais fournis par
-  // `src/app/providers.tsx` (monté depuis layout.tsx). Les déplacer
-  // hors de cette page client évite le warning React :
-  //   « Encountered a script tag while rendering React component »
-  // qu'émettait le script anti-FOUC de next-themes quand ThemeProvider
-  // vivait sous un boundary `"use client"`.
+  // ThemeProvider + QueryClientProvider are now provided by
+  // `src/app/providers.tsx` (mounted from layout.tsx). Moving them
+  // out of this client page avoids the React warning:
+  //   "Encountered a script tag while rendering React component"
+  // emitted by next-themes' anti-FOUC script when ThemeProvider
+  // lived under a `"use client"` boundary.
   return (
     <>
       <Suspense fallback={null}>

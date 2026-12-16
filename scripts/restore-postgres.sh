@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #
-# restore-postgres.sh — Restaure un dump Postgres .dump.gz.
+# restore-postgres.sh: restores a .dump.gz Postgres dump.
 #
 # Usage :
 #   scripts/restore-postgres.sh backups/bitquest-20261111T130000Z.dump.gz
 #
-# Prérequis :
-#   - Soit le container docker `bitquest-db` tourne (default).
-#   - Soit `pg_restore` est installé côté host et `DATABASE_URL` pointe vers la DB.
+# Prerequisites:
+#   - Either the docker container `bitquest-db` is running (default).
+#   - Or `pg_restore` is installed on the host and `DATABASE_URL` points to the DB.
 #
-# ⚠️  Ce script DROP et recrée les objets (clean=true, if-exists=true).
-#     Exige une confirmation interactive sauf si `FORCE=1` est défini.
+# ⚠️  This script DROPs and recreates the objects (clean=true, if-exists=true).
+#     Requires interactive confirmation unless `FORCE=1` is set.
 
 set -euo pipefail
 

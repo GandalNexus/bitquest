@@ -1,8 +1,8 @@
 /**
- * Tests pour `requireRoleSsr` et `getCurrentUser`.
+ * Tests for `requireRoleSsr` and `getCurrentUser`.
  *
- * On mocke `next/headers.cookies()` et `src/lib/db` pour piloter la session
- * et la base sans démarrer de serveur.
+ * `next/headers.cookies()` and `src/lib/db` are mocked to drive the session
+ * and the database without starting a server.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 

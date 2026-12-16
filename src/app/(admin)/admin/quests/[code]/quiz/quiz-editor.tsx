@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { readCookie } from "@/lib/bitquest/client";
 
-/* ============ Types éditeur ============ */
+/* ============ Editor types ============ */
 
 type QuestionState =
   | {
@@ -47,7 +47,7 @@ const EMPTY_TF: QuestionState = {
   explanation: "",
 };
 
-/* ============ Éditeur ============ */
+/* ============ Editor ============ */
 
 export function QuizEditor({
   code,
@@ -103,7 +103,7 @@ export function QuizEditor({
   const onSave = async () => {
     setError(null);
     setSaved(false);
-    // Nettoyage client : retire les options vides pour MCQ et borne correctIndex
+    // Client-side cleanup: drop empty options for MCQs and bound correctIndex
     const cleaned: QuestionState[] = questions.map((q) => {
       if (q.type === "MCQ") {
         const opts = q.options.map((o) => o.trim()).filter((o) => o.length > 0);

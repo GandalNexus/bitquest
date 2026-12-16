@@ -4,12 +4,12 @@ import { issueLaunchToken, LAUNCH_TOKEN_TTL_SECONDS } from "@/lib/auth/launch-to
 import { PROTOCOL_VERSION } from "@/lib/bitlab/protocol";
 
 /**
- * POST /api/auth/launch-token — émet un JWT court-terme qui identifie
- * l'utilisateur BitQuest courant pour BitLab.
+ * POST /api/auth/launch-token: issues a short-lived JWT identifying
+ * the current BitQuest user to BitLab.
  *
- * Usage typique : BitQuest l'appelle juste avant d'ouvrir une deep-link
- * BitLab (utilisé aussi directement par /api/bitlab/deep-link). Le token
- * est destiné à être consommé une seule fois par le serveur BitLab via
+ * Typical usage: BitQuest calls it right before opening a BitLab
+ * deep link (also used directly by /api/bitlab/deep-link). The token
+ * is meant to be consumed exactly once by the BitLab server via
  * /api/auth/verify-launch-token.
  */
 export async function POST(req: Request) {

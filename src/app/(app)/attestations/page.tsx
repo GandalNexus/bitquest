@@ -13,14 +13,14 @@ export const metadata = {
 };
 
 /**
- * Page apprenant « Mes attestations » (LOT 26).
+ * Learner page "Mes attestations" (LOT 26).
  *
- * Expose le registre immuable des `Attestation` créées par le handler
- * event-bus (`src/lib/handlers/attestations.ts`). Chaque ligne = une
- * preuve cryptographiable future (export NIP/Nostr) que l'apprenant
- * peut porter hors de BitQuest.
+ * Exposes the immutable registry of `Attestation` rows created by the
+ * event-bus handler (`src/lib/handlers/attestations.ts`). Each row is
+ * a future cryptographically provable achievement (NIP/Nostr export)
+ * the learner can carry outside BitQuest.
  *
- * Lecture seule (pas de delete/edit — manifesto : trace pédagogique).
+ * Read-only (no delete/edit: manifesto, pedagogical trace).
  */
 export default async function MyAttestationsPage() {
   const auth = await requireRoleSsr("APPRENTICE");

@@ -1,4 +1,4 @@
-/* Contrats d'API client BitQuest — partagés entre toutes les vues */
+/* BitQuest client API contracts, shared across all views */
 
 export interface LevelInfo {
   level: number;
@@ -285,7 +285,7 @@ export function clearStoredSession() {
   window.localStorage.removeItem(SESSION_KEY);
 }
 
-/** Lit la valeur d'un cookie côté document (readable seulement). */
+/** Reads a cookie value document-side (readable only). */
 export function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
   const target = `${name}=`;
@@ -303,12 +303,12 @@ async function request<T>(path: string, init?: { method?: string; body?: unknown
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
-  // Back-compat : envoie les headers legacy tant que la session localStorage existe.
+  // Back-compat: sends the legacy headers as long as the localStorage session exists.
   if (session) {
     headers["x-gn-user-id"] = session.userId;
     headers["x-gn-token"] = session.token;
   }
-  // CSRF sur les mutations (si cookie disponible — sinon le serveur fera confiance aux headers legacy).
+  // CSRF on mutations (if the cookie is available; otherwise the server trusts legacy headers).
   const method = init?.method ?? "GET";
   if (method !== "GET" && method !== "HEAD") {
     const csrf = readCookie(CSRF_COOKIE);
@@ -317,7 +317,7 @@ async function request<T>(path: string, init?: { method?: string; body?: unknown
   const res = await fetch(path, {
     method,
     headers,
-    credentials: "include", // envoie bq_session (HttpOnly) et bq_csrf (readable)
+    credentials: "include", // sends bq_session (HttpOnly) and bq_csrf (readable)
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   const data = await res.json().catch(() => ({}));

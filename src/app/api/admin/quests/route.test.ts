@@ -1,5 +1,5 @@
 /**
- * Tests de /api/admin/quests (POST — création quête).
+ * Tests for /api/admin/quests (POST, quest creation).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,12 +1,12 @@
 /**
- * Test de couverture Logger — P1.5.
+ * Logger coverage test: P1.5.
  *
- * Verrouille le fait qu'aucun fichier de `src/` n'utilise `console.*`
- * directement : tout doit passer par `logger("scope")` (pino + redaction
- * + relais Sentry automatique sur .error()).
+ * Locks in the fact that no file in `src/` uses `console.*` directly:
+ * everything must go through `logger("scope")` (pino + redaction
+ * + automatic Sentry relay on .error()).
  *
- * Allowlist : les fichiers de setup (ex. sentry config) qui ont besoin
- * de logger via console avant que pino soit chargé.
+ * Allowlist: setup files (e.g. sentry config) that need to log via
+ * console before pino is loaded.
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -17,11 +17,11 @@ const SRC_ROOT = join(__dirname, "..");
 const CONSOLE_RE = /\bconsole\.(log|error|warn|info|debug|trace)\s*\(/;
 
 /**
- * Fichiers explicitement autorisés à utiliser `console.*`.
- * Clé : chemin relatif depuis `src/`.
+ * Files explicitly allowed to use `console.*`.
+ * Key: path relative to `src/`.
  */
 const ALLOWLIST: Record<string, string> = {
-  // Aucun pour l'instant — tout le monde passe par logger().
+  // None for now: everyone goes through logger().
 };
 
 function listSourceFiles(dir: string, acc: string[] = []): string[] {

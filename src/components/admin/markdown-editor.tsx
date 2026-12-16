@@ -22,19 +22,19 @@ import { useRef } from "react";
 import "@mdxeditor/editor/style.css";
 
 /**
- * Éditeur Markdown WYSIWYG partagé (admin content). Monté côté client
- * uniquement (import dynamique { ssr: false } chez l'appelant) car
- * `@mdxeditor/editor` dépend de Lexical → pas de SSR.
+ * Shared WYSIWYG Markdown editor (admin content). Client-side only,
+ * mounting (dynamic import { ssr: false } on the caller) because
+ * `@mdxeditor/editor` depends on Lexical, so no SSR.
  *
  * Plugins actifs :
  *   - headings (H1-H6), listes (bullet/ordered), citations, HR
- *   - liens inline + dialogue d'édition (titre + href)
- *   - blocs de code inline (sans highlight — on reste Markdown pur,
- *     le rendu public utilise react-syntax-highlighter)
+ *   - inline links + edit dialog (title + href)
+ *   - inline code blocks (no highlighting, plain Markdown only,
+ *     the public rendering uses react-syntax-highlighter)
  *   - markdown shortcuts (# → H1, * → bullet, > → blockquote, etc.)
  *
- * Propagation : `onChange(nextMarkdown)` est appelé à chaque frappe.
- * L'appelant garde l'état parent et peut repasser `value` pour reset.
+ * Propagation: `onChange(nextMarkdown)` is called on every keystroke.
+ * The caller owns the parent state and can pass `value` back to reset.
  */
 export function MarkdownEditor({
   value,

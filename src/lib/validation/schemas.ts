@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 /* ============================================================
- * Validation Zod — frontières d'API BitQuest.
+ * Zod validation: BitQuest API boundaries.
  *
- * Chaque route POST importe le schéma dédié et appelle
- * `parseJsonBody(req, schema)` pour obtenir un payload typé OU une
- * Response 400 avec un message formaté.
+ * Each POST route imports the dedicated schema and calls
+ * `parseJsonBody(req, schema)` to get a typed payload OR a
+ * 400 Response with a formatted message.
  * ============================================================ */
 
 /* ---------- /api/auth ---------- */
@@ -80,7 +80,7 @@ export type AdminChangeRoleBody = z.infer<typeof adminChangeRoleSchema>;
 
 /* ---------- /api/admin/courses ---------- */
 
-/** Slug : kebab-case ASCII, 2-80 caractères, ne commence/termine pas par -. */
+/** Slug: ASCII kebab-case, 2-80 chars, does not start/end with -. */
 export const slugSchema = z
   .string()
   .trim()
@@ -90,8 +90,8 @@ export const slugSchema = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Le slug doit être en kebab-case (ex. mon-cours).");
 
 /**
- * Horodatage ISO ou null. Un cours publié a `publishedAt` non null.
- * L'entrée peut être `null`, une string ISO parse-able, ou absente (undefined).
+ * ISO timestamp or null. A published course has non-null `publishedAt`.
+ * Input can be `null`, a parseable ISO string, or absent (undefined).
  */
 const publishedAtSchema = z
   .union([z.string().datetime({ message: "Date ISO 8601 attendue." }), z.null()])
@@ -174,9 +174,9 @@ export const QUEST_TRACKS = ["INITIATION", "INTERMEDIATE", "ADVANCED", "SPECIAL"
 export const QUEST_MISSION_KINDS = ["SIMULATED", "BITLAB_PROOF"] as const;
 
 /**
- * Déclaré ici (avant `adminQuestCreateSchema`) pour éviter une dépendance
- * forward au bloc mission plus bas. Dupliqué dans `/api/admin/quests/
- * [code]/mission` export ci-dessous — valeur canonique, on réexporte.
+ * Declared here (before `adminQuestCreateSchema`) to avoid a forward
+ * dependency on the mission block below. Duplicated in the `/api/admin/quests/
+ * [code]/mission` export below: canonical value, re-exported.
  */
 export const MISSION_TYPES = [
   "block_explorer",
@@ -189,7 +189,7 @@ export const MISSION_TYPES = [
   "taproot_tweak",
 ] as const;
 
-/** Code quête : identifiant stable public (kebab-case ASCII, 2-60 chars). */
+/** Quest code: public stable identifier (ASCII kebab-case, 2-60 chars). */
 const questCodeSchema = z
   .string()
   .trim()
@@ -199,15 +199,15 @@ const questCodeSchema = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Le code doit être en kebab-case (ex. tx-basics).");
 
 /**
- * Création d'une quête (POST /api/admin/quests). Seule une shape minimale
- * est exigée ; les parties riches (théorie, quiz, mission config) se
- * remplissent ensuite via les builders dédiés.
+ * Quest creation (POST /api/admin/quests). Only a minimal shape
+ * is required; the rich parts (theory, quiz, mission config) are
+ * filled in later via the dedicated builders.
  *
- * - `code` doit être unique en base (409 sinon).
- * - `theorySections` est semi-optionnel : non fourni → `[]` sérialisé.
- * - `missionConfig` est semi-optionnel : non fourni → `{ brief: "", hint: "" }`.
- * - `missionKind` par défaut `SIMULATED` (BITLAB_PROOF s'enclenche quand
- *   la mission est explicitement reliée à une preuve on-chain).
+ * - `code` must be unique in DB (409 otherwise).
+ * - `theorySections` is semi-optional: not provided → serialized `[]`.
+ * - `missionConfig` is semi-optional: not provided → `{ brief: "", hint: "" }`.
+ * - `missionKind` defaults to `SIMULATED` (BITLAB_PROOF kicks in when
+ *   the mission is explicitly bound to an on-chain proof).
  */
 export const adminQuestCreateSchema = z.object({
   code: questCodeSchema,
@@ -227,10 +227,10 @@ export const adminQuestCreateSchema = z.object({
 export type AdminQuestCreateBody = z.infer<typeof adminQuestCreateSchema>;
 
 /**
- * Patch des métadonnées d'une quête.
- * - `code` n'est PAS éditable (ancre publique + clé des badges QUEST_COMPLETE).
- * - `theorySections` / `quiz` / `missionConfig` sont gérés dans des éditeurs
- *   dédiés à venir (Phase 2.6b).
+ * Quest metadata patch.
+ * - `code` is NOT editable (public anchor + key of QUEST_COMPLETE badges).
+ * - `theorySections` / `quiz` / `missionConfig` are managed in dedicated
+ *   editors to come (Phase 2.6b).
  */
 export const adminQuestUpdateSchema = z.object({
   track: z.enum(QUEST_TRACKS).optional(),
@@ -249,8 +249,8 @@ export type AdminQuestUpdateBody = z.infer<typeof adminQuestUpdateSchema>;
 /* ---------- /api/admin/quests/[code]/theory ---------- */
 
 /**
- * Une section théorique d'une quête. `keypoints` peut être vide.
- * Le total sérialisé est borné à ~80 KB pour éviter les JSON extrêmes.
+ * A quest theory section. `keypoints` may be empty.
+ * The serialized total is bounded to ~80 KB to avoid extreme JSON.
  */
 const theorySectionSchema = z.object({
   title: z.string().trim().min(1, "Titre requis.").max(200),
@@ -312,20 +312,20 @@ export type QuizQuestionInput = z.infer<typeof quizQuestionSchema>;
 
 /* ---------- /api/admin/quests/[code]/mission ---------- */
 
-// MISSION_TYPES est désormais défini en tête de section quests (ligne ~180)
-// pour satisfaire la référence depuis `adminQuestCreateSchema`. On garde
-// un commentaire ici pour pointer vers l'endroit canonique.
+// MISSION_TYPES is now defined at the top of the quests section (line ~180)
+// to satisfy the reference from `adminQuestCreateSchema`. This comment
+// points to the canonical location.
 
 /**
- * Configuration mission : type + texte (brief, hint) + bag JSON type-spécifique.
+ * Mission config: type + text (brief, hint) + type-specific JSON bag.
  *
- * - `missionType` : l'un des 8 générateurs supportés par missions.ts.
- * - `brief` / `hint` : texte affiché à l'apprenant (champs standard de
- *   l'enveloppe missionConfig telle que générée au seed).
- * - `config` : objet libre que generateMission(type, config) consomme
- *   (target, feeSats, policy, …). Le shape dépend du type mais reste
- *   permissif ici — les builders dédiés par type pourront arriver plus
- *   tard sans invalider les configs existantes.
+ * - `missionType`: one of the 8 generators supported by missions.ts.
+ * - `brief` / `hint`: text shown to the learner (standard fields of
+ *   the missionConfig envelope as generated at seed time).
+ * - `config`: free-form object consumed by generateMission(type, config)
+ *   (target, feeSats, policy, ...). The shape depends on the type but stays
+ *   permissive here: dedicated per-type builders may come later
+ *   without invalidating existing configs.
  */
 export const adminQuestMissionSchema = z
   .object({
@@ -344,10 +344,10 @@ export type AdminQuestMissionBody = z.infer<typeof adminQuestMissionSchema>;
 /* ---------- /api/admin/team-members ---------- */
 
 /**
- * Validation CRUD membres de l'équipe GandalNexus (landing publique).
- * - `initials` : 1 à 4 caractères (fallback avatar).
- * - `avatarUrl` : URL http(s) optionnelle.
- * - `publishedAt` : ISO string | null (brouillon).
+ * CRUD validation for GandalNexus team members (public landing).
+ * - `initials`: 1 to 4 chars (avatar fallback).
+ * - `avatarUrl`: optional http(s) URL.
+ * - `publishedAt`: ISO string | null (draft).
  */
 const teamMemberCoreSchema = z.object({
   name: z.string().trim().min(2, "Nom trop court.").max(80, "Nom trop long."),
@@ -378,7 +378,7 @@ export type AdminTeamMemberCreateBody = z.infer<typeof adminTeamMemberCreateSche
 export type AdminTeamMemberUpdateBody = z.infer<typeof adminTeamMemberUpdateSchema>;
 
 /* ============================================================
- * Partenaires / sponsors (landing /gandalnexus)
+ * Partners / sponsors (landing /gandalnexus)
  * ============================================================ */
 
 export const PARTNER_TIERS = ["SPONSOR", "PARTNER", "SUPPORTER"] as const;
@@ -421,9 +421,9 @@ export type AdminPartnerUpdateBody = z.infer<typeof adminPartnerUpdateSchema>;
 
 /* ---------- /api/admin/landing-config ---------- */
 
-// URL validator restrictive mais pratique : http(s), longueur bornée.
-// Accepte localhost pour le dev. Rejette les schemas exotiques
-// (javascript:, data:, file:…) via l'allow-list sur protocol.
+// Restrictive but practical URL validator: http(s), bounded length.
+// Accepts localhost for dev. Rejects exotic schemes
+// (javascript:, data:, file:…) via the protocol allow-list.
 const landingUrlSchema = z
   .string()
   .trim()
@@ -441,9 +441,9 @@ const landingUrlSchema = z
     { message: "URL invalide : http(s) requis." },
   );
 
-// Optionnels : accepte "" (vide = effacer la valeur) ou une URL valide.
-// Transformés en `null` côté API avant persistance pour que le landing
-// masque le slot UI correspondant.
+// Optional: accepts "" (empty = clear the value) or a valid URL.
+// Transformed to `null` on the API side before persistence so the landing
+// hides the corresponding UI slot.
 const optionalLandingUrlSchema = z
   .string()
   .trim()
@@ -470,8 +470,8 @@ const optionalEmailSchema = z
     { message: "Email invalide ou champ vide pour effacer." },
   );
 
-// Nostr pubkey : hex 64 chars OU npub1... (bech32, 63 chars typiquement).
-// Format strict mais permissif pour les deux encodages canoniques.
+// Nostr pubkey: 64 hex chars OR npub1... (bech32, typically 63 chars).
+// Strict format but permissive for the two canonical encodings.
 const optionalNostrSchema = z
   .string()
   .trim()
@@ -515,7 +515,7 @@ export const BADGE_CONDITION_TYPES = [
   "PERFECT_QUIZ",
 ] as const;
 
-/** Code badge : identifiant stable (kebab-case ASCII, 2-60 caractères). */
+/** Badge code: stable identifier (ASCII kebab-case, 2-60 chars). */
 const badgeCodeSchema = z
   .string()
   .trim()
@@ -536,7 +536,7 @@ export const adminBadgeCreateSchema = z.object({
 
 export type AdminBadgeCreateBody = z.infer<typeof adminBadgeCreateSchema>;
 
-/** Patch : code immuable (référencé par UserBadge + usages hors-DB). */
+/** Patch: immutable code (referenced by UserBadge + non-DB usages). */
 export const adminBadgeUpdateSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   description: z.string().trim().min(2).max(500).optional(),
@@ -550,7 +550,7 @@ export type AdminBadgeUpdateBody = z.infer<typeof adminBadgeUpdateSchema>;
 
 /* ---------- /api/admin/challenges ---------- */
 
-/** Date ISO day stricte "YYYY-MM-DD" (pas de timestamp, pas de timezone). */
+/** Strict ISO day date "YYYY-MM-DD" (no timestamp, no timezone). */
 export const isoDaySchema = z
   .string()
   .trim()
@@ -598,9 +598,9 @@ export type ChangePasswordBody = z.infer<typeof changePasswordSchema>;
 /* ---------- /api/me/delete ---------- */
 
 /**
- * Suppression RGPD. Les comptes enregistrés doivent confirmer avec leur
- * mot de passe courant ; les guests peuvent supprimer sans mot de passe
- * (ils n'en ont pas) mais la chaîne "DELETE" doit correspondre.
+ * GDPR deletion. Registered accounts must confirm with their
+ * current password; guests can delete without a password
+ * (they have none) but the "DELETE" string must match.
  */
 export const deleteAccountSchema = z.object({
   confirmation: z.literal("DELETE", { message: 'Tape "DELETE" pour confirmer.' }),
@@ -612,8 +612,8 @@ export type DeleteAccountBody = z.infer<typeof deleteAccountSchema>;
 /* ---------- /api/auth/verify-launch-token ---------- */
 
 /**
- * Vérification d'un launch token GandalNexus par BitLab (server-to-server).
- * Body minimal : `{ token }`. Pas d'autre champ — tout vient du JWT.
+ * GandalNexus launch token verification by BitLab (server-to-server).
+ * Minimal body: `{ token }`. No other field: everything comes from the JWT.
  */
 export const verifyLaunchTokenSchema = z.object({
   token: z.string().min(32, "Launch token invalide.").max(4096),
@@ -627,9 +627,9 @@ export const BITLAB_NETWORKS = ["testnet4", "signet", "regtest"] as const;
 export const BITLAB_PROOF_KINDS = ["TX", "BLOCK", "INVOICE", "CHANNEL", "ADDRESS"] as const;
 
 /**
- * Soumission d'une preuve de mission. Shape volontairement permissive sur
- * le payload : chaque kind a ses champs attendus et la validation métier
- * (vérif mempool / décodage BOLT11) vit dans le handler, pas le schema.
+ * Mission proof submission. Shape intentionally permissive on
+ * the payload: each kind has its expected fields and business validation
+ * (mempool check / BOLT11 decoding) lives in the handler, not the schema.
  */
 export const bitlabProofSchema = z.object({
   questCode: z
@@ -642,8 +642,8 @@ export const bitlabProofSchema = z.object({
   network: z.enum(BITLAB_NETWORKS),
   payload: z.record(z.string(), z.unknown()).default({}),
   /**
-   * JWT challenge obligatoire (Phase 3 hardening). Émis par
-   * /api/bitlab/challenge, vérifié + nonce consommé (Redis).
+   * Required challenge JWT (Phase 3 hardening). Issued by
+   * /api/bitlab/challenge, verified + nonce consumed (Redis).
    */
   challenge: z.string().min(16, "JWT challenge requis."),
 });
@@ -661,9 +661,9 @@ export const bitlabChallengeSchema = z.object({
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "questCode doit être en kebab-case."),
   kind: z.enum(BITLAB_PROOF_KINDS),
   /**
-   * ID de MissionAttempt émis par /api/bitlab/deep-link. Optionnel : les
-   * clients qui appellent directement challenge (hors deep-link) peuvent
-   * l'omettre, mais la tentative ne sera pas tracée côté dashboard.
+   * MissionAttempt ID issued by /api/bitlab/deep-link. Optional: legacy
+   * clients calling challenge directly (outside deep-link) may
+   * omit it, but the attempt will not be traced in the dashboard.
    */
   attemptId: z.string().trim().min(1).max(64).optional(),
 });
@@ -687,9 +687,9 @@ export const bitlabDeepLinkSchema = z.object({
 export type BitlabDeepLinkBody = z.infer<typeof bitlabDeepLinkSchema>;
 
 /**
- * Action sur une MissionAttempt (LOT 1). Pour l'instant, seul `abandon`
- * est accepté : les transitions terminales serveur (COMPLETED, FAILED,
- * EXPIRED) ne sont pas exposées au client.
+ * Action on a MissionAttempt (LOT 1). For now, only `abandon`
+ * is accepted: server terminal transitions (COMPLETED, FAILED,
+ * EXPIRED) are not exposed to the client.
  */
 export const bitlabAttemptActionSchema = z.object({
   action: z.literal("abandon"),
@@ -709,8 +709,8 @@ export const bitlabDeepLinkVerifySchema = z.object({
   ts: z.number().int().positive(),
   sig: z.string().min(16).max(128),
   /**
-   * Version du protocole lue depuis l'URL de retour BitLab. Facultatif
-   * pour supporter les URLs émises avant P0.3 (fallback legacy côté verify).
+   * Protocol version read from the BitLab return URL. Optional,
+   * to support URLs emitted before P0.3 (legacy fallback on verify).
    */
   v: z.number().int().positive().max(999).optional(),
 });
@@ -725,12 +725,12 @@ export const verifyEmailSchema = z.object({
 
 export type VerifyEmailBody = z.infer<typeof verifyEmailSchema>;
 
-/* ---------- Helper générique ---------- */
+/* ---------- Generic helper ---------- */
 
 /**
- * Parse le corps JSON de la requête et le valide contre un schéma Zod.
- * - Succès → `{ ok: true, data }`.
- * - Échec parse / schéma → `{ ok: false, response: Response(400) }` à retourner tel quel.
+ * Parses the request JSON body and validates it against a Zod schema.
+ * - Success → `{ ok: true, data }`.
+ * - Parse / schema failure → `{ ok: false, response: Response(400) }` to return as-is.
  */
 export async function parseJsonBody<T extends z.ZodTypeAny>(
   req: Request,

@@ -5,12 +5,12 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Search, X } from "lucide-react";
 
 /**
- * Barre de recherche générique pour les listes admin/studio (Courses,
- * Chapters, Lessons, Challenges…). Synchronise `q=` dans l'URL ; la
- * page SSR relit le paramètre et filtre côté Prisma via
+ * Generic search bar for admin/studio lists (Courses,
+ * Chapters, Lessons, Challenges...). Syncs `q=` in the URL; the
+ * SSR page reads the param back and filters via Prisma with
  * `contains, mode: "insensitive"` (ILIKE Postgres).
  *
- * Reset la pagination (`page=1`) à chaque nouvelle recherche.
+ * Resets pagination (`page=1`) on every new search.
  */
 export function CrudSearchBar({
   initialQuery,

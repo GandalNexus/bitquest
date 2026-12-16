@@ -1,17 +1,17 @@
 /**
- * Consommation atomique d'une preuve BitLab — Phase 3 hardening (P0.2).
+ * Atomic consumption of a BitLab proof: Phase 3 hardening (P0.2).
  *
- * Problème : `/api/quests/[code]/progress` lisait puis mettait à jour
- * `bitLabProof.consumed`. Deux `mission_submit` concurrents pouvaient tous
- * deux voir la même preuve `consumed: false` et créditer les récompenses
- * deux fois (XP mission, bonus de complétion, sats, event QUEST_COMPLETED).
+ * Problem: `/api/quests/[code]/progress` read then updated the proof
+ * `bitLabProof.consumed`. Two concurrent `mission_submit` calls could
+ * both see the same `consumed: false` proof and grant the rewards
+ * twice (mission XP, completion bonus, sats, QUEST_COMPLETED event).
  *
- * Fix : lecture + updateMany conditionnel (`where: { id, consumed: false }`).
- * Le moteur SQL garantit qu'une seule des deux transactions voit count = 1 ;
- * les autres voient count = 0 et sont traitées comme DUPLICATE.
+ * Fix: read + conditional updateMany (`where: { id, consumed: false }`).
+ * The SQL engine guarantees only one of the two transactions sees
+ * count = 1; the others see count = 0 and are treated as DUPLICATE.
  *
- * API volontairement minimale (signature Prisma-compatible, pas de dépendance
- * dure au client Prisma) pour faciliter les tests unitaires avec mock.
+ * Deliberately minimal API (Prisma-compatible signature, no hard
+ * dependency on the Prisma client) to ease unit testing with mocks.
  */
 
 export interface BitLabProofRow {
@@ -42,16 +42,16 @@ export type ConsumeBitlabProofResult =
   | { status: "NO_PROOF" };
 
 /**
- * Tente de consommer la preuve BitLab la plus récente (tous kinds confondus)
- * pour `(userId, questCode)`.
+ * Tries to consume the most recent BitLab proof (all kinds)
+ * for `(userId, questCode)`.
  *
- * - `CONSUMED` : preuve trouvée et marquée `consumed: true` dans cet appel.
- *   L'appelant peut créditer les récompenses.
- * - `DUPLICATE` : une preuve existe mais a déjà été consommée (par cet appel
- *   concurrent ou un précédent). L'appelant NE DOIT PAS créditer, et doit
- *   logger un audit outcome `DUPLICATE`.
- * - `NO_PROOF` : aucune preuve enregistrée pour cette quête. L'apprenant
- *   doit d'abord poster via `/api/bitlab/proof`.
+ * - `CONSUMED`: proof found and marked `consumed: true` by this call.
+ *   The caller may grant the rewards.
+ * - `DUPLICATE`: a proof exists but was already consumed (by this
+ *   concurrent call or a previous one). The caller MUST NOT grant, and
+ *   should log a `DUPLICATE` audit outcome.
+ * - `NO_PROOF`: no proof recorded for this quest. The learner
+ *   must first post via `/api/bitlab/proof`.
  */
 export async function consumeBitlabProof(
   bitLabProof: BitLabProofDelegate,
@@ -64,8 +64,8 @@ export async function consumeBitlabProof(
   });
 
   if (!candidate) {
-    // Pas de candidat. Soit il n'y a jamais eu de preuve, soit toutes sont
-    // consumed. On distingue pour que l'appelant puisse auditer DUPLICATE.
+    // No candidate: either there was never a proof, or all are consumed.
+    // We distinguish so the caller can audit DUPLICATE.
     const existing = await bitLabProof.findFirst({
       where: { userId, questCode },
       orderBy: { verifiedAt: "desc" },
@@ -80,9 +80,9 @@ export async function consumeBitlabProof(
   });
 
   if (claim.count === 0) {
-    // Race : un autre appel concurrent a consommé la preuve entre le findFirst
-    // et le updateMany. On la retourne quand même comme DUPLICATE pour que
-    // l'audit soit possible, mais on NE crédite PAS.
+    // Race: another concurrent call consumed the proof between the findFirst
+    // and the updateMany. Still returned as DUPLICATE so that
+    // the audit remains possible, but we do NOT grant rewards.
     return { status: "DUPLICATE", existing: candidate };
   }
 

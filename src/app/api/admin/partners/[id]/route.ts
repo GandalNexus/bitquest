@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminPartnerUpdateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** PATCH /api/admin/partners/[id] — met à jour un partenaire (ADMIN). */
+/** PATCH /api/admin/partners/[id]: updates a partner (ADMIN). */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -45,7 +45,7 @@ export async function PATCH(
   return Response.json({ ok: true, partner });
 }
 
-/** DELETE /api/admin/partners/[id] — supprime un partenaire (ADMIN). */
+/** DELETE /api/admin/partners/[id]: deletes a partner (ADMIN). */
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

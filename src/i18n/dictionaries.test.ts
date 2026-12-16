@@ -32,20 +32,20 @@ describe("translate", () => {
   });
 
   it("retombe sur FR pour une clé WO non définie", () => {
-    // Depuis LOT 69, le dictionnaire WO couvre 100% des clés FR.
-    // On teste donc la propriété théorique du fallback avec une clé
-    // qui n'existera pas dans WO (en réalité elle n'existe nulle
-    // part → `translate` retourne la clé elle-même, cas final du
+    // Since LOT 69, the WO dictionary covers 100% of the FR keys.
+    // So we test the theoretical fallback property with a key
+    // that will not exist in WO (in reality it exists nowhere
+    // → `translate` returns the key itself, final case of the
     // fallback chain).
     expect(translate("wo", "foo.bar.absent")).toBe("foo.bar.absent");
     expect(translate("fr", "foo.bar.absent")).toBe("foo.bar.absent");
   });
 
   it("retombe sur FR pour une clé EN non définie", () => {
-    // La clé existe en FR mais pas en EN : doit retourner le FR.
+    // The key exists in FR but not in EN: must return the FR.
     const result = translate("en", "missionPanel.frame.submit");
-    // Si la clé existe en EN, c'est la version EN, sinon c'est le FR.
-    // Les deux sont acceptables puisque le fallback marche.
+    // If the key exists in EN, it is the EN version, otherwise the FR.
+    // Both are acceptable since the fallback works.
     expect(["Submit to BitLab", "Soumettre à BitLab"]).toContain(result);
   });
 
@@ -55,11 +55,11 @@ describe("translate", () => {
   });
 
   it("retombe sur FR quand la valeur WO est vide (string vide)", () => {
-    // La valeur vide dans un dictionnaire WO partiel doit déclencher
-    // le fallback. On teste indirectement : si un contributeur ajoute
-    // "key": "" dans wo.json, l'utilisateur voit le FR, pas "".
-    // Test plus conceptuel ici — on vérifie qu'une clé WO non définie
-    // retourne bien le FR (déjà couvert ci-dessus).
+    // An empty value in a partial WO dictionary must trigger the
+    // fallback. Indirect test: if a contributor adds "key": "" to
+    // wo.json, the user sees the FR value, not "".
+    // More conceptual check here: an undefined WO key must return
+    // the FR value (already covered above).
     expect(translate("wo", "common.loading")).toBe("Mu ngi lekk…");
   });
 });

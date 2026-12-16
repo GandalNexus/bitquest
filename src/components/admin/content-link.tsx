@@ -5,11 +5,11 @@ import type { ComponentProps } from "react";
 import { useContentBasePath } from "@/lib/admin/base-path";
 
 /**
- * `<Link>` qui réécrit un href commençant par `/admin/` vers le préfixe
- * courant (`/studio` ou `/admin`) via `useContentBasePath()`. Ça garde
- * l'EDITOR sous /studio pendant la navigation inter-pages content.
+ * `<Link>` rewriting any href starting with `/admin/` to the
+ * current prefix (`/studio` or `/admin`) via `useContentBasePath()`. It keeps
+ * the EDITOR under /studio during cross-page content navigation.
  *
- * Tout href non préfixé `/admin/` passe inchangé.
+ * Any href not prefixed `/admin/` passes through unchanged.
  */
 type LinkProps = ComponentProps<typeof Link>;
 

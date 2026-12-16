@@ -4,21 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
 
 /**
- * Combobox de recherche admin — remplace les <select> qui chargent tout en mémoire.
+ * Admin search combobox: replaces <select> elements that load everything in memory.
  *
  * Fetch lazy via `/api/admin/content/search` quand l'utilisateur tape (debounce 250ms).
- * Peut aussi fetcher au mount (loadOnOpen=true) pour afficher les premiers résultats.
+ * Can also fetch at mount (loadOnOpen=true) to show the first results.
  *
  * Contrat :
  *   - `type` : course | chapter | lesson | quest | challenge
- *   - `value` : l'ID actuellement sélectionné (ou slug/code — défini par l'intégration)
- *   - `onChange(item)` : item sélectionné (full object) OU null si "Effacer"
- *   - `valueField` : par défaut "id", peut être "slug" ou "code" pour piloter la clé retournée
- *   - `extraParams` : params additionnels à injecter dans l'URL (ex. courseSlug=xxx pour
- *     restreindre un chapter picker à un cours précis)
- *   - `displayItem` : (item) => node pour custom rendu d'une ligne
- *   - `selectedLabel` : label affiché quand la valeur est sélectionnée mais item non chargé
- *     (ex. après hydratation où on ne connaît que l'id). Optionnel.
+ *   - `value`: the currently selected ID (or slug/code, defined by the integration)
+ *   - `onChange(item)`: selected item (full object) OR null on "Effacer"
+ *   - `valueField`: defaults to "id", can be "slug" or "code" to drive the returned key
+ *   - `extraParams`: extra params injected into the URL (e.g. courseSlug=xxx to
+ *     restrict a chapter picker to a specific course)
+ *   - `displayItem`: (item) => node for custom row rendering
+ *   - `selectedLabel`: label shown when a value is selected but the item is not loaded
+ *     (e.g. after hydration when only the id is known). Optional.
  */
 
 export interface SearchItem {
@@ -71,7 +71,7 @@ export function SearchableSelect({
   const containerRef = useRef<HTMLDivElement>(null);
   const requestIdRef = useRef(0);
 
-  // Ferme au clic extérieur
+  // Close on outside click
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
@@ -83,7 +83,7 @@ export function SearchableSelect({
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
-  // Fetch avec debounce — relance dès que query/extraParams changent et popup ouverte.
+  // Fetch with debounce: re-runs when query/extraParams change while the popup is open.
   useEffect(() => {
     if (!open) return;
     const myId = ++requestIdRef.current;
@@ -94,8 +94,8 @@ export function SearchableSelect({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, query, type, JSON.stringify(extraParams ?? {})]);
 
-  // Si la value change de l'extérieur, essaie de la retrouver dans les items connus
-  // pour maintenir l'affichage. Sinon bascule sur selectedLabel.
+  // If the value changes from outside, try to find it among known items
+  // to keep the display. Otherwise fall back to selectedLabel.
   useEffect(() => {
     if (value === null) {
       setSelectedItem(null);
@@ -199,7 +199,7 @@ export function SearchableSelect({
         <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
 
-      {/* Popup — opaque, flotte au-dessus et s'élargit au-delà de son conteneur
+      {/* Popup: opaque, floats above and can grow wider than its container
           (grille) si besoin. `min-w-full` suit la largeur du trigger ; une
           largeur fixe plus confortable (480px ou viewport - padding) évite
           qu'un contenu voisin (colonne droite d'une grille) soit visible et

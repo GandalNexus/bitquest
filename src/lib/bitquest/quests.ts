@@ -25,7 +25,7 @@ export type QuestWithState = {
   lockReason: string | null;
 };
 
-/** Charge toutes les quêtes avec leur état de déblocage/progression pour un utilisateur. */
+/** Loads all quests with their unlock/progression state for a user. */
 export async function getQuestsWithState(userId: string): Promise<QuestWithState[]> {
   const [quests, progressRows, user] = await Promise.all([
     db.quest.findMany({
@@ -45,7 +45,7 @@ export async function getQuestsWithState(userId: string): Promise<QuestWithState
   const result: QuestWithState[] = [];
   for (const quest of quests) {
     const p = progressByQuest.get(quest.id);
-    // Détermine la quête précédente dans la même piste
+    // Determines the previous quest in the same track
     const prevInTrack = quests.find((q) => q.track === quest.track && q.order === quest.order - 1);
     const prevCompleted = prevInTrack ? progressByQuest.get(prevInTrack.id)?.status === "COMPLETED" : true;
 

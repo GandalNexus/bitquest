@@ -6,10 +6,10 @@ import { LOCALES, type Locale } from "./config";
 import { useLocale } from "./locale-provider";
 
 /**
- * Switch de langue cyclique. À 3 locales (fr/en/wo) on reste sur un
- * clic unique qui avance dans l'ordre : fr → en → wo → fr. Le menu
- * dropdown viendra si on passe à 4+ locales. La valeur active est
- * annoncée par aria-label et persistée par cookie.
+ * Cyclic language switch. With 3 locales (fr/en/wo) a single click
+ * advances through the cycle: fr → en → wo → fr. A dropdown menu will
+ * come if we ever go past 4 locales. The active value is announced
+ * via aria-label and persisted in a cookie.
  */
 export function LanguageSwitch({ className }: { className?: string }) {
   const { locale, setLocale, t } = useLocale();

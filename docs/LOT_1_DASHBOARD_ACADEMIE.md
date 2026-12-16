@@ -1,4 +1,4 @@
-# LOT_1 — Dashboard & Academy — Attack Plan
+# LOT_1: Dashboard & Academy: Attack Plan
 
 **Date**: 2026-11-09
 **Target branch**: `phase-1-lot-1` (to create after validation)
@@ -40,12 +40,12 @@ The dashboard **exists and is functional**. It consists of:
 | D2 | **Direct link to Academy** (CTA or tile), currently missing | S | High (learner journey) |
 | D3 | **Improved empty state** when `recentEvents.length === 0` for new accounts (with CTA toward first quest) | S | Medium |
 | D4 | **Micro-interactions** on StatCard hover (already in Framer Motion, to polish) | S | Low |
-| D5 | **"Next lesson" section** on the Academy side (out of scope until models exist) | — | Depends on B1 |
+| D5 | **"Next lesson" section** on the Academy side (out of scope until models exist) | n/a | Depends on B1 |
 | D6 | **Accessibility**: check `text-muted-foreground` contrast, add `role="region"` on main sections | S | Medium |
 | D7 | **Deep-link to a quest** via URL (`/quests/[code]`) instead of SPA store only | L | High (SEO + sharing) |
 | D8 | **Loading skeleton** (instead of full-screen `LoadingState`) to avoid flash | M | Medium |
 
-### 1.2 Academy — nonexistent
+### 1.2 Academy: nonexistent
 
 **Nothing exists** for the Academy:
 
@@ -59,7 +59,7 @@ The spec and the roadmap (Phase 2) plan for:
 - `Chapter` (e.g. "Digital ownership") → contains several `Lesson` and can link `Quest`
 - `Lesson` (MDX content with objectives, prerequisites, assets)
 - `LessonProgress` (per user × lesson)
-- `LessonAsset` (images, diagrams, videos — via S3/R2 upload)
+- `LessonAsset` (images, diagrams, videos, via S3/R2 upload)
 
 The current pedagogical content is **entirely contained in the 11 seed quests** (`src/lib/seed-data.ts`, `theorySections` field). The Academy will come to enrich and structure this content on top of the quests.
 
@@ -71,35 +71,35 @@ The current pedagogical content is **entirely contained in the 11 seed quests** 
 2. **No regression.** The existing Dashboard remains 100% functional at every step. Improvements D1–D8 are added, not substituted.
 3. **No modification of business rules** (`progression.ts`, `missions.ts`, `quests.ts`). Read-only.
 4. **No PostgreSQL migration** (stays SQLite for this lot).
-5. **The Academy starts with reading** (listing + navigation) — no MDX editor in this lot (that one is in Phase 2 admin).
+5. **The Academy starts with reading** (listing + navigation), no MDX editor in this lot (that one is in Phase 2 admin).
 6. **Zero fictitious data** in the final components. If real data is missing, we don't display rather than invent.
 7. **Everything goes through Docker** (`bitquest-dev` container already configured).
 
 ---
 
-## 3. Proposed Breakdown — 3 Sequential Sprints
+## 3. Proposed Breakdown: 3 Sequential Sprints
 
-### Sprint 1A — Dashboard: lower-risk improvements (1 day)
+### Sprint 1A: Dashboard: lower-risk improvements (1 day)
 
 **Objective**: make the dashboard more actionable without touching data models.
 
-#### Task D2 — "Academy" tile in the dashboard (shim)
+#### Task D2: "Academy" tile in the dashboard (shim)
 - Add a "Go deeper with the Academy" section, **disabled** (grayed out + "Coming soon" badge) to prepare for Phase 2.
-- No target route yet — the CTA is inert at this stage.
+- No target route yet, the CTA is inert at this stage.
 - File: `src/components/bitquest/dashboard.tsx` + new sub-component in `ui-bits.tsx`.
 
-#### Task D3 — Enriched empty states
+#### Task D3: Enriched empty states
 - If `recentEvents.length === 0` AND `completedQuests.length === 0` → display a short onboarding (3 steps: quiz → mission → reward) with CTA "Start the Genesis quest".
 - File: `src/components/bitquest/dashboard.tsx`.
 
-#### Task D6 — Dashboard accessibility
+#### Task D6: Dashboard accessibility
 - Add `role="region"` + `aria-labelledby` on each section.
 - Check contrast of `text-muted-foreground` on cards (manual visual audit).
 - Add `aria-live="polite"` on dynamically loaded events.
 - File: `src/components/bitquest/dashboard.tsx`.
 
 **Tests added**:
-- `src/components/bitquest/__tests__/dashboard.test.tsx` — minimal render with mocked hooks (3-5 tests).
+- `src/components/bitquest/__tests__/dashboard.test.tsx`, minimal render with mocked hooks (3-5 tests).
 
 **Acceptance criteria sprint 1A**:
 - Tests still at 25+ passing.
@@ -108,11 +108,11 @@ The current pedagogical content is **entirely contained in the 11 seed quests** 
 
 ---
 
-### Sprint 1B — Academy foundations (read-only) (2-3 days)
+### Sprint 1B: Academy foundations (read-only) (2-3 days)
 
 **Objective**: lay down the data model, create public routes, display a catalog + a placeholder lesson. No editor, no upload.
 
-#### Task B1 — Prisma models
+#### Task B1: Prisma models
 - Add `Course`, `Chapter`, `Lesson`, `LessonProgress` to `prisma/schema.prisma`.
 - Relations:
   - `Course 1-n Chapter`
@@ -120,33 +120,33 @@ The current pedagogical content is **entirely contained in the 11 seed quests** 
   - `Chapter n-n Quest` (optional, via pivot table `ChapterQuest`)
   - `User 1-n LessonProgress`
 - Indexes: `Chapter(courseId, order)`, `Lesson(chapterId, order)`, `LessonProgress(userId, lessonId)` (unique composite).
-- **DB**: SQLite. Command: `npx prisma db push` (or not, depending on instructions — to validate with the user; I suggest `db push` for this sprint only, documented in the report).
+- **DB**: SQLite. Command: `npx prisma db push` (or not, depending on instructions, to validate with the user; I suggest `db push` for this sprint only, documented in the report).
 - **Seed**: add 1 course "Bitcoin Fundamentals" × 2 chapters × 3 lessons each, entirely in French. Lesson content can be plain-text Markdown (no advanced MDX).
 - Files: `prisma/schema.prisma`, `prisma/seed.ts`, new `src/lib/bitquest/academy.ts` (typed queries).
 
-#### Task B2 — Public API route
+#### Task B2: Public API route
 - `GET /api/academy/courses` → course list (public, no auth required).
 - `GET /api/academy/courses/[slug]` → detail with `chapters[].lessons[]` tree, and for the authenticated user: the `LessonProgress`.
 - `POST /api/academy/lessons/[id]/complete` → marks a lesson as read (authenticated).
 - Zod validation on params.
 - Files: `src/app/api/academy/**/route.ts`.
 
-#### Task B3 — Catalog + reader pages (real App Router pages)
-- `src/app/academy/page.tsx` — SSR, course catalog, cards with title, description, number of chapters/lessons.
-- `src/app/academy/[courseSlug]/page.tsx` — course summary + progress bar.
-- `src/app/academy/[courseSlug]/[chapterSlug]/[lessonSlug]/page.tsx` — lesson reader (Markdown render via `react-markdown`, already in deps).
+#### Task B3: Catalog + reader pages (real App Router pages)
+- `src/app/academy/page.tsx`: SSR, course catalog, cards with title, description, number of chapters/lessons.
+- `src/app/academy/[courseSlug]/page.tsx`, course summary + progress bar.
+- `src/app/academy/[courseSlug]/[chapterSlug]/[lessonSlug]/page.tsx`, lesson reader (Markdown render via `react-markdown`, already in deps).
 - Navigation: "Previous / next lesson", "Back to summary".
 - "Mark as read" button (calls `POST /complete`, invalidates the TanStack Query cache).
 - Files: new files `src/app/academy/**/page.tsx`.
 
-#### Task B4 — Dashboard integration
+#### Task B4: Dashboard integration
 - Activate the "Academy" tile from D2 with a real link to `/academy`.
 - Display the suggested next lesson (first unread in the started course).
 - File: `src/components/bitquest/dashboard.tsx`.
 
 **Tests added**:
-- `src/lib/bitquest/academy.test.ts` — "next lesson" selection logic (pure function).
-- `src/app/api/academy/__tests__/courses.test.ts` — smoke tests with Prisma mock.
+- `src/lib/bitquest/academy.test.ts`, "next lesson" selection logic (pure function).
+- `src/app/api/academy/__tests__/courses.test.ts`, smoke tests with Prisma mock.
 
 **Acceptance criteria sprint 1B**:
 - `/academy` shows 1 real seeded course.
@@ -157,11 +157,11 @@ The current pedagogical content is **entirely contained in the 11 seed quests** 
 
 ---
 
-### Sprint 1C — Deep-links & UX hygiene (1-2 days)
+### Sprint 1C: Deep-links & UX hygiene (1-2 days)
 
 **Objective**: exit pure SPA navigation to enable URL sharing (D7).
 
-- `src/app/quests/[code]/page.tsx` — SSR route that mounts the existing `QuestPlayer`.
+- `src/app/quests/[code]/page.tsx`, SSR route that mounts the existing `QuestPlayer`.
 - Update `QuestMap` to point to `/quests/[code]` instead of calling `openQuest`.
 - Keep the Zustand store for session, but progressive removal of `view` (replaced by the router).
 - `src/app/wallet/page.tsx`, `/leaderboard`, `/profile` likewise.
@@ -191,7 +191,7 @@ The current pedagogical content is **entirely contained in the 11 seed quests** 
 
 - Admin MDX editor (Phase 2).
 - Upload of images / pedagogical assets (Phase 2).
-- Multi-locale (FR/EN) for Academy content — everything in French in this lot.
+- Multi-locale (FR/EN) for Academy content, everything in French in this lot.
 - End-of-track certifications (Phase 2+).
 - Dynamic courses via admin (always in seed in this lot).
 - Real Lightning (Phase 3+).

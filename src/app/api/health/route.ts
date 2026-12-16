@@ -3,7 +3,7 @@ import { getHealthStatus } from "@/lib/health";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/health — endpoint public (pas d'auth).
+ * GET /api/health: public endpoint (no auth).
  *
  * 200 si status === "ok" | "degraded" (service up),
  * 503 si status === "down" (DB inaccessible).

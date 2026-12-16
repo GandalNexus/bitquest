@@ -1,10 +1,10 @@
 /**
- * Scheduler interne Node : `setInterval` qui déclenche `runSchedulerTick`
- * toutes les 15 min. Simple et suffisant pour un single-process.
+ * Internal Node scheduler: `setInterval` triggering `runSchedulerTick`
+ * every 15 min. Simple and sufficient for single-process.
  *
- * Note : si l'app tourne en multi-instance (horizontal scale), activer plutôt
- * le cron externe (`AI_SCHEDULER_INTERNAL=0`) + appel `/api/admin/ai/cron-tick`
- * depuis un unique cron job — sinon chaque instance générerait N doublons.
+ * Note: if the app runs multi-instance (horizontal scale), enable the external
+ * cron (`AI_SCHEDULER_INTERNAL=0`) + call `/api/admin/ai/cron-tick`
+ * from a single cron job instead, otherwise each instance would generate N duplicates.
  */
 import { logger } from "@/lib/log";
 
@@ -17,8 +17,8 @@ export function startInternalScheduler(): void {
   if (started) return;
   started = true;
 
-  // Décalage initial aléatoire 0-60s pour éviter que plusieurs replicas
-  // tapent exactement en même temps si on oublie AI_SCHEDULER_INTERNAL=0.
+  // Random 0-60s initial delay to prevent several replicas from firing
+  // at exactly the same time if AI_SCHEDULER_INTERNAL=0 is forgotten.
   const initialDelay = Math.floor(Math.random() * 60_000);
 
   setTimeout(() => {

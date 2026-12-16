@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { decodeInvoice } from "./bolt11";
 
 /**
- * Tests sur le wrapper bolt11. On teste le comportement de notre API :
- * rejet mainnet, erreur sur input mal formé. Le décodage lui-même est
- * validé par la lib `bolt11` npm (exhaustive sur les test vectors BOLT11).
+ * Tests for the bolt11 wrapper. We test our own API behavior:
+ * mainnet rejection, error on malformed input. Decoding itself is
+ * validated by the `bolt11` npm lib (exhaustive on BOLT11 test vectors).
  */
 
 describe("decodeInvoice", () => {
@@ -17,9 +17,9 @@ describe("decodeInvoice", () => {
   });
 
   it("jette sur une string random avec prefix lnbc (mainnet)", () => {
-    // Même si la lib bolt11 valide, notre wrapper doit refuser mainnet.
-    // Ce format ne décodera pas correctement, donc l'erreur "mal formée"
-    // sort avant la vérification réseau — comportement acceptable.
+    // Even though the bolt11 lib validates it, our wrapper must reject mainnet.
+    // This format will not decode correctly, so the "malformed" error
+    // fires before the network check: acceptable behavior.
     expect(() => decodeInvoice("lnbc1invalid")).toThrow();
   });
 });

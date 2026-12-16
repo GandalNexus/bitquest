@@ -1,4 +1,4 @@
-# BitQuest Security Checklist — Phase 5.5
+# BitQuest Security Checklist: Phase 5.5
 
 **Date**: 2026-11-10
 **Status**: ready for an external pentest (constraints documented below)
@@ -21,7 +21,7 @@ disclosure policy).
 | `timingSafeEqual` on verify         | ready  | `/api/auth` login + `/api/me/password`          |
 | Rate limit 5/min on password change | ready  | `src/app/api/me/password/route.ts`              |
 | Rate limit 10/min guest signup/IP   | ready  | `/api/auth` guest branch                        |
-| **MFA / 2FA**                       | no     | Out of scope v1 — product decision              |
+| **MFA / 2FA**                       | no     | Out of scope v1, product decision              |
 | **Password reset (forgot pwd)**     | no     | To add in email verification phase              |
 
 ---
@@ -37,7 +37,7 @@ disclosure policy).
 | Exempt for legacy auth header (immune)       | ready  | `isCookieAuthenticated()` gate          |
 | Rotation on logout + password change         | ready  | Set-Cookie clear or new CSRF            |
 | Secret validation (`CSRF_SECRET` required prod) | ready | `getCsrfSecret()` throws in prod       |
-| Coverage frozen by test (P1.3)               | ready  | `src/lib/auth/csrf-coverage.test.ts` — explicit allowlist, fails if a POST/PUT/DELETE route is added without CSRF |
+| Coverage frozen by test (P1.3)               | ready  | `src/lib/auth/csrf-coverage.test.ts`, explicit allowlist, fails if a POST/PUT/DELETE route is added without CSRF |
 
 **`SameSite=Lax` decision (rationale)**: `Strict` would break inbound
 navigation from external links (notably verification emails that
@@ -140,8 +140,8 @@ Before commissioning an external team (Phase 5.5), ensure that:
    - SPA UI `/`, `/academy/**`, `/dashboard`, `/profile`
 5. **Expected attacks (response benchmark)**:
    - **CSRF**: POST without `X-CSRF-Token` cookie-auth → 403 (double-submit)
-   - **SQL injection**: Prisma with prepared params — but check $queryRaw
-   - **XSS**: react-markdown on lesson content — check sanitization
+   - **SQL injection**: Prisma with prepared params, but check $queryRaw
+   - **XSS**: react-markdown on lesson content, check sanitization
    - **IDOR**: `/api/admin/users/[id]/role` by APPRENTICE → 403
    - **Privilege escalation**: self-demote ADMIN → 400 (last admin check)
    - **Session fixation**: token rotated on login / logout / password change

@@ -1,26 +1,26 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Parcours défi du jour : GET public, complete authentifié, idempotence.
+ * Daily challenge flow: public GET, authenticated complete, idempotency.
  */
 test("défi du jour : GET public → challenge visible, complete → XP + sats", async ({ request }) => {
   const anon = await request.get("/api/challenges/today");
   expect(anon.status()).toBe(200);
   const anonBody = await anon.json();
-  // En dev le seed pose un défi — on vérifie la forme sans enforcer la valeur.
+  // In dev the seed sets a challenge, so we check the shape without enforcing the value.
   expect(anonBody.challenge).toBeTruthy();
   expect(typeof anonBody.challenge.title).toBe("string");
 
-  // Login guest pour avoir une identité
+  // Guest login to get an identity
   const login = await request.post("/api/auth", { data: { action: "guest" } });
   expect(login.status()).toBe(200);
 
-  // Récupérer le CSRF token depuis le cookie (readable)
+  // Read the CSRF token from the (readable) cookie
   const state = await request.storageState();
   const csrfCookie = state.cookies.find((c) => c.name === "bq_csrf");
   expect(csrfCookie).toBeTruthy();
 
-  // Premier complete → xpGained > 0
+  // First complete → xpGained > 0
   const first = await request.post("/api/challenges/complete", {
     headers: { "X-CSRF-Token": csrfCookie!.value },
     data: {},
@@ -31,7 +31,7 @@ test("défi du jour : GET public → challenge visible, complete → XP + sats",
   expect(firstBody.alreadyCompleted).toBe(false);
   expect(firstBody.xpGained).toBeGreaterThan(0);
 
-  // Deuxième complete → alreadyCompleted:true, xp=0 (idempotent)
+  // Second complete → alreadyCompleted:true, xp=0 (idempotent)
   const second = await request.post("/api/challenges/complete", {
     headers: { "X-CSRF-Token": csrfCookie!.value },
     data: {},

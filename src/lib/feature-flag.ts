@@ -4,21 +4,20 @@ import { logger } from "@/lib/log";
 const log = logger("feature-flag");
 
 /* ============================================================
- * Feature flags dynamiques (P3).
+ * Dynamic feature flags (P3).
  *
- * Deux modes :
- *   - Global : `enabled = true` → flag actif pour tous.
- *   - Per-user : `userIds` (JSON array) override — flag "on" pour
- *     ces userIds même si enabled=false. Pattern release canary.
+ * Two modes:
+ *   - Global: `enabled = true` → flag active for everyone.
+ *   - Per-user: `userIds` (JSON array) override, flag "on" for these
+ *     userIds even when enabled=false. Release canary pattern.
  *
- * Tolérance aux pannes : si la table n'existe pas (migration non
- * appliquée) ou si la requête échoue, `isFeatureEnabled` retourne
- * `defaultValue` (false par défaut) et log un warn. Un flag absent
- * n'est jamais bloquant pour le code appelant.
+ * Fault tolerance: if the table does not exist (migration not
+ * applied) or the query fails, `isFeatureEnabled` returns
+ * `defaultValue` (false by default) and logs a warn. A missing flag
+ * never blocks the calling code.
  *
- * Cache : pas de cache in-memory pour l'instant — Prisma interroge
- * directement. À ajouter (TTL 30s) si volumétrie de lectures
- * problématique.
+ * Cache: no in-memory cache for now, Prisma queries directly. Add
+ * one (30s TTL) if read volume becomes an issue.
  * ============================================================ */
 
 export interface FeatureFlagRow {
@@ -28,7 +27,7 @@ export interface FeatureFlagRow {
   userIds: string[];
 }
 
-/** Parse le champ JSON `userIds` défensivement : toujours une liste. */
+/** Defensively parse the `userIds` JSON field: always a list. */
 function parseUserIds(raw: unknown): string[] {
   if (typeof raw !== "string") return [];
   try {
@@ -41,12 +40,12 @@ function parseUserIds(raw: unknown): string[] {
 }
 
 /**
- * Évalue un flag pour un utilisateur donné.
+ * Evaluates a flag for a given user.
  *
- * @param key Clé du flag (ex: "academy.v2").
- * @param userId Id de l'utilisateur, ou `null` pour évaluation globale.
- * @param defaultValue Valeur de repli si le flag n'existe pas en base.
- * @returns `true` si le flag est actif pour ce user.
+ * @param key Flag key (e.g. "academy.v2").
+ * @param userId User ID, or `null` for global evaluation.
+ * @param defaultValue Fallback value if the flag is missing from the DB.
+ * @returns `true` if the flag is active for this user.
  */
 export async function isFeatureEnabled(
   key: string,

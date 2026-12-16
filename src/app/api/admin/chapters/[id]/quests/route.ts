@@ -6,12 +6,12 @@ import { z } from "zod";
 
 /**
  * POST /api/admin/chapters/[id]/quests
- * Attache une quête comme prérequis pédagogique du chapitre (LOT 23).
+ * Attaches a quest as a pedagogical prerequisite of the chapter (LOT 23).
  *
  * Body :
  *   { questCode: string, order?: number, note?: string | null }
  *
- * Idempotent : si le lien existe déjà, met à jour `order` + `note`
+ * Idempotent: if the link already exists, updates `order` + `note`
  * (comportement upsert via composite PK chapterId+questId).
  */
 const chapterQuestAttachSchema = z.object({
@@ -64,7 +64,7 @@ export async function POST(
 
 /**
  * DELETE /api/admin/chapters/[id]/quests?questCode=<code>
- * Détache une quête prérequise du chapitre. Idempotent (204 si pas de lien).
+ * Detaches a prerequisite quest from the chapter. Idempotent (204 when no link).
  */
 export async function DELETE(
   req: Request,

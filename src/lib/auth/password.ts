@@ -1,37 +1,37 @@
 import crypto from "node:crypto";
 
 /* ============================================================
- * Password hashing BitQuest — source unique de vérité.
+ * BitQuest password hashing: single source of truth.
  *
- * Centralise `hashPassword` / `verifyPassword` pour les 3 routes qui
- * dupliquaient (et divergeaient sur les gardes) : /api/auth,
+ * Centralizes `hashPassword` / `verifyPassword` for the 3 routes that
+ * duplicated (and diverged on guards): /api/auth,
  * /api/me/password, /api/me/delete.
  *
- * Mécanisme — INCHANGÉ pour compat 100% avec les hashs en DB :
+ * Mechanism: UNCHANGED for 100% compatibility with hashes in DB:
  *   - Scrypt (Node crypto.scryptSync).
- *   - Salt aléatoire 16 octets → 32 chars hex.
- *   - Hash 32 octets → 64 chars hex.
- *   - Stockage format "salt:hash" (deux hex séparés par ':').
+ *   - Random salt 16 bytes → 32 hex chars.
+ *   - Hash 32 bytes → 64 hex chars.
+ *   - Stored format "salt:hash" (two hex strings separated by ':').
  *
- * Gardes strictes avant timingSafeEqual (le point faible historique) :
- *   - Guard stored string non-vide.
- *   - Exactement un ':' séparateur.
- *   - Salt exactement 32 chars + hex uniquement.
- *   - Hash exactement 64 chars + hex uniquement.
- *   - Longueur buffers égale avant timingSafeEqual (défense en profondeur
- *     même après les regex — timingSafeEqual *jette* une RangeError si
- *     les buffers diffèrent en taille, ce qui ferait crasher la route).
+ * Strict guards before timingSafeEqual (the historical weak point):
+ *   - Guard against empty stored string.
+ *   - Exactly one ':' separator.
+ *   - Salt exactly 32 chars + hex only.
+ *   - Hash exactly 64 chars + hex only.
+ *   - Equal buffer lengths before timingSafeEqual (defense in depth
+ *     even after the regexes: timingSafeEqual *throws* a RangeError if
+ *     buffers differ in size, which would crash the route).
  *
- * Toutes les branches de refus sont en temps constant côté couche
- * dépendante du secret (la partie scrypt), ce qui suffit en pratique :
- * un attaquant ne peut pas distinguer un échec "format" d'un échec
- * "hash mismatch" via timing du handler HTTP (rate-limit dessus).
+ * All rejection branches are constant-time on the secret-dependent
+ * layer (the scrypt part), which is enough in practice: an attacker
+ * cannot distinguish a "format" failure from a "hash mismatch" failure
+ * via HTTP handler timing (rate-limit on top anyway).
  * ============================================================ */
 
-/** Taille du salt en octets (= 32 chars hex). */
+/** Salt size in bytes (= 32 hex chars). */
 export const SALT_BYTES = 16;
 
-/** Taille du hash scrypt en octets (= 64 chars hex). */
+/** scrypt hash size in bytes (= 64 hex chars). */
 export const HASH_BYTES = 32;
 
 const SALT_HEX_LENGTH = SALT_BYTES * 2;
@@ -39,8 +39,8 @@ const HASH_HEX_LENGTH = HASH_BYTES * 2;
 const HEX_RE = /^[0-9a-f]+$/i;
 
 /**
- * Produit un hash scrypt stocké au format `salt:hash` (hex:hex).
- * Non-déterministe — chaque appel génère un salt frais.
+ * Produces a scrypt hash stored in `salt:hash` format (hex:hex).
+ * Non-deterministic: each call generates a fresh salt.
  */
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(SALT_BYTES).toString("hex");
@@ -49,17 +49,17 @@ export function hashPassword(password: string): string {
 }
 
 /**
- * Vérifie qu'un `password` matche un `stored` au format `salt:hash`.
+ * Verifies that a `password` matches a `stored` string in `salt:hash` format.
  *
- * Retourne false (jamais throw) pour tout input invalide : stored null,
- * format malformé, parts non-hex, longueurs incorrectes. Timing côté
- * couche crypto reste constant pour les stored bien formés.
+ * Returns false (never throws) for any invalid input: null stored,
+ * malformed format, non-hex parts, wrong lengths. Timing on the crypto
+ * layer stays constant for well-formed stored strings.
  */
 export function verifyPassword(password: string, stored: string | null | undefined): boolean {
   if (typeof stored !== "string" || stored.length === 0) return false;
 
-  // Séparateur strict : exactement UN ':' dans la string.
-  // `indexOf` + `lastIndexOf` évite d'autoriser "salt:hash:extra".
+  // Strict separator: exactly ONE ':' in the string.
+  // `indexOf` + `lastIndexOf` prevents allowing "salt:hash:extra".
   const firstColon = stored.indexOf(":");
   if (firstColon === -1) return false;
   if (firstColon !== stored.lastIndexOf(":")) return false;
@@ -68,8 +68,8 @@ export function verifyPassword(password: string, stored: string | null | undefin
   const hash = stored.slice(firstColon + 1);
   if (salt.length === 0 || hash.length === 0) return false;
 
-  // Longueur + charset hex strict pour les deux moitiés. Buffer.from(_, 'hex')
-  // ignore silencieusement les bytes invalides — on refuse avant.
+  // Strict length + hex charset for both halves. Buffer.from(_, 'hex')
+  // silently ignores invalid bytes: we reject before that.
   if (salt.length !== SALT_HEX_LENGTH || !HEX_RE.test(salt)) return false;
   if (hash.length !== HASH_HEX_LENGTH || !HEX_RE.test(hash)) return false;
 
@@ -77,16 +77,16 @@ export function verifyPassword(password: string, stored: string | null | undefin
   let checkBuf: Buffer;
   try {
     hashBuf = Buffer.from(hash, "hex");
-    // scryptSync peut throw sur un password string invalide (rare : chars
-    // de contrôle acceptés, UTF-8 OK) → on wrap défensivement.
+    // scryptSync can throw on an invalid password string (rare: control
+    // chars accepted, UTF-8 OK), so we wrap defensively.
     checkBuf = crypto.scryptSync(password, salt, HASH_BYTES);
   } catch {
     return false;
   }
 
-  // Défense en profondeur : les regex garantissent déjà cette égalité,
-  // mais on la re-check avant timingSafeEqual qui jette une RangeError
-  // (bug historique : auth/route.ts sans ce check ⇒ crash si hash tronqué).
+  // Defense in depth: the regexes already guarantee this equality,
+  // but re-check it before timingSafeEqual, which throws a RangeError
+  // (historical bug: auth/route.ts without this check ⇒ crash on truncated hash).
   if (hashBuf.length !== checkBuf.length) return false;
 
   return crypto.timingSafeEqual(hashBuf, checkBuf);

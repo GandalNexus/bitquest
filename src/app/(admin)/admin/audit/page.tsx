@@ -150,7 +150,7 @@ export default async function AdminAuditPage({
                 try {
                   meta = JSON.parse(e.meta || "{}");
                 } catch {
-                  /* meta cassée : conserver {} */
+                  /* broken meta: keep {} */
                 }
                 return (
                   <li key={e.id} className="px-4 py-3">

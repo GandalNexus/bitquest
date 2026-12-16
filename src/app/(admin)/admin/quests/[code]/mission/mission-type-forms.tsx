@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * Sous-formulaires typés par type de mission. La forme du `config` est
- * dérivée de `src/lib/bitquest/missions.ts` (chaque `gen<Type>(config)`).
+ * Typed sub-forms per mission type. The `config` shape is
+ * derived from `src/lib/bitquest/missions.ts` (each `gen<Type>(config)`).
  *
  * Contrat :
- *   - Chaque sous-form reçoit `config` + `onChange(nextConfig)`.
- *   - Les types sans config (block_explorer, key_forge, ln_channel,
+ *   - Each sub-form receives `config` + `onChange(nextConfig)`.
+ *   - Types without config (block_explorer, key_forge, ln_channel,
  *     taproot_tweak) rendent juste un message informatif.
- *   - Le parent `MissionEditor` peut toujours basculer en mode JSON brut
- *     pour éditer des clés custom non prévues par ces builders.
+ *   - The parent `MissionEditor` can always switch to raw JSON mode
+ *     to edit custom keys not covered by these builders.
  */
 
 import type { ChangeEvent } from "react";

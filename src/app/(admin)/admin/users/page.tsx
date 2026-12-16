@@ -30,8 +30,8 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ role?: string; view?: string; q?: string; page?: string }>;
 }) {
-  // Le layout parent (admin/layout.tsx) garantit déjà ADMIN ; on récupère
-  // l'id courant pour marquer "toi" sur la bonne ligne.
+  // The parent layout (admin/layout.tsx) already guarantees ADMIN; we fetch
+  // the current id to mark "you" on the right row.
   const auth = await requireRoleSsr("ADMIN");
   const currentUserId = auth.ok ? auth.user.id : null;
 
@@ -43,9 +43,9 @@ export default async function AdminUsersPage({
   const query = (sp.q ?? "").trim().slice(0, 60);
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
 
-  // Filtre composite : état supprimé + rôle + recherche pseudo (ILIKE Postgres
-  // via Prisma `contains, mode: "insensitive"`). Si le filtre rôle est actif
-  // alors qu'on regarde les supprimés, on l'ignore (comportement précédent).
+  // Composite filter: deleted state + role + pseudo search (Postgres ILIKE
+ // via Prisma `contains, mode: "insensitive"`). If the role filter is active
+ // while looking at deleted rows, it is ignored (previous behavior).
   const whereBase = showDeleted
     ? { deletedAt: { not: null } }
     : { deletedAt: null, ...(filter ? { role: filter } : {}) };
@@ -236,9 +236,9 @@ export default async function AdminUsersPage({
 }
 
 /**
- * Construit une nouvelle querystring à partir de searchParams en
- * appliquant `overrides` : `null` → supprime la clé, autre → remplace.
- * Les clés absentes des overrides sont conservées telles quelles.
+ * Builds a new querystring from searchParams, applying
+ * `overrides`: `null` removes the key, anything else replaces it.
+ * Keys absent from overrides are kept as-is.
  */
 function buildQueryString(
   current: { role?: string; view?: string; q?: string; page?: string },

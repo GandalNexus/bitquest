@@ -27,8 +27,8 @@ beforeEach(() => {
 afterEach(() => {
   if (originalSecret === undefined) delete process.env.CERT_SIGN_SECRET;
   else process.env.CERT_SIGN_SECRET = originalSecret;
-  // NODE_ENV est read-only côté types TS mais mutable en runtime JS.
-  // Utiliser un cast pour contourner la contrainte du typage @types/node.
+  // NODE_ENV is read-only at the TS type level but mutable at JS runtime.
+  // Use a cast to bypass the @types/node typing constraint.
   if (originalNodeEnv === undefined) {
     delete (process.env as Record<string, string | undefined>).NODE_ENV;
   } else {
@@ -63,7 +63,7 @@ describe("signCertificate / verifyCertificate", () => {
   it("canonicalise les clés (ordre JSON ne compte pas)", () => {
     const reordered: CertificatePayload = {
       ...PAYLOAD,
-      // Même contenu mais insertion dans l'ordre inverse
+      // Same content but inserted in reverse order
     };
     const a = signCertificate(PAYLOAD);
     const b = signCertificate(reordered);
@@ -80,7 +80,7 @@ describe("signCertificate / verifyCertificate", () => {
   it("rejette un payload altéré", () => {
     const blob = signCertificate(PAYLOAD);
     const parts = blob.split(".");
-    // Flip un caractère du payload b64
+    // Flip one character of the b64 payload
     parts[1] = parts[1].slice(0, -2) + (parts[1].slice(-2) === "aa" ? "bb" : "aa");
     expect(() => verifyCertificate(parts.join("."))).toThrow();
   });

@@ -6,30 +6,30 @@ import type { ChannelInfo } from "./lightning";
 const log = logger("lnd");
 
 /* ============================================================
- * LndClient — Phase 3 BitLab, couverture Lightning testnet/signet/regtest.
+ * LndClient: BitLab Phase 3, Lightning coverage on testnet/signet/regtest.
  *
- * Interroge le REST de LND (`/v1/graph/edge/{chan_id}`) pour vérifier
- * l'existence d'un channel. L'opérateur fait tourner son propre node
- * (voir docs/PHASE_3_BITLAB.md § LND) et fournit via env :
+ * Queries the LND REST API (`/v1/graph/edge/{chan_id}`) to check that
+ * a channel exists. The operator runs their own LND node
+ * (see docs/PHASE_3_BITLAB.md § LND) and provides it via env vars:
  *   - LND_REST_URL          : https://<host>:8080
- *   - LND_MACAROON_HEX      : macaroon admin ou read-only (hex)
- *   - LND_TLS_INSECURE=1    : ignore le cert self-signed en dev
+ *   - LND_MACAROON_HEX      : admin or read-only macaroon (hex)
+ *   - LND_TLS_INSECURE=1    : ignore the self-signed cert in dev
  *
- * Portée volontairement minimale : pas de abonnement gRPC, pas de
- * routing hints. Juste lecture d'un edge pour valider une preuve.
+ * Deliberately minimal scope: no gRPC subscription, no
+ * routing hints. Just reads one edge to validate a proof.
  * ============================================================ */
 
 export interface LndConfig {
   url: string;
   macaroonHex: string;
   tlsInsecure: boolean;
-  /** CA PEM décodé (Buffer) quand LND_TLS_CERT_B64 est fourni. */
+  /** Decoded PEM CA (Buffer) when LND_TLS_CERT_B64 is provided. */
   tlsCa: Buffer | null;
 }
 
 /**
- * Décode un certificat PEM encodé en base64. Retourne null si la variable
- * est absente ou si le contenu ne contient pas un bloc BEGIN CERTIFICATE.
+ * Decodes a base64-encoded PEM certificate. Returns null if the variable
+ * is missing or if the content has no BEGIN CERTIFICATE block.
  */
 export function decodeTlsCertB64(b64: string | undefined): Buffer | null {
   const trimmed = b64?.trim();
@@ -59,15 +59,15 @@ export function getLndConfig(): LndConfig | null {
   };
 }
 
-/** Teste si la string est un chan_id LND (uint64 décimal). */
+/** Tests whether the string is an LND chan_id (decimal uint64). */
 export function isChanId(value: string): boolean {
   return /^\d{10,24}$/.test(value.trim());
 }
 
 /**
- * Convertit un short channel ID (`<block>x<tx>x<vout>`) vers le chan_id
- * uint64 attendu par LND (`(block << 40) | (tx << 16) | vout`).
- * Jette si le format est invalide.
+ * Converts a short channel ID (`<block>x<tx>x<vout>`) to the uint64
+ * chan_id expected by LND (`(block << 40) | (tx << 16) | vout`).
+ * Throws if the format is invalid.
  */
 export function scidToChanId(scid: string): string {
   const parts = scid.trim().split("x");
@@ -88,7 +88,7 @@ export function scidToChanId(scid: string): string {
   return ((block << BigInt(40)) | (tx << BigInt(16)) | vout).toString(10);
 }
 
-/* --------- Mapping réponse LND → ChannelInfo --------- */
+/* --------- LND response → ChannelInfo mapping --------- */
 
 export interface LndEdgeResponse {
   channel_id?: string | number;
@@ -114,7 +114,7 @@ export function mapLndChannel(raw: LndEdgeResponse, fallbackId: string): Channel
   };
 }
 
-/* --------- Requête HTTP (testable via vi.mock sur node:https) --------- */
+/* --------- HTTP request (testable via vi.mock on node:https) --------- */
 
 const DEFAULT_TIMEOUT_MS = 5_000;
 
@@ -137,7 +137,7 @@ function requestJson(
       return;
     }
     const isHttps = parsed.protocol === "https:";
-    // Précédence TLS : cert pinned > insecure > strict (défaut système).
+    // TLS precedence: pinned cert > insecure > strict (system default).
     const tlsOpts: Record<string, unknown> = {};
     if (isHttps) {
       if (cfg.tlsCa) {
@@ -182,8 +182,8 @@ function requestJson(
 }
 
 /**
- * Récupère un channel via LND REST. Retourne null si introuvable ou
- * si le node répond autrement qu'avec un 200.
+ * Fetches a channel via LND REST. Returns null if not found or
+ * if the node responds with anything other than a 200.
  */
 export async function getChannelViaLnd(
   identifier: string,

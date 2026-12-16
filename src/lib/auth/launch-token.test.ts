@@ -1,12 +1,12 @@
 /**
- * Tests unitaires `launch-token.ts` — LOT 2 (SSO léger GandalNexus).
+ * Unit tests for `launch-token.ts`: LOT 2 (lightweight GandalNexus SSO).
  *
- * Verrouille :
- *   - Émission : claims attendues, TTL respecté, v: PROTOCOL_VERSION.
- *   - Vérification : signature invalide rejetée, v > current rejeté,
- *     nonce consommé (Redis SET NX), replay bloqué.
- *   - Audience discriminée : un mission challenge (aud=bitlab) NE DOIT PAS
- *     passer pour un launch token (aud=bitlab-user).
+ * Locks down:
+ *   - Issuance: expected claims, TTL respected, v: PROTOCOL_VERSION.
+ *   - Verification: invalid signature rejected, v > current rejected,
+ *     nonce consumed (Redis SET NX), replay blocked.
+ *   - Audience discrimination: a mission challenge (aud=bitlab) MUST NOT
+ *     pass as a launch token (aud=bitlab-user).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SignJWT } from "jose";
@@ -160,7 +160,7 @@ describe("verifyLaunchToken — anti-downgrade / anti-mistake-aud", () => {
   });
 
   it("rejette un mission challenge (aud=bitlab) : audience mismatch", async () => {
-    // Forge un token qui ressemble à un challenge de preuve (aud=bitlab).
+    // Forges a token that looks like a proof challenge (aud=bitlab).
     const forged = await new SignJWT({
       v: PROTOCOL_VERSION,
       userId: "u1",
@@ -219,7 +219,7 @@ describe("issueSessionToken / verifySessionToken — LOT final", () => {
     });
     const a = await verifySessionToken(token);
     expect(a.userId).toBe("u1");
-    // Deuxième appel OK aussi (vs launch_token single-use).
+    // Second call also OK (vs single-use launch_token).
     const b = await verifySessionToken(token);
     expect(b.userId).toBe("u1");
   });

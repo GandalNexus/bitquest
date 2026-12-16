@@ -1,8 +1,8 @@
 /**
- * Tests de la route GET /api/me/bitlab-attempts (LOT 4B — tuile
- * "Missions en cours" du dashboard BitQuest).
+ * Tests for GET /api/me/bitlab-attempts (LOT 4B, the
+ * "Missions en cours" tile of the BitQuest dashboard).
  *
- * Même pattern que bitlab-stats/route.test.ts : mock DB hoisté + auth
+ * Same pattern as bitlab-stats/route.test.ts: hoisted DB mock + auth
  * legacy headers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -103,7 +103,7 @@ describe("GET /api/me/bitlab-attempts", () => {
     ]);
     dbMock.quest.findMany.mockResolvedValue([
       { code: "tx-basics", title: "Anatomie d'une transaction" },
-      // "deleted-quest" absente de la DB
+      // "deleted-quest" absent from the DB
     ]);
     const res = await attemptsGET(makeReq());
     const body = (await res.json()) as {

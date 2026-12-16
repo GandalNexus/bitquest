@@ -1,9 +1,9 @@
 /**
- * Charge l'arbre complet d'un cours (chapters → lessons → linked quests)
- * pour alimenter le prompt IA en modes COURSE_FILL / ENRICH.
+ * Loads the full tree of a course (chapters → lessons → linked quests)
+ * to feed the AI prompt in COURSE_FILL / ENRICH modes.
  *
- * Objectif : l'IA doit voir ce qui existe déjà pour (a) éviter les doublons,
- * (b) respecter la progression pédagogique, (c) choisir le bon ordre.
+ * Goal: the AI must see what already exists to (a) avoid duplicates,
+ * (b) respect pedagogical progression, (c) pick the right order.
  */
 import { db } from "@/lib/db";
 
@@ -97,7 +97,7 @@ export async function loadCourseTree(courseSlug: string): Promise<CourseTree | n
   };
 }
 
-/** Rendu Markdown compact de l'arbre, utilisé comme contexte de prompt. */
+/** Compact Markdown rendering of the tree, used as prompt context. */
 export function renderCourseTree(tree: CourseTree): string {
   const lines: string[] = [];
   lines.push(`## Cours ciblé : ${tree.course.title}`);

@@ -3,17 +3,17 @@ import { logger } from "@/lib/log";
 const log = logger("mailer");
 
 /* ============================================================
- * Mailer — abstraction providers.
+ * Mailer: provider abstraction.
  *
- * Providers :
- *   - "resend" : API REST, pas de SDK nécessaire (fetch HTTPS)
- *   - "none"   : log-only, idéal pour dev (comportement par défaut
- *                si aucun provider configuré)
+ * Providers:
+ *   - "resend": REST API, no SDK needed (HTTPS fetch)
+ *   - "none": log-only, ideal for dev (default behavior when no
+ *     provider is configured)
  *
- * Config env :
- *   - MAIL_PROVIDER   : "resend" | "none" (défaut)
- *   - MAIL_FROM       : "BitQuest <noreply@bitquest.app>"
- *   - RESEND_API_KEY  : clé Resend (requis si provider=resend)
+ * Env config:
+ *   - MAIL_PROVIDER: "resend" | "none" (default)
+ *   - MAIL_FROM: "BitQuest <noreply@bitquest.app>"
+ *   - RESEND_API_KEY: Resend key (required if provider=resend)
  * ============================================================ */
 
 export type MailProvider = "resend" | "none";
@@ -43,10 +43,10 @@ export function getMailFrom(): string {
 }
 
 /**
- * Point d'entrée public. Dispatch vers le provider actif.
- * Ne jette jamais : les erreurs sont loggées et retournées via
- * `{ ok: false, error }` pour laisser l'appelant décider (dev peut
- * ignorer, prod peut alerter).
+ * Public entry point. Dispatches to the active provider.
+ * Never throws: errors are logged and returned via
+ * `{ ok: false, error }` so the caller decides (dev can ignore,
+ * prod can alert).
  */
 export async function sendMail(message: MailMessage): Promise<MailResult> {
   const provider = getMailProvider();

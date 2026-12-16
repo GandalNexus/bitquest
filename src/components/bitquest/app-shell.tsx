@@ -36,8 +36,8 @@ import { LanguageSwitch } from "@/i18n/language-switch";
 import { useT } from "@/i18n/locale-provider";
 
 /**
- * NAV avec labels par clé i18n (résolues côté client via useT).
- * Les clés sont statiques — pas de littéral côté hook.
+ * NAV with labels per i18n key (resolved client-side via useT).
+ * Keys are static: no literal in the hook.
  */
 const NAV: { view: View; href: string; labelKey: string; icon: LucideIcon }[] = [
   { view: "dashboard", href: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
@@ -63,7 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const landingUrl = useLandingUrl();
 
-  /** Détermine l'onglet actif : URL si on est sur une route /dashboard|/quests|…, sinon store.view (mode SPA /) */
+  /** Active tab: URL when on a /dashboard|/quests|... route, else store.view (SPA / mode) */
   const isRouteMode = pathname !== null && pathname !== "/" && !pathname.startsWith("/academy");
   const isActive = (href: string, v: View) => {
     if (isRouteMode) return pathname === href || pathname.startsWith(href + "/");
@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     try {
       await api.logout();
     } catch {
-      // Déconnexion locale même si le serveur ne répond pas.
+      // Local logout even when the server does not answer.
     }
     clearStoredSession();
     logout();
@@ -90,13 +90,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-background">
-      {/* Champ d'étoiles (mode Nuit Web3 uniquement) */}
+      {/* Star field (Web3 Night mode only) */}
       <div aria-hidden className="starfield" />
 
       {/* ===== Header ===== */}
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3">
-          {/* Lockup BitQuest : logo + bulle « Quest » (même pattern que « Lab » dans BitLab) */}
+          {/* BitQuest lockup: logo + "Quest" bubble (same pattern as "Lab" in BitLab) */}
           <Link
             href="/dashboard"
             className="flex items-center gap-2"
@@ -107,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <QuestBubble className="hidden min-[400px]:inline-block" />
           </Link>
 
-          {/* Retour à la landing publique GandalNexus. Pour les utilisateurs
+          {/* Back to the public GandalNexus landing. For users
               arrivés depuis www.gandalnexus.xyz qui veulent revenir au hub,
               distinct du lien "Accueil BitQuest" qui route sur /dashboard. */}
           <Button
@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
 
           <div className="ml-auto flex items-center gap-1.5">
-            {/* Accès contextuel Studio / Admin selon le rôle de la session.
+            {/* Contextual Studio / Admin access based on the session role.
                  Rend le rôle visible dès le header — l'utilisateur comprend
                  immédiatement ce qu'il peut faire. */}
             {me && isEditor && !isAdmin && (

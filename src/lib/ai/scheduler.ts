@@ -1,6 +1,6 @@
 /**
- * Scheduler IA — exécute un tick qui génère les brouillons dûs selon
- * `AIGenerationConfig`. Utilise un brief minimal basé sur le hint persisté.
+ * AI scheduler: runs a tick that generates due drafts according to
+ * `AIGenerationConfig`. Uses a minimal brief based on the persisted hint.
  */
 import { db } from "@/lib/db";
 import { isAIGenerationLive } from "./anthropic-client";
@@ -52,8 +52,8 @@ export async function runSchedulerTick(): Promise<TickResult> {
     let generated = 0;
     let lastError: string | null = null;
 
-    // Brief automatique : utilise le hint config comme sujet, mode NEW,
-    // audience BEGINNER par défaut. L'admin peut raffiner dans AIGenerationConfig.
+    // Automatic brief: uses the config hint as subject, mode NEW,
+    // default BEGINNER audience. Admin can refine it in AIGenerationConfig.
     const briefParse = GenerationBriefSchema.safeParse({
       type,
       mode: "NEW",

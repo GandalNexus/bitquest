@@ -1,9 +1,9 @@
 /**
- * Fonctions utilitaires pures du Dashboard — extraites pour pouvoir être
- * testées unitairement sans monter de composant React.
+ * Pure utility functions of the Dashboard, extracted so they can be
+ * unit-tested without mounting a React component.
  *
- * Ne pas y mettre de logique qui dépend de hooks React, de window ou
- * du store Zustand : garde uniquement des fonctions pures.
+ * Do not put logic here that depends on React hooks, window or
+ * the Zustand store: keep pure functions only.
  */
 
 import { formatDistanceToNow } from "date-fns";
@@ -11,19 +11,19 @@ import { fr } from "date-fns/locale";
 import type { MeEvent, QuestState } from "@/lib/bitquest/client";
 import { formatSats } from "@/lib/bitquest/client";
 
-/** Ordre de priorité quand plusieurs quêtes débloquées existent à la même position. */
+/** Priority order when several unlocked quests share the same position. */
 export const STATUS_PRIORITY = ["IN_PROGRESS", "THEORY_DONE", "QUIZ_PASSED", "AVAILABLE"];
 
-/** Pistes de quêtes dans l'ordre d'affichage. */
+/** Quest tracks in display order. */
 export const TRACK_ORDER = ["INITIATION", "INTERMEDIATE", "ADVANCED", "SPECIAL"] as const;
 export type TrackCode = (typeof TRACK_ORDER)[number];
 
 /**
- * Sélectionne la prochaine quête à proposer à l'apprenant.
- * Règles :
- *  1. Ignorer les quêtes terminées et verrouillées.
- *  2. Trier par `order` croissant (progression linéaire).
- *  3. À `order` égal, préférer les quêtes commencées (IN_PROGRESS) aux disponibles.
+ * Selects the next quest to propose to the learner.
+ * Rules:
+ *  1. Ignore completed and locked quests.
+ *  2. Sort by ascending `order` (linear progression).
+ *  3. On equal `order`, prefer started quests (IN_PROGRESS) over available ones.
  */
 export function pickNextQuest(quests: QuestState[]): QuestState | undefined {
   const candidates = quests
@@ -37,8 +37,8 @@ export function pickNextQuest(quests: QuestState[]): QuestState | undefined {
 }
 
 /**
- * Détermine si un utilisateur est "tout neuf" (zéro progression, zéro événement).
- * Utilisé pour afficher l'onboarding dans le Dashboard.
+ * Tells whether a user is "brand new" (zero progression, zero event).
+ * Used to show onboarding in the Dashboard.
  */
 export function isNewUser(args: {
   completedCount: number;
@@ -48,7 +48,7 @@ export function isNewUser(args: {
   return args.completedCount === 0 && args.eventCount === 0 && args.xp === 0;
 }
 
-/** Transforme un `MeEvent` en texte lisible pour le journal d'activité. */
+/** Turns a `MeEvent` into readable text for the activity journal. */
 export function eventText(e: MeEvent): string {
   const p = e.payload ?? {};
   switch (e.type) {
@@ -73,7 +73,7 @@ export function eventText(e: MeEvent): string {
   }
 }
 
-/** Temps relatif en français (ex. "il y a 3 minutes"). "—" si invalide. */
+/** Relative time in French (e.g. "il y a 3 minutes"). "—" when invalid. */
 export function relativeTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";

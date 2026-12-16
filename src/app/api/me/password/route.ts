@@ -9,15 +9,15 @@ import { logger } from "@/lib/log";
 const log = logger("password");
 
 /**
- * POST /api/me/password — change le mot de passe d'un utilisateur enregistré.
+ * POST /api/me/password: changes the password of a registered user.
  *
- * - Refuse les comptes invités (pas de passwordHash) ou les comptes sans
- *   email (pas de login classique).
- * - Vérifie le mot de passe actuel en temps constant (timingSafeEqual).
- * - Rote `User.token` : les sessions existantes (cookie + headers legacy)
- *   sont invalidées. On émet un nouveau Set-Cookie bq_session + bq_csrf
- *   pour que l'appelant reste connecté sans ré-auth.
- * - Journalise un UserEvent PASSWORD_CHANGED (pas le mot de passe, évidemment).
+ * - Rejects guest accounts (no passwordHash) or accounts without
+ *   an email (no classic login).
+ * - Verifies the current password in constant time (timingSafeEqual).
+ * - Rotates `User.token`: existing sessions (cookie + legacy headers)
+ *   are invalidated. Emits new Set-Cookie bq_session + bq_csrf
+ *   so the caller stays logged in without re-auth.
+ * - Logs a UserEvent PASSWORD_CHANGED (not the password, obviously).
  */
 export async function POST(req: Request) {
   const user = await authenticate(req);
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
 
   log.info({ userId: user.id }, "password changed");
 
-  // Réémet les cookies avec le nouveau token pour que l'utilisateur reste logué.
+  // Re-emits cookies with the new token so the user stays logged in.
   const maxAge = 60 * 60 * 24 * 30;
   const headers = new Headers({ "Content-Type": "application/json" });
   headers.append("Set-Cookie", buildSessionCookie(newToken, { maxAgeSeconds: maxAge }));

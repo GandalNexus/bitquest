@@ -4,14 +4,14 @@ import { logger } from "@/lib/log";
 const log = logger("admin-audit");
 
 /* ============================================================
- * Admin audit log — traces persistantes des mutations admin.
+ * Admin audit log: persistent traces of admin mutations.
  *
- * Toute mutation réussie côté admin DOIT appeler logAdminAction()
- * avec son `action`, le `resource` (`type:id`) et un `meta` sérialisé
- * (changement, before/after si pertinent).
+ * Every successful admin mutation MUST call logAdminAction()
+ * with its `action`, the `resource` (`type:id`) and a serialized `meta`
+ * (change, before/after when relevant).
  *
- * Non-bloquant : les erreurs d'écriture sont silencieuses — ne pas
- * casser le flux utilisateur pour une trace manquante.
+ * Non-blocking: write errors are silent. Never break the user flow
+ * over a missing trace.
  * ============================================================ */
 
 export type AuditAction =

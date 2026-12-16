@@ -8,7 +8,7 @@ const RARITIES = ["COMMON", "RARE", "EPIC"] as const;
 
 /**
  * Barre de filtres `/admin/badges` : recherche par nom/code (ILIKE) +
- * raccourci par rareté. Synchronise `q` et `rarity` dans l'URL.
+ * shortcut by rarity. Syncs `q` and `rarity` in the URL.
  */
 export function BadgesFilterBar({
   initialQuery,

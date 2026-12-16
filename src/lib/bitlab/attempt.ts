@@ -4,15 +4,15 @@ import { logger } from "@/lib/log";
 const log = logger("mission-attempt");
 
 /**
- * MissionAttempt — API serveur (Phase 4, LOT 1).
+ * MissionAttempt: server API (Phase 4, LOT 1).
  *
- * Trace durable d'une tentative de mission BitLab lancée depuis BitQuest.
- * Résout : avant, une mission exécutée dans BitLab pouvait être perdue si
- * l'utilisateur fermait le navigateur avant la redirection de retour.
+ * Durable trace of a BitLab mission attempt launched from BitQuest.
+ * Solves: previously, a mission executed in BitLab could be lost if
+ * the user closed the browser before the return redirect.
  *
- * La récompense finale reste attribuée par `/api/quests/[code]/progress`
- * (branche `mission_submit`). `resultJson` ici n'est qu'un snapshot pour
- * permettre à l'UI de reprendre un flux interrompu.
+ * The final reward is still granted by `/api/quests/[code]/progress`
+ * (the `mission_submit` branch). `resultJson` here is only a snapshot to
+ * let the UI resume an interrupted flow.
  */
 
 export type AttemptState =
@@ -40,8 +40,8 @@ export const ACTIVE_STATES: readonly AttemptState[] = [
 ];
 
 /**
- * Transitions autorisées. Clé = état courant, valeur = états cibles permis.
- * Toute tentative hors de cette table est rejetée côté serveur.
+ * Allowed transitions. Key = current state, value = permitted target states.
+ * Any attempt outside this table is rejected server-side.
  */
 const ALLOWED_TRANSITIONS: Record<AttemptState, AttemptState[]> = {
   CREATED: ["IN_PROGRESS", "ABANDONED", "EXPIRED"],
@@ -54,7 +54,7 @@ const ALLOWED_TRANSITIONS: Record<AttemptState, AttemptState[]> = {
   ABANDONED: [],
 };
 
-/** TTL par défaut d'une tentative : 2h. Les quêtes longues peuvent étendre via opts. */
+/** Default attempt TTL: 2h. Long quests can extend it via opts. */
 export const DEFAULT_TTL_MS = 2 * 60 * 60 * 1000;
 
 export interface CreateAttemptInput {
@@ -68,9 +68,9 @@ export interface CreateAttemptInput {
 }
 
 /**
- * Crée une tentative à l'état `CREATED`. Appelée depuis `/api/bitlab/deep-link`
- * avant que l'URL ne soit signée. L'`id` retourné est embarqué dans l'URL
- * puis dans le JWT challenge pour lier toutes les étapes.
+ * Creates an attempt in the `CREATED` state. Called from `/api/bitlab/deep-link`
+ * before the URL is signed. The returned `id` is embedded in the URL
+ * then in the challenge JWT to link all steps.
  */
 export async function createAttempt(input: CreateAttemptInput): Promise<{
   id: string;
@@ -99,8 +99,8 @@ export async function createAttempt(input: CreateAttemptInput): Promise<{
 }
 
 /**
- * Récupère une tentative scope userId (défense contre IDOR).
- * Retourne null si non trouvée ou appartenant à un autre user.
+ * Fetches an attempt scoped by userId (IDOR defense).
+ * Returns null if not found or owned by another user.
  */
 export async function getAttemptForUser(
   attemptId: string,
@@ -169,15 +169,15 @@ export type TransitionOutcome =
   | { ok: false; reason: "NOT_FOUND" | "ILLEGAL_TRANSITION" | "EXPIRED" };
 
 /**
- * Transition d'état contrôlée côté serveur via `updateMany` conditionnel
- * (atomique : empêche les races où deux handlers transitent la même row).
+ * Server-controlled state transition via conditional `updateMany`
+ * (atomic: prevents races where two handlers transition the same row).
  *
- * - Si `from` fourni : impose l'état source (empêche les sauts illégaux
- *   même si la table ALLOWED_TRANSITIONS évolue).
- * - Sinon : utilise la table ALLOWED_TRANSITIONS pour autoriser toute
- *   transition valide depuis l'état courant.
- * - Expiration : si `expiresAt < now` ET état non terminal, force EXPIRED
- *   et rejette la transition demandée.
+ * - If `from` is provided: enforces the source state (prevents illegal jumps
+ *   even if the ALLOWED_TRANSITIONS table evolves).
+ * - Otherwise: uses the ALLOWED_TRANSITIONS table to allow any
+ *   valid transition from the current state.
+ * - Expiration: if `expiresAt < now` AND non-terminal state, forces EXPIRED
+ *   and rejects the requested transition.
  */
 export async function transitionAttempt(
   input: TransitionInput,
@@ -190,7 +190,7 @@ export async function transitionAttempt(
     !(TERMINAL_STATES as readonly string[]).includes(current.state) &&
     current.expiresAt.getTime() < now.getTime();
   if (expired) {
-    // Marque EXPIRED idempotent, ignore la transition demandée.
+    // Marks EXPIRED idempotently, ignores the requested transition.
     await db.missionAttempt.updateMany({
       where: { id: current.id, state: { in: ACTIVE_STATES as unknown as string[] } },
       data: { state: "EXPIRED" },
@@ -230,7 +230,7 @@ export async function transitionAttempt(
   });
 
   if (res.count === 0) {
-    // Course perdue : un autre handler a déjà transité la row.
+    // Lost race: another handler already transitioned the row.
     return { ok: false, reason: "ILLEGAL_TRANSITION" };
   }
 
@@ -247,9 +247,9 @@ export async function transitionAttempt(
 }
 
 /**
- * Trouve la tentative ACTIVE la plus récente pour un couple (user, questCode).
- * Sert à lier une soumission de preuve à la tentative en cours quand le
- * client ne transmet pas d'attemptId explicite (compat ascendante).
+ * Finds the most recent ACTIVE attempt for a (user, questCode) pair.
+ * Used to bind a proof submission to the in-flight attempt when the
+ * client does not pass an explicit attemptId (backward compat).
  */
 export async function findLatestActiveAttempt(
   userId: string,
@@ -269,13 +269,13 @@ export async function findLatestActiveAttempt(
 }
 
 /**
- * Enregistre un snapshot du résultat dans la tentative active la plus
- * récente pour un couple (userId, questCode). No-op silencieux si aucune
- * tentative active (ex. flux hérité sans deep-link).
+ * Records a result snapshot into the most recent active attempt for a
+ * (userId, questCode) pair. Silent no-op if there is no
+ * active attempt (e.g. legacy flow without deep link).
  *
- * N'ECRASE PAS `resultJson` s'il est déjà non-null (idempotence : un
- * double mission_submit après COMPLETED n'altère pas le snapshot original).
- * N'exécute AUCUNE transition d'état — c'est à /api/bitlab/proof de
+ * Does NOT overwrite `resultJson` when already non-null (idempotence: a
+ * double mission_submit after COMPLETED does not alter the original snapshot).
+ * Performs NO state transition: /api/bitlab/proof owns that.
  * transiter vers COMPLETED. Ici on ne fait qu'enrichir la ligne.
  */
 export async function snapshotAttemptResult(input: {
@@ -284,10 +284,10 @@ export async function snapshotAttemptResult(input: {
   result: Record<string, unknown>;
 }): Promise<number> {
   const serialized = JSON.stringify(input.result);
-  // Filtre strict : state COMPLETED (chemin normal après /proof) ET
-  // resultJson null (anti-override). On ne cible qu'UNE row (la plus
-  // récente) via findFirst — updateMany sans limit poserait un risque
-  // si plusieurs attempts COMPLETED anciens existaient par erreur.
+  // Strict filter: COMPLETED state (normal path after /proof) AND
+  // resultJson null (anti-override). We target only ONE row (the most
+  // recent one) via findFirst: updateMany without a limit would risk
+  // updating several old COMPLETED attempts if any existed by mistake.
   const target = await db.missionAttempt.findFirst({
     where: {
       userId: input.userId,
@@ -313,7 +313,7 @@ export async function snapshotAttemptResult(input: {
 }
 
 /**
- * Batch "expire les tentatives périmées" : utilisable depuis un cron ou
+ * Batch "expire stale attempts": usable from a cron or
  * un endpoint admin. Idempotent.
  */
 export async function expireStaleAttempts(): Promise<number> {

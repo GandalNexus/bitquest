@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminPartnerCreateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** POST /api/admin/partners — crée un sponsor/partenaire (ADMIN). */
+/** POST /api/admin/partners: creates a sponsor/partner (ADMIN). */
 export async function POST(req: Request) {
   const guard = await requireRoleAndCsrf(req, "ADMIN");
   if (!guard.ok) return guard.response;

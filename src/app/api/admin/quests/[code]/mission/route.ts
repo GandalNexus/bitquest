@@ -4,12 +4,12 @@ import { logAdminAction } from "@/lib/auth/audit";
 import { adminQuestMissionSchema, parseJsonBody } from "@/lib/validation/schemas";
 
 /**
- * PATCH /api/admin/quests/[code]/mission — met à jour le type de mission
+ * PATCH /api/admin/quests/[code]/mission: updates the mission type
  * et sa configuration.
  *
- * Le format en base est une seule chaîne JSON `missionConfig` qui fusionne
- * la config type-spécifique avec `brief` et `hint` (schéma hérité du seed).
- * Les builders côté UI pourront arriver par type sans changer cette forme.
+ * The DB format is a single `missionConfig` JSON string merging the
+ * type-specific config with `brief` and `hint` (schema inherited from the seed).
+ * UI-side builders can appear per type without changing this shape.
  */
 export async function PATCH(
   req: Request,

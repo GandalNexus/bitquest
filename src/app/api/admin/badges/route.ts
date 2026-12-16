@@ -3,7 +3,7 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminBadgeCreateSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/** POST /api/admin/badges — crée un badge (ADMIN). */
+/** POST /api/admin/badges: creates a badge (ADMIN). */
 export async function POST(req: Request) {
   const guard = await requireRoleAndCsrf(req, "ADMIN");
   if (!guard.ok) return guard.response;

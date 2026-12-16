@@ -1,9 +1,9 @@
 /**
- * POST /api/admin/ai/generate/[type] — génération IA guidée par brief.
+ * POST /api/admin/ai/generate/[type]: brief-driven AI generation.
  *
- * Body attendu : partial `GenerationBrief` (le champ `type` est tiré de l'URL
- * pour URL-propre). Validation Zod du brief, chargement taxonomie, génération
- * via Claude, vérif conformity, persistance.
+ * Expected body: partial `GenerationBrief` (the `type` field comes from the URL
+ * for clean URLs). Zod validation of the brief, taxonomy loading, generation
+ * via Claude, conformity check, persistence.
  */
 import { db } from "@/lib/db";
 import { requireRoleAndCsrf } from "@/lib/auth/guard";
@@ -65,7 +65,7 @@ export async function POST(
     );
   }
 
-  // Vérif conformity — erreurs bloquantes rejetées, warnings persistés.
+  // Conformity check: blocking errors rejected, warnings persisted.
   const issues = checkConformity(type, result.draft);
   const errors = issues.filter((i) => i.severity === "error");
   if (errors.length > 0) {
@@ -86,7 +86,7 @@ export async function POST(
       aiModel: result.model,
       tokensInput: result.usage.input + result.usage.cacheRead + result.usage.cacheCreated,
       tokensOutput: result.usage.output,
-      // On persiste les warnings dans rejectReason pour que l'UI les voie.
+      // Persist the warnings into rejectReason so the UI can see them.
       rejectReason: warnings.length > 0 ? warnings.map((w) => `⚠ ${w.message}`).join(" | ") : null,
     },
   });
