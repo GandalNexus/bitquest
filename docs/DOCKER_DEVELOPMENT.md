@@ -2,9 +2,8 @@
 
 > This document describes the reproducible development environment for BitQuest,
 > based on Docker. Since Phase 0.4, the primary database is
-> **PostgreSQL** (`postgres` service in `docker-compose.dev.yml`). The
-> `db/custom.db` SQLite file is a historical remnant kept for possible
-> recovery but no longer used by the application. For prod operations
+> **PostgreSQL** (`postgres` service in `docker-compose.dev.yml`). The legacy
+> SQLite file has been removed from the repository. For prod operations
 > (migrations, backup/restore), see [`POSTGRES_PROD.md`](POSTGRES_PROD.md).
 
 ---
@@ -23,11 +22,18 @@
 | File | Role |
 |---|---|
 | `Dockerfile.dev` | Dev image based on `node:20-bookworm-slim` |
-| `docker-compose.dev.yml` | Orchestration: single service, named volumes for `node_modules` and `.next`, bind mount for the code and the SQLite database |
+| `docker-compose.dev.yml` | Orchestration: single service, named volumes for `node_modules` and `.next`, bind mount for the code |
 | `.dockerignore` | Minimal build context (does not delete any file from the repo) |
 
-The `docker-compose.yml` file (PostgreSQL only) can be used as a
-minimal alternative if you only want Postgres without the app.
+A Postgres-only alternative (the old `docker-compose.yml` was removed):
+
+```bash
+docker run -d --name bitquest-db -p 5432:5432 \
+  -e POSTGRES_USER=bitquest \
+  -e POSTGRES_PASSWORD=bitquest_dev_password \
+  -e POSTGRES_DB=bitquest \
+  postgres:16-alpine
+```
 
 ---
 
@@ -46,7 +52,6 @@ minimal alternative if you only want Postgres without the app.
 | (named volume) | `/app/node_modules` | Docker volume `bitquest_node_modules` | Native Linux binaries, isolated from host |
 | (named volume) | `/app/.next` | Docker volume `bitquest_next_cache` | Next.js cache persistent across restarts |
 | (named volume) | `/var/lib/postgresql/data` (container `bitquest-db`) | Docker volume `bitquest_postgres_data` | **Postgres data** persistent |
-| `./db` | `/app/db` | bind mount | SQLite remnant (`custom.db` + backups). Not read by the app. |
 
 **Guarantee**: the `bitquest_postgres_data` volume is preserved between
 `docker compose down` and `up`. To delete it explicitly:
@@ -105,7 +110,6 @@ docker compose -f docker-compose.dev.yml down
 
 # Shutdown + delete volumes (⚠ loses the .next cache and node_modules)
 docker compose -f docker-compose.dev.yml down -v
-# ⚠ db/custom.db will NOT be deleted (it's a bind mount, not a volume)
 ```
 
 ### 6.4 Quality control commands (on running container)
@@ -205,11 +209,7 @@ Cause: `DATABASE_URL` misinterpreted.
 ```bash
 # Check
 docker compose -f docker-compose.dev.yml exec bitquest-dev env | grep DATABASE_URL
-# Expected: file:/app/db/custom.db
-
-# Check that the database exists INSIDE the container
-docker compose -f docker-compose.dev.yml exec bitquest-dev ls -la /app/db/
-# Expected: custom.db present
+# Expected: postgresql://bitquest:...@bitquest-db:5432/bitquest
 ```
 
 ### 8.3 Port 3000 busy on the Mac
@@ -322,15 +322,14 @@ docker compose -f docker-compose.dev.yml run --rm bitquest-dev npm ci
 docker compose -f docker-compose.dev.yml run --rm bitquest-dev npx prisma generate
 ```
 
-`db/custom.db` is preserved (bind mount, not a volume).
-
 ---
 
 ## 9. Out of scope for this document
 
 - Production image (will be addressed after the PostgreSQL migration).
 - CI image (phase 0 will use GitHub Actions with `node:20`, no Docker).
-- PostgreSQL (original `docker-compose.yml`). Kept but not used in this flow.
+- PostgreSQL: dedicated container instead of the removed `docker-compose.yml`
+  (see the `docker run` command in section 2).
 
 ---
 
@@ -341,7 +340,6 @@ After `docker compose -f docker-compose.dev.yml up`, you should be able to:
 - [ ] Open `http://localhost:3000` from Safari/Chrome on the Mac.
 - [ ] See the BitQuest home page (or the auth screen).
 - [ ] Edit `src/app/page.tsx` from macOS and see automatic recompilation.
-- [ ] Verify that `db/custom.db` keeps its initial size/date.
 - [ ] Run `npm run lint` in the container without a network error.
 
 If any of these fails, see the Troubleshooting section.

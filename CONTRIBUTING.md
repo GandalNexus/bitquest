@@ -159,14 +159,14 @@ Before submitting a PR, **all four must pass** (vitest + tsc + eslint +
 smoke). Adding a new mutation route **without CSRF** will be caught by
 the property-freeze test (`src/lib/auth/csrf-coverage.test.ts`).
 
-## Public documents (6 deliverables)
+## Reference documents
 
-- `docs/FEATURES-INVENTORY.md`, DONE/PARTIAL/VERIFY/TODO matrix.
-- `docs/IMPLEMENTATION-STATUS.md`, P0→P3 acceptance criteria.
-- `docs/BITQUEST-BITLAB-INTEGRATION.md`, end-to-end protocol.
-- `docs/TECHNICAL-DEBT.md`, ranked debt.
-- `docs/RELEASE-READINESS.md`, prod checklist + env vars.
+- `docs/BITQUEST_ARCHITECTURE.md`, target architecture.
+- `docs/BITQUEST_ROADMAP.md`, phase-by-phase development plan.
 - `docs/CERTIFICATES_V1.md`, Certificate v1 HMAC spec.
+- `docs/POSTGRES_PROD.md` + `docs/POSTGRES_PROD_HARDENING.md`, production Postgres.
+- `docs/NEON_ONLINE_DEPLOYMENT.md`, managed Postgres (Neon) + Redis (Upstash) deployment.
+- `docs/OPS_RUNBOOK.md`, production operations.
 
 ## License
 

@@ -10,7 +10,7 @@ const log = logger("lnd");
  *
  * Queries the LND REST API (`/v1/graph/edge/{chan_id}`) to check that
  * a channel exists. The operator runs their own LND node
- * (see docs/PHASE_3_BITLAB.md § LND) and provides it via env vars:
+ * (setup guide in docs/DOCKER_LND.md) and provides it via env vars:
  *   - LND_REST_URL          : https://<host>:8080
  *   - LND_MACAROON_HEX      : admin or read-only macaroon (hex)
  *   - LND_TLS_INSECURE=1    : ignore the self-signed cert in dev

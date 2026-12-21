@@ -1,6 +1,6 @@
 # Target BitQuest architecture: 2026-11-09
 
-> Proposed **target** functional and technical architecture, derived from the specifications (`../cdc-bitquest.pdf`) and the manifesto (`../gandalnexus-manifesto.pdf`), aligned with the existing codebase audited in `BITQUEST_AUDIT.md`. The goal is to **preserve the business core already written** and to **build around it** the missing bricks.
+> Proposed **target** functional and technical architecture, derived from the specifications (`../cdc-bitquest.pdf`) and the manifesto (`../gandalnexus-manifesto.pdf`), aligned with the existing codebase. The goal is to **preserve the business core already written** and to **build around it** the missing bricks.
 
 ---
 
@@ -99,11 +99,11 @@ We keep the 8 current models and add a pedagogical layer above `Quest`, as well 
 ### 3.3 SQLite → PostgreSQL migration
 
 Three steps:
-1. **Freeze SQLite.** Snapshot the current `db/custom.db` (for possible rollback).
+1. **Freeze SQLite.** Snapshot the legacy `db/custom.db` (for possible rollback; the file has since been removed from the repository).
 2. **Generate an initial Postgres migration** from the current schema: `prisma migrate dev --name init`. Also solves the "no versioned migrations" problem.
 3. **Convert stringified JSON fields to native `Json`** in a second migration.
 
-`docker-compose.yml` is already configured for Postgres 16, we use it as-is in dev.
+`docker-compose.dev.yml` provides the Postgres 16 container used in dev.
 
 ---
 
@@ -272,7 +272,7 @@ src/app/
 
 ---
 
-## 9. BitLab integration (summary: details in `BITQUEST_INTEGRATION_BITLAB.md`)
+## 9. BitLab integration
 
 Chosen approach: **Deep-link + JWT challenge/response + server-side validation**.
 
@@ -370,4 +370,3 @@ Chosen approach: **Deep-link + JWT challenge/response + server-side validation**
 ---
 
 **Written on**: 2026-11-09
-**Next deliverable**: `BITQUEST_FEATURE_MATRIX.md`

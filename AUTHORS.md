@@ -6,6 +6,9 @@ BitQuest is made possible thanks to the contributions of many people.
 
 - **Mohamed Camara** - _Creator & Lead Developer_ -
   [@Mohamed-Cams](https://github.com/Mohamed-Cams)
+- **Alhassane Diallo** - _Core Team_
+- **THE PSY (ibousv)** - _Core Team · Security & DevOps_ -
+  [@ibousv](https://github.com/ibousv)
 
 ## Contributors
 
@@ -25,4 +28,4 @@ Format: - **Name** - *Role/Contribution* - [@username](https://github.com/userna
 ---
 
 To see the complete list of contributors, visit the
-[GitHub contributors page](https://github.com/your-username/bitquest/graphs/contributors).
+[GitHub contributors page](https://github.com/GandalNexus/bitquest/graphs/contributors).

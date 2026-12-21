@@ -2,7 +2,7 @@
 
 > Ops executables: cron, secrets rotation, dashboards, alerts.
 > BATCH 78. Complements `POSTGRES_PROD.md`, `SENTRY_OPS.md`,
-> `RELEASE-READINESS.md`.
+> `NEON_ONLINE_DEPLOYMENT.md`.
 
 ## 1. Secrets rotation
 
@@ -156,5 +156,5 @@ v1 SLA thresholds:
 
 - `POSTGRES_PROD.md`: detailed backup/restore procedure.
 - `SENTRY_OPS.md`: Sentry activation + GDPR.
-- `RELEASE-READINESS.md`: production go-day checklist.
-- `TECHNICAL-DEBT.md`: debt ranked by priority.
+- `NEON_ONLINE_DEPLOYMENT.md`: managed Postgres (Neon) + Redis (Upstash) deployment.
+- `SECURITY_CHECKLIST.md`: security checklist.

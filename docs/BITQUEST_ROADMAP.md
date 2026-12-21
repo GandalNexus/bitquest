@@ -1,6 +1,8 @@
 # BitQuest Roadmap: 2026-11-09
 
-> Progressive development plan to transform BitQuest from an **educational MVP with a solid business core** into a **reference Bitcoin educational platform**, complementary to BitLab. Based on `BITQUEST_AUDIT.md`, `BITQUEST_ARCHITECTURE.md`, `BITQUEST_FEATURE_MATRIX.md` and `BITQUEST_INTEGRATION_BITLAB.md`.
+> Historical planning document — phases delivered up to v0.4.1; see
+> `CHANGELOG.md` for what actually shipped.
+> Progressive development plan to transform BitQuest from an **educational MVP with a solid business core** into a **reference Bitcoin educational platform**, complementary to BitLab. Based on `BITQUEST_ARCHITECTURE.md` and the BitLab integration design.
 >
 > The phases are **sequential at the "deliverable milestone" level** but **some tasks are parallelizable** within each phase. Each module specifies objective, features, affected files, dependencies, difficulties, tests and acceptance criteria.
 
@@ -67,10 +69,9 @@ Put the repository in a clean state aligned with the documentation, without addi
 - **Features**:
   - Modify `prisma/schema.prisma`: provider `postgresql`.
   - `prisma migrate dev --name init` → creates `prisma/migrations/`.
-  - Confirm `docker-compose.yml` compatibility (already Postgres 16).
   - `db:up`, `db:migrate`, `db:seed`, `db:reset` scripts consolidated and documented.
   - Convert `String` fields storing JSON to native `Json` in a subsequent migration.
-- **Files**: `prisma/schema.prisma`, `prisma/migrations/*`, `docker-compose.yml`, `.env.example`.
+- **Files**: `prisma/schema.prisma`, `prisma/migrations/*`, `.env.example`.
 - **Dependencies**: 0.3 (to validate that the migration doesn't break anything).
 - **Difficulties**: silent conversion of `JSON.parse(row.theorySections)` throughout the code, to be replaced by direct access to the typed field.
 - **Criteria**: `docker compose up -d postgres && npm run db:migrate && npm run db:seed` works from a clean repo.
@@ -129,7 +130,7 @@ Make the application deployable without shame in production (internal, then exte
 - **Features**:
   - Replace the in-memory Map with a Redis client (Upstash in prod, local image in dev).
   - Keys by IP (signup/login) and by userId (sensitive actions).
-- **Files**: `src/lib/bitquest/session.ts`, new `src/lib/cache/redis.ts`, `docker-compose.yml`.
+- **Files**: `src/lib/bitquest/session.ts`, new `src/lib/cache/redis.ts`.
 - **Criteria**: integration test that sends 101 requests in 1 min → the 101st receives a 429.
 
 #### 1.5: Unit tests of the domain layer
@@ -384,7 +385,7 @@ These are the tasks I recommend starting **as soon as this plan is validated**. 
 ## Transverse hypotheses and risks
 
 - **Hypothesis 1**: we keep Prisma (vs. Drizzle). If this decision is reversed, plan for +3 weeks for the ORM migration.
-- **Hypothesis 2**: BitLab is modifiable for Phase 3 (deep-link + proof hook). If not, switch to the degraded "copy-paste" alternative of option B (see `BITQUEST_INTEGRATION_BITLAB.md` §8).
+- **Hypothesis 2**: BitLab is modifiable for Phase 3 (deep-link + proof hook). If not, switch to the degraded "copy-paste" alternative of option B.
 - **Hypothesis 3**: target hosting decided before Phase 2 (Vercel? Railway? self-hosted? impact on Redis, S3, cron).
 - **Hypothesis 4**: human budget of a full-time senior full-stack dev. Any variation (part-time, in pairs) requires rescheduling.
 - **Hypothesis 5**: no major product pivot. If Nostr, formal certification or marketplace are prioritized (see Manifesto), these are dedicated 4+ phases.

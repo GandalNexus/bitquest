@@ -2,8 +2,8 @@
 
 **Date**: 2026-11-11
 **Status**: Postgres is the production **and** dev DB since Phase 0.4.
-The `db/custom.db` (SQLite) file is a historical vestige kept for possible
-recovery, but no longer used by the application.
+The legacy `db/custom.db` (SQLite) file has been removed from the
+repository (2026-12-22); it was no longer used by the application.
 
 ---
 
@@ -15,13 +15,15 @@ recovery, but no longer used by the application.
   - `20261110230829_add_bitlab_proof`
   - `20261110232859_add_quest_mission_kind`
   - `20261110233500_add_email_verification`
-- `docker-compose.yml` provides a `postgres` service (image `postgres:16-alpine`).
-- `docker-compose.dev.yml` plugs the dev app into this same Postgres via the
-  `bitquest-db` container.
+- `docker-compose.dev.yml` provides a `postgres` service (image
+  `postgres:16-alpine`) in dev; self-hosted production runs
+  `docker-compose.prod.yml`, managed deployments use
+  `docker-compose.online.yml` (Neon + Upstash, see
+  `NEON_ONLINE_DEPLOYMENT.md`).
 
 **Therefore**: neither in dev nor in prod does any line of code touch SQLite.
-`db/custom.db` and its backups (`custom.db.bak-*`) are **never** read by
-the current application.
+`db/custom.db` and its backups (`custom.db.bak-*`) were **never** read by
+the application and are no longer part of the repository.
 
 ---
 

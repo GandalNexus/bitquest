@@ -206,31 +206,32 @@ bitquest/
 ├── prisma/
 │   ├── schema.prisma            # 8 models (User, Quest, QuizQuestion, …)
 │   └── seed.ts
-├── docs/                        # Audit, architecture, roadmap, phases, release notes
+├── docs/                        # Architecture, roadmap, ops runbooks
 ├── public/                      # Static assets
-├── e2e/                         # Playwright scenarios + axe-core audit
+├── tests/e2e/                   # Playwright scenarios + axe-core audit
 ├── Dockerfile.dev
 ├── docker-compose.dev.yml       # Postgres 16 + Redis 7 + dev app
-├── docker-compose.yml
+├── docker-compose.prod.yml      # Self-hosted production stack
+├── docker-compose.online.yml    # Production on managed Neon + Upstash
 └── .github/workflows/ci.yml
 ```
 
 ## Documentation
 
-All design and audit documents live in `docs/`:
+Operational and design documents live in `docs/`:
 
-- `BITQUEST_AUDIT.md`: Audit of the existing codebase.
 - `BITQUEST_ARCHITECTURE.md`: Target architecture.
-- `BITQUEST_FEATURE_MATRIX.md`: Gap between current and target.
-- `BITQUEST_INTEGRATION_BITLAB.md`, Planned BitLab integration.
 - `BITQUEST_ROADMAP.md`: Phase-by-phase development plan.
+- `CERTIFICATES_V1.md`: Certificate v1 HMAC spec.
 - `DOCKER_DEVELOPMENT.md`: Docker dev environment.
-- `PHASE_0_REPORT.md`: Technical hygiene report (Phase 0).
-- `PHASE_3_BITLAB.md`: BitLab foundation (TX + INVOICE + JWT challenge).
-- `SECURITY_CHECKLIST.md`: Phase 5.5 preparation.
-- `SPRINT_1B_SCHEMA_PLAN.md`: Sprint 1B schema migration plan.
-- `LOT_1_DASHBOARD_ACADEMIE.md`, Dashboard audit + Academy plan.
-- `RELEASE_NOTES_v0.3.md`: Release 0.3 notes.
+- `DOCKER_LND.md`: LND wallet setup (optional compose profile).
+- `EMAIL.md`: Email delivery runbook.
+- `I18N_WOLOF.md` + `I18N_WOLOF_GLOSSAIRE.md`: Wolof locale guide.
+- `NEON_ONLINE_DEPLOYMENT.md`: managed Postgres (Neon) + Redis (Upstash) deployment.
+- `OPS_RUNBOOK.md`: production operations (cron, secrets rotation, alerts).
+- `POSTGRES_PROD.md` + `POSTGRES_PROD_HARDENING.md`: production Postgres.
+- `SECURITY_CHECKLIST.md`: security checklist.
+- `SENTRY_OPS.md`: Sentry activation + GDPR.
 - `CHANGELOG.md` (root): Versioned log.
 
 ## Environment variables
