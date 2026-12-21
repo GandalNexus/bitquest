@@ -1,18 +1,3 @@
-/**
- * Atomic consumption of a BitLab proof: Phase 3 hardening (P0.2).
- *
- * Problem: `/api/quests/[code]/progress` read then updated the proof
- * `bitLabProof.consumed`. Two concurrent `mission_submit` calls could
- * both see the same `consumed: false` proof and grant the rewards
- * twice (mission XP, completion bonus, sats, QUEST_COMPLETED event).
- *
- * Fix: read + conditional updateMany (`where: { id, consumed: false }`).
- * The SQL engine guarantees only one of the two transactions sees
- * count = 1; the others see count = 0 and are treated as DUPLICATE.
- *
- * Deliberately minimal API (Prisma-compatible signature, no hard
- * dependency on the Prisma client) to ease unit testing with mocks.
- */
 
 export interface BitLabProofRow {
   id: string;

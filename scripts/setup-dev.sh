@@ -9,7 +9,6 @@
 #   3. Waits for postgres to be healthy (up to 60s).
 #   4. Applies the Prisma migrations.
 #   5. Seeds the database with the dev dataset (idempotent).
-#   6. Runs the routes smoke test.
 #
 # Usage :
 #   ./scripts/setup-dev.sh
@@ -17,7 +16,6 @@
 # Optional env variables:
 #   SKIP_SEED=1   → skip seeding (useful when starting from an
 #                   empty DB for E2E tests).
-#   BASE=<url>    → smoke test URL (default http://localhost:3000).
 
 set -eu
 

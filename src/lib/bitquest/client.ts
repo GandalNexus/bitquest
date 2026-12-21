@@ -285,7 +285,6 @@ export function clearStoredSession() {
   window.localStorage.removeItem(SESSION_KEY);
 }
 
-/** Reads a cookie value document-side (readable only). */
 export function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
   const target = `${name}=`;
@@ -308,7 +307,6 @@ async function request<T>(path: string, init?: { method?: string; body?: unknown
     headers["x-gn-user-id"] = session.userId;
     headers["x-gn-token"] = session.token;
   }
-  // CSRF on mutations (if the cookie is available; otherwise the server trusts legacy headers).
   const method = init?.method ?? "GET";
   if (method !== "GET" && method !== "HEAD") {
     const csrf = readCookie(CSRF_COOKIE);

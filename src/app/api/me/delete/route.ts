@@ -13,23 +13,6 @@ import { logger } from "@/lib/log";
 
 const log = logger("account-delete");
 
-/**
- * POST /api/me/delete: GDPR soft-delete of the current user.
- *
- * Effets :
- *   - deletedAt = now (filtered everywhere in the app)
- *   - email = null (PII erased)
- *   - pseudo = `deleted-<id8>` (keeps uniqueness without exposing)
- *   - passwordHash = null (impossible de se reconnecter)
- *   - token rotated (invalidates all sessions)
- *   - Clear-Cookie on bq_session and bq_csrf
- *   - UserEvent ACCOUNT_DELETED (audit trail)
- *
- * We preserve xp / sats / streak / badges / progression: the row still
- * exists for referential integrity (badges of other users, admin audit
- * logs, etc.). For a full purge, an admin can force a
- * hard-delete later.
- */
 export async function POST(req: Request) {
   const user = await authenticate(req);
   if (!user) return unauthorized();

@@ -1,11 +1,3 @@
-/**
- * Tests for GET /api/me/bitlab-stats (I4, the "Missions
- * pratiques" tile of the BitQuest dashboard).
- *
- * Same pattern as src/app/api/bitlab/flow.e2e.test.ts:
- *   - Hoisted DB mock
- *   - Auth via headers legacy x-gn-user-id / x-gn-token
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dbMock = vi.hoisted(() => ({

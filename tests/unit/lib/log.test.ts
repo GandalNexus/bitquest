@@ -2,12 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import pino from "pino";
 import { log, logger } from "@/lib/log";
 
-/* ============================================================
- * We test redaction by capturing the JSON lines emitted by the root
- * logger via an in-memory pino.destination(). The helpers
- * `log.child({ scope: "…" })` share the same config (including redact).
- * ============================================================ */
-
 describe("logger (pino)", () => {
   it("expose les niveaux standards", () => {
     expect(typeof log.info).toBe("function");

@@ -1,14 +1,3 @@
-/**
- * Zod coverage test: P1.4.
- *
- * Locks the fact that no API route calls `req.json()` directly
- * without going through `parseJsonBody(req, schema)`, which does
- * the JSON parsing + the Zod validation + the formatted 400 response.
- *
- * Every mutation route (POST/PUT/PATCH/DELETE) reading a JSON body must
- * go through this helper. If a bare `req.json()` is detected in the future,
- * the test fails and forces adding an explicit Zod schema.
- */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

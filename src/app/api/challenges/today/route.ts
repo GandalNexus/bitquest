@@ -4,7 +4,6 @@ import { getTodayChallenge } from "@/lib/bitquest/challenges";
 
 /** GET /api/challenges/today: daily challenge (optional auth). */
 export async function GET(req: Request) {
-  // Best-effort auth: accept cookie OR legacy header, never unauthorized.
   let userId: string | null = null;
   const cookieToken = parseCookieHeader(req.headers.get("cookie"))[SESSION_COOKIE];
   if (cookieToken) {

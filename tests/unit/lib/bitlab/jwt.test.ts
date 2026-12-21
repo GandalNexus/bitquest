@@ -1,10 +1,3 @@
-/**
- * BitLab JWT challenge tests: protocol versioning + anti-replay.
- *
- * The secret is set via BITLAB_JWT_SECRET in beforeEach. The Redis
- * client is mocked via @/lib/cache/redis to drive nonce consumption
- * without any infra.
- */
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { SignJWT } from "jose";
 

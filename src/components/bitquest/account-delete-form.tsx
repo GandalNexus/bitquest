@@ -9,10 +9,6 @@ import { api, clearStoredSession } from "@/lib/bitquest/client";
 import { useBitQuest } from "@/lib/bitquest/store";
 import { useT } from "@/i18n/locale-provider";
 
-/**
- * GDPR deletion. Collapsible (hidden by default) to avoid stray clicks
- * accidentels. Confirmation par string "DELETE" + password si registered.
- */
 export function AccountDeleteForm({ isGuest }: { isGuest: boolean }) {
   const t = useT();
   const logout = useBitQuest((s) => s.logout);

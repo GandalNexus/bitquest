@@ -106,8 +106,7 @@ describe("verifyLaunchToken — anti-replay", () => {
       emailVerifiedAt: null,
     });
     redisMock.set.mockResolvedValueOnce("OK");
-    await verifyLaunchToken(token); // 1er appel OK
-    redisMock.set.mockResolvedValueOnce(null);
+    await verifyLaunchToken(token);     redisMock.set.mockResolvedValueOnce(null);
     await expect(verifyLaunchToken(token)).rejects.toThrow(/replay/i);
   });
 

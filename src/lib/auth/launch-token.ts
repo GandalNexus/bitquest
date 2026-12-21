@@ -5,28 +5,6 @@ import { PROTOCOL_VERSION } from "@/lib/bitlab/protocol";
 
 const log = logger("launch-token");
 
-/* ============================================================
- * GandalNexus launch token: LOT 2 (unified authentication).
- *
- * Solves: BitLab did not know the BitQuest user. Now BitQuest issues a
- * short JWT (60s, single-use) identifying the learner.
- * BitLab calls `/api/auth/verify-launch-token` server-to-server to
- * get the profile (pseudo, role) and can store it in its own cookie.
- *
- * Security:
- *   - Signed HS256 (BITLAB_LAUNCH_SECRET > BITLAB_JWT_SECRET > CSRF_SECRET).
- *   - TTL 60 seconds: very short exploitation window.
- *   - Nonce consumed via Redis SET NX EX (anti-replay).
- *   - `v` versioning aligned with the rest of the GandalNexus protocol.
- *   - `aud: "bitlab-user"` differs from the mission JWT's `aud: "bitlab"`:
- *     prevents a launch token from being confused with a proof challenge.
- *   - `iss: "bitquest"`: same issuer, safe routing on the BitLab side.
- *
- * Do not confuse:
- *   - `bitlab/jwt.ts` → MISSION challenge (binds user+quest+kind to a proof).
- *   - `launch-token.ts` → USER identity (carries a minimal profile).
- * ============================================================ */
-
 /**
  * TTL deliberately kept short: the window between
  *   GET /api/bitlab/deep-link → browser redirects to BitLab → BitLab
@@ -195,26 +173,6 @@ export async function verifyLaunchTokenOrRespond(
 
 /** Renders the server `exp` on the caller side for header-based TTL. */
 export const LAUNCH_TOKEN_TTL_SECONDS = DEFAULT_TTL_SECONDS;
-
-/* ============================================================
- * SESSION TOKEN GandalNexus (LOT final).
- *
- * After consuming a launch_token (single-use, 60s), BitLab receives
- * a long-lived `sessionToken` (2h) that it stores in sessionStorage and
- * uses it to call BitQuest user-scoped CORS endpoints (e.g.
- * /api/bitlab/me/attempts).
- *
- * Differences from the launch_token:
- *   - aud: "bitlab-session" (cryptographic anti-confusion).
- *   - No nonce: multiple uses allowed.
- *   - TTL 2h: covers a typical working session in BitLab.
- *   - No server-side replay check: revocation goes through
- *     natural expiration.
- *
- * WARNING: this token grants read access to BitQuest user-scoped data.
- * It must NOT be used for mutations (it does not go through CSRF).
- * Endpoints accepting it must be strictly GET + user-scoped.
- * ============================================================ */
 
 const SESSION_TOKEN_TTL_SECONDS = 2 * 60 * 60; // 2h
 

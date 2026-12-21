@@ -1,19 +1,3 @@
-/**
- * Security tests for the GET /api/auth/bitlab-sso route.
- *
- * Covered scenarios:
- *   - 429 IP rate limit (30/60s window).
- *   - 400 missing / malformed / dangerous returnTo (javascript:, data:).
- *   - 400 returnTo hors allowlist BITLAB_ALLOWED_ORIGINS.
- *   - 302 to "/" with returnTo preserved when there is no session.
- *   - 302 to <returnTo>?launch_token=XXX on a valid session.
- *   - Preserves returnTo path + existing query (only adds the token).
- *
- * Mocks :
- *   - @/lib/db : user.findUnique → session fake.
- *   - @/lib/cache/redis: null, in-memory rate-limit fallback (unique IP
- *     key per test to avoid leaks between scenarios).
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -38,8 +22,6 @@ import { GET } from "@/app/api/auth/bitlab-sso/route";
 
 const JWT_SECRET = "dev-sso-secret-at-least-32-bytes-ok-abc";
 
-/** Unique IP per test: the in-memory rate-limit fallback is global
- * and persists between tests. A random suffix guarantees isolation. */
 let testIp = "";
 function freshIp(): string {
   testIp = `10.0.0.${Math.floor(Math.random() * 250) + 1}-${Date.now()}`;
@@ -156,12 +138,6 @@ describe("GET /api/auth/bitlab-sso — redirects", () => {
     deletedAt: null,
   };
 
-  /**
-   * Simulates an authenticated user via the direct authenticate mock.
-   * We do not re-check the cookie in the mock (that is the real
-   * `authenticate`'s job, tested elsewhere). Here we only control the
-   * returned value.
-   */
   function mockUserByToken(user: (typeof USER & { deletedAt: Date | null }) | null) {
     authenticateMock.mockImplementation(async () => {
       if (!user) return null;

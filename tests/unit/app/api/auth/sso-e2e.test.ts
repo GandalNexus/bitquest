@@ -1,15 +1,3 @@
-/**
- * E2E tests for the full BitQuest → BitLab SSO flow (LOT 11).
- *
- * Locks in the sequence:
- *   1. GET /api/auth/bitlab-sso (BitLab triggers the SSO)
- *   2. BitQuest emits a signed launch_token, redirects to returnTo
- *   3. POST /api/auth/verify-launch-token (BitLab consumes the token)
- *   4. Authenticated user + session token issued
- *
- * Isolated from the existing unit tests (return-to.test.ts, launch-token.test.ts,
- * route.test.ts): verifies the artifacts fit together correctly.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const authenticateMock = vi.hoisted(() => vi.fn());
@@ -133,7 +121,6 @@ describe("SSO end-to-end : handshake → verify", () => {
 
   it("token déjà consommé : second verify échoue (anti-replay)", async () => {
     // Requires Redis for anti-replay. getRedisMock returns null:
-    // fallback without anti-replay (dev). This test documents the limit.
     authenticateMock.mockResolvedValue(USER);
     const ssoRes = await ssoGET(
       new Request(
@@ -158,7 +145,6 @@ describe("SSO end-to-end : handshake → verify", () => {
     expect(r1.status).toBe(200);
 
     // Second verify: without Redis the token is still accepted
- // (anti-replay disabled). This test documents that behavior: in
  // prod Redis is required to block the replay.
     const r2 = await verifyPOST(
       new Request("http://localhost/api/auth/verify-launch-token", {

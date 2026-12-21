@@ -1,14 +1,3 @@
-/**
- * Security tests for the GET /api/auth/bitlab-logout route.
- *
- * Top-level mirror of /api/auth/bitlab-sso for global logout.
- * Covered scenarios:
- *   - 400 missing / malformed / dangerous returnTo.
- *   - 400 returnTo outside the BITLAB_ALLOWED_ORIGINS allowlist.
- *   - 302 with session: token rotation + cookie clearing + redirect.
- *   - 302 without session: idempotent cookie clearing + redirect.
- *   - IP rate limit.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const authenticateMock = vi.hoisted(() => vi.fn());
@@ -126,11 +115,8 @@ describe("GET /api/auth/bitlab-logout — redirects", () => {
     expect(url.origin + url.pathname).toBe("http://localhost:3001/bitlab");
     expect(url.searchParams.get("logged_out")).toBe("1");
 
-    // Cookie clearing is delegated to buildClearSessionCookie /
     // buildClearCsrfCookie, whose unit tests cover their shape.
-    // In the prod Node runtime the Set-Cookie headers are emitted;
     // in vitest (jsdom) Response(null, 302) filters them out as
-    // forbidden headers. We focus here on token rotation.
 
     // Token rotated.
     expect(dbMock.user.update).toHaveBeenCalledOnce();

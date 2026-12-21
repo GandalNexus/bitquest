@@ -1,8 +1,3 @@
-/**
- * Sentry wrapper tests: LOT 31.
- * We only test the no-op path when SENTRY_DSN is absent, since we do
- * not want to instrument Sentry in dev/test.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sentryMock = vi.hoisted(() => ({
@@ -39,7 +34,6 @@ afterEach(() => {
 describe("captureBusinessWarning", () => {
   it("no-op si SENTRY_DSN absent (dev/CI)", async () => {
     // `sentryEnabled` is frozen at import time: we import INSIDE the
-    // test so the env state is the one from beforeEach.
     const { captureBusinessWarning } = await import("@/lib/obs/sentry");
     captureBusinessWarning("test", { scope: "x" }, { k: "v" });
     expect(sentryMock.withScope).not.toHaveBeenCalled();

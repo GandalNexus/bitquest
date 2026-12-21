@@ -1,13 +1,3 @@
-/**
- * Unit tests for `attempt.ts`: LOT 1 unified GandalNexus integration.
- *
- * Mocks `@/lib/db` to isolate transition logic. Checks:
- *   - createAttempt: default TTL 2h, override, minimal insert.
- *   - getAttemptForUser : scope userId (anti-IDOR).
- *   - transitionAttempt: state machine, expiration, concurrency.
- *   - findLatestActiveAttempt : filtre states + order DESC.
- *   - expireStaleAttempts : batch idempotent.
- */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const dbMock = vi.hoisted(() => ({
@@ -314,8 +304,7 @@ describe("snapshotAttemptResult — LOT 4A", () => {
   it("filtre strict : ne trouve pas une attempt avec resultJson déjà rempli (anti-override)", async () => {
     dbMock.missionAttempt.findFirst.mockImplementation(({ where }: { where: { resultJson?: unknown } }) => {
       // Simulates the Prisma `resultJson: null` filter: non-null given → no match.
-      if (where.resultJson === null) return Promise.resolve(null); // déjà rempli
-      return Promise.resolve(baseRow({ state: "COMPLETED" }));
+      if (where.resultJson === null) return Promise.resolve(null);       return Promise.resolve(baseRow({ state: "COMPLETED" }));
     });
     const n = await snapshotAttemptResult({
       userId: "u1",

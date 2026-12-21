@@ -4,21 +4,6 @@ import type { Network } from "./mempool";
 
 const log = logger("lightning");
 
-/* ============================================================
- * LightningClient: Phase 3 (CHANNEL lookup).
- *
- * Minimal client for mempool.space /api/v1/lightning/channels/{id}.
- *
- * Scope: fetch public metadata of a Lightning channel
- * (capacity, status, pubkeys of both nodes) to verify the proof
- * of a BITLAB_PROOF mission, kind=CHANNEL.
- *
- * Documented limitation: mempool.space only indexes mainnet for
- * Lightning. The testnet4/signet/regtest networks have no
- * reliable public explorer; a future LND REST client could
- * cover those cases (opening + verification via their own node).
- * ============================================================ */
-
 export interface ChannelInfo {
   id: string;
   shortId: string | null;

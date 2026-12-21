@@ -162,7 +162,6 @@ describe("updateStreak", () => {
   });
 
   it("gère un streak initial à 0 : hier → 1 (pas 0+1)", () => {
-    // Edge case: new user without last activity, but streak="yesterday" forced in test
     const result = updateStreak({ streak: 0, lastActiveDate: isoDay(-1) });
     expect(result.streak).toBe(1);
     expect(result.changed).toBe(true);

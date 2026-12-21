@@ -6,10 +6,6 @@ import { Search, X } from "lucide-react";
 
 const RARITIES = ["COMMON", "RARE", "EPIC"] as const;
 
-/**
- * Barre de filtres `/admin/badges` : recherche par nom/code (ILIKE) +
- * shortcut by rarity. Syncs `q` and `rarity` in the URL.
- */
 export function BadgesFilterBar({
   initialQuery,
   initialRarity,

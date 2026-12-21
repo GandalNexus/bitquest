@@ -71,8 +71,6 @@ export function updateStreak(user: { streak: number; lastActiveDate: string | nu
   return { streak: next, changed: true };
 }
 
-/* ============ SATS (plafond journalier anti-abus) ============ */
-
 export async function awardSats(userId: string, amount: number, streak: number, questTitle: string) {
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);

@@ -19,7 +19,6 @@ import type { Instrumentation } from "next";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    // Env validation: fail-closed in prod/preprod if secrets are missing
     // or the config is permissive (wildcard CORS, optional Redis).
     const { validateOrThrow } = await import("./src/lib/config/env-validator");
     const { logger } = await import("./src/lib/log");

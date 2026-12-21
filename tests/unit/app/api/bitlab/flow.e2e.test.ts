@@ -1,19 +1,3 @@
-/**
- * E2E tests for the BitQuest <-> BitLab flow (P0.5).
- *
- * Locks the P0.1-P0.4 hardenings by testing them together, not in isolation.
- *
- * Mocks :
- *   - `@/lib/db`: tables used by the BitLab routes (user, quest,
- *     bitLabProof, bitLabProofAttempt).
- *   - `@/lib/cache/redis`: null, so in-memory fallback (per-test isolated via a
- *     unique key).
- *   - global `fetch`: mempool.space / blockstream.info responses.
- *
- * Auth: we use the legacy headers `x-gn-user-id` + `x-gn-token` to bypass
- * CSRF (cookie) without losing coverage: the CSRF logic itself is
- * ses propres tests unitaires.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignJWT } from "jose";
 
@@ -337,7 +321,6 @@ describe("e2e proof — anti-downgrade JWT", () => {
   it("rejette une preuve avec un JWT signé en v: PROTOCOL_VERSION + 1", async () => {
     mockQuest("tx-basics");
 
-    // Forges a JWT v=future with the same secret.
     const now = Math.floor(Date.now() / 1000);
     const forged = await new SignJWT({
       v: PROTOCOL_VERSION + 1,
@@ -434,13 +417,11 @@ describe("e2e proof ADDRESS — niveau USED", () => {
     // 429 "from this IP" by sending 121 requests from the same IP with
     // 4 different userIds (30 each x 4 = 120, the 121st must be blocked).
     // User auth depends on the x-gn-user-id header; we mock findUnique to
-    // accept any userId from the test fixture set.
     dbMock.user.findUnique.mockImplementation(() =>
       Promise.resolve({ id: "u-dyn", token: "t-dyn", deletedAt: null }),
     );
 
     // Unique IP per run to avoid inheriting an in-memory bucket saturated
-    // by a previous test in the same process.
     const ip = `203.0.113.${Math.floor(Math.random() * 254) + 1}`;
     const make = () =>
       new Request("http://localhost/api/bitlab/challenge", {

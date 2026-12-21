@@ -11,7 +11,6 @@ import type { User } from "@prisma/client";
  * we use `cookies()` from next/headers to read the session.
  * ============================================================ */
 
-/** Loads the current user from the `bq_session` cookie. null if missing / invalid. */
 export async function getCurrentUser(): Promise<User | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;

@@ -1,8 +1,3 @@
-/**
- * Smoke test of the AI generation pipeline v2.
- * Usage: docker exec -e ANTHROPIC_API_KEY=... -e AI_GENERATION_ENABLED=1 bitquest-dev \
- *          sh -c 'cd /app && npx tsx scripts/test-ai-generate.ts'
- */
 import { generateDraft } from "../src/lib/ai/generate";
 import { loadTaxonomy } from "../src/lib/ai/context";
 import { checkConformity } from "../src/lib/ai/validate";

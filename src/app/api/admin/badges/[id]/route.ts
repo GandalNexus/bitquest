@@ -43,14 +43,6 @@ export async function PATCH(
   return Response.json({ ok: true, badge });
 }
 
-/**
- * DELETE /api/admin/badges/[id]
- *
- * Deletes a badge. If users already earned it, the Prisma schema
- * cascades onto UserBadge (rows are erased). We refuse by default and
- * require a `?force=true` parameter to prevent accidental history
- * loss on the learner side.
- */
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

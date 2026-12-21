@@ -1,34 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { PROTOCOL_VERSION } from "./protocol";
 
-/**
- * BitQuest ↔ BitLab deep-link protocol: Phase 3.
- *
- * Sender (BitQuest → BitLab): opens BitLab with the parameters
- * needed to pre-frame the mission.
- *
- * Receiver (BitLab → BitQuest): BitLab redirects the learner back to
- * `returnTo` with `bitlab_result=1&txid=<hex64>` (or `hash=`)
- * appended. BitQuest detects these params on mount, pre-fills the form,
- * then cleans the URL via `router.replace(pathname)`.
- *
- * Optional HMAC signature: when BITLAB_SIGN_SECRET is configured,
- * BitQuest signs (v|userId|questCode|kind|network|ts) and appends
- * `sig=<base64url>` + `ts=<unix>` + `v=<version>` to the deep link.
- * BitLab echoes these params unchanged on the return redirect. On the
- * receiving side, BitQuest verifies the signature + age (max 1h) +
- * version. If the secret is not configured, the flow is unchanged
- * (optional signature).
- *
- * Versioning (P0.3):
- *   - Canonical v1 format: `${v}|${userId}|${questCode}|${kind}|${network}|${ts}`.
- *   - Legacy format (no v): `${userId}|${questCode}|${kind}|${network}|${ts}`.
- *   - On emission: always v1.
- *   - On verification: try v1 then legacy fallback if `v` is absent
- *     in the received params. URLs emitted before the bump stay valid
- *     until natural expiration (TTL 1h).
- */
-
 export type BitlabDeepLinkKind = "TX" | "BLOCK" | "INVOICE" | "CHANNEL" | "ADDRESS";
 
 const MAX_SIG_AGE_SECONDS = 60 * 60;
@@ -86,20 +58,6 @@ function compareSignatures(expectedBase64url: string, providedBase64url: string)
   return timingSafeEqual(expectedBuf, providedBuf);
 }
 
-/**
- * Verifies a deep-link signature. Returns true if the signature is
- * valid AND the age is below `MAX_SIG_AGE_SECONDS` AND the protocol
- * version is compatible. Uses `timingSafeEqual` to prevent
- * timing attacks.
- *
- * Version resolution:
- *   - `v` provided in args → strictly verify with that version
- *     (reject if `v > PROTOCOL_VERSION`, `v < 1` or non-integer).
- *   - `v` absent → first tries the current `PROTOCOL_VERSION` format,
- *     then legacy fallback (canonical payload without the `v` prefix).
- *     Enables transition during the expiration window of URLs
- *     emitted before the field was introduced.
- */
 export function verifyDeepLinkPayload(args: {
   userId: string;
   questCode: string;
@@ -200,7 +158,6 @@ function isValidReturnValue(kind: BitlabDeepLinkKind, raw: string): boolean {
     case "CHANNEL":
       return /^\d+x\d+x\d+$/.test(value) || /^\d{10,24}$/.test(value);
     case "ADDRESS":
-      // bech32/base58 with reasonable length; server-side validation is authoritative
       return /^[a-zA-Z0-9]{10,100}$/.test(value);
   }
 }

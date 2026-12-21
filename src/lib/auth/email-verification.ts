@@ -6,18 +6,6 @@ import { verificationEmailTemplate } from "@/lib/mail/templates";
 
 const log = logger("email-verification");
 
-/* ============================================================
- * Email verification: foundation.
- *
- * Flow:
- *   1. Register generates a verificationToken (hex 32 B)
- *   2. The verification URL is logged server-side in dev (no SMTP wiring,
- *      a provider such as Resend / SendGrid will be wired up in prod)
- *   3. GET /api/auth/verify?token=xxx (or POST with body) validates:
- *      - deletes the token (one-shot)
- *      - sets emailVerifiedAt = now
- * ============================================================ */
-
 /** Generates a cryptographically strong verification token (32 bytes → 64 hex chars). */
 export function generateVerificationToken(): string {
   return crypto.randomBytes(32).toString("hex");

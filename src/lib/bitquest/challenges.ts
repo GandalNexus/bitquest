@@ -1,15 +1,6 @@
 import { db } from "@/lib/db";
 import { awardSats, awardXp } from "./progression";
 
-/* ============================================================
- * Daily challenge: Phase 2.8
- *
- * One challenge per UTC calendar day. Challenges are seeded in advance
- * (see src/lib/challenges-seed.ts). No automatic generation:
- * if no challenge exists for today, the endpoint returns null and
- * the tile is hidden on the UI side.
- * ============================================================ */
-
 export interface TodayChallengeView {
   id: string;
   date: string;

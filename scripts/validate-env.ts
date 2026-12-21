@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-/**
- * CLI: validates the current environment and exits with code 0 (OK) or 1 (critical).
- *
- * Usage:
- *   NODE_ENV=production npx tsx scripts/validate-env.ts
- *   npm run validate:env
- */
 import { validateEnv, currentEnv, type EnvIssue } from "../src/lib/config/env-validator";
 
 function fmt(issue: EnvIssue): string {

@@ -12,7 +12,6 @@ const dbMock = vi.hoisted(() => ({
     aggregate: vi.fn(),
   },
   // "Simulated" rails: never touched by sendReward (asserted by tests
-  // d'isolation stricte plus bas — manifesto GandalNexus).
   user: { update: vi.fn() },
   walletTransaction: { create: vi.fn() },
   userEvent: { create: vi.fn() },

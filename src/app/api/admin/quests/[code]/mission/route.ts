@@ -3,14 +3,6 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminQuestMissionSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/**
- * PATCH /api/admin/quests/[code]/mission: updates the mission type
- * et sa configuration.
- *
- * The DB format is a single `missionConfig` JSON string merging the
- * type-specific config with `brief` and `hint` (schema inherited from the seed).
- * UI-side builders can appear per type without changing this shape.
- */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ code: string }> },

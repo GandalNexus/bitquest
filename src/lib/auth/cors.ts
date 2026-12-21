@@ -1,17 +1,3 @@
-/**
- * Centralized CORS: cross-origin endpoints BitLab ↔ BitQuest.
- *
- * Behavior:
- *   - Dev (NODE_ENV !== "production"): if `BITLAB_ALLOWED_ORIGINS` is empty
- *     or "*", reflect the incoming Origin (permissive, only logged
- *     via logger if needed). Eases tunneled flows (ngrok, cloudflared).
- *   - Prod (NODE_ENV === "production"): explicit list REQUIRED.
- *     If the variable is absent, empty, or contains "*", ALL cross-origin
- *     requests are rejected (no Access-Control-Allow-Origin header emitted).
- *     No wildcard, no reflected origin.
- *
- * Always strip trim + filter to support `a,b , c` without surprises.
- */
 
 function isProd(): boolean {
   return process.env.NODE_ENV === "production";

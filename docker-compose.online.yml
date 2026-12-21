@@ -1,4 +1,3 @@
-# docker-compose.online.yml — BitQuest production stack on managed data services.
 #
 # Variant of docker-compose.prod.yml for a fully online database layer:
 #   - Postgres hosted on Neon (serverless Postgres).
@@ -12,7 +11,6 @@
 #                  &pgbouncer=true appended — required by Prisma behind
 #                  PgBouncer transaction mode.
 #   REDIS_URL      Upstash URL, scheme rediss:// (TLS enforced).
-#   The 5 generated secrets (CSRF, BITLAB_JWT, BITLAB_LAUNCH, BITLAB_SIGN,
 #   CERTIFICATE_SIGN) — same rules as docker-compose.prod.yml.
 #
 # Migrations are run OUTSIDE this stack, from a clone of the repo, against
@@ -20,7 +18,6 @@
 #   DATABASE_URL="$DIRECT_DATABASE_URL" npx prisma migrate deploy
 #
 # USAGE :
-#   cp .env.prod.example .env.prod   # fill in the Neon + Upstash URLs and secrets
 #   docker compose --env-file .env.prod -f docker-compose.online.yml up -d
 
 services:
@@ -34,10 +31,8 @@ services:
       # enforced by sslmode=require inside the URL itself.
       - DATABASE_URL=${DATABASE_URL:?}
       # Managed Redis (Upstash): rediss:// (TLS). Fail-closed is kept:
-      # protected routes refuse to serve if Redis is unreachable.
       - REDIS_URL=${REDIS_URL:?}
       - REDIS_REQUIRED=1
-      # Application secrets. The env validator refuses to boot if any
       # is empty, under 32 chars, or starts with `placeholder` /
       # `change-me`. Generate them with `openssl rand -hex 32`.
       - CSRF_SECRET=${CSRF_SECRET:?}
@@ -47,7 +42,6 @@ services:
       - CERTIFICATE_SIGN_SECRET=${CERTIFICATE_SIGN_SECRET:?}
       # CORS allow-list: comma-separated list of exact origins
       # (`https://...`). The env validator refuses any `*` or
-      # localhost entry in production.
       - BITLAB_ALLOWED_ORIGINS=${BITLAB_ALLOWED_ORIGINS:?}
       # Public URLs exposed to the browser bundle.
       - NEXT_PUBLIC_BITLAB_URL=${NEXT_PUBLIC_BITLAB_URL:?}

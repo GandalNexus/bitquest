@@ -1,21 +1,8 @@
 import { db } from "@/lib/db";
 import { getRedis } from "@/lib/cache/redis";
 
-/* ============================================================
- * BitQuest session.
- *
- * Two authentication modes are accepted simultaneously
- * (soft migration, Phase 1.2a):
- *   1. HttpOnly cookie `bq_session=<token>`: preferred.
- *   2. Legacy headers `x-gn-user-id` + `x-gn-token`: back-compat.
- *
- * The `token` is the unique value stored on User.token, rotated on
- * every login/logout.
- * ============================================================ */
-
 export const SESSION_COOKIE = "bq_session";
 
-/** Parses a Cookie header: `a=b; c=d` → `{ a: "b", c: "d" }`. */
 export function parseCookieHeader(header: string | null | undefined): Record<string, string> {
   if (!header) return {};
   const out: Record<string, string> = {};
@@ -31,7 +18,6 @@ export function parseCookieHeader(header: string | null | undefined): Record<str
   return out;
 }
 
-/** Builds the Set-Cookie value for the session cookie. */
 export function buildSessionCookie(
   token: string,
   opts: { maxAgeSeconds?: number; secure?: boolean } = {},
@@ -47,7 +33,6 @@ export function buildSessionCookie(
   return parts.join("; ");
 }
 
-/** Builds the Set-Cookie value that clears the session cookie. */
 export function buildClearSessionCookie(opts: { secure?: boolean } = {}): string {
   const parts = [
     `${SESSION_COOKIE}=`,
@@ -60,14 +45,6 @@ export function buildClearSessionCookie(opts: { secure?: boolean } = {}): string
   return parts.join("; ");
 }
 
-/**
- * Authenticates a request, preferring the HttpOnly cookie.
- *
- * - Cookie `bq_session=<token>` → resolves the user by unique `User.token`.
- * - Fallback: legacy headers `x-gn-user-id` + `x-gn-token`.
- *
- * Returns the user or `null`.
- */
 export async function authenticate(req: Request) {
   const cookies = parseCookieHeader(req.headers.get("cookie"));
   const cookieToken = cookies[SESSION_COOKIE];
@@ -145,17 +122,6 @@ export function rateLimitInMemory(key: string, max: number, windowMs: number): b
   return true;
 }
 
-/**
- * Distributed rate limit: fixed window per key via Redis INCR + EXPIRE.
- *
- * - First hit in the window: INCR returns 1, we set EXPIRE.
- * - Subsequent hits: INCR increments; refuse when > max.
- * - If Redis errors, fall back to the in-memory backend
- *   so the user flow is never blocked.
- *
- * Note: fixed (not sliding) window on the Redis side: simpler and
- * sufficient for the anti-abuse protections in place.
- */
 export async function rateLimit(key: string, max: number, windowMs: number): Promise<boolean> {
   const redis = await getRedis();
   if (!redis) return rateLimitInMemory(key, max, windowMs);

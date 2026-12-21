@@ -7,13 +7,6 @@ import { SchedulerConfigPanel } from "./scheduler-config-panel";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Admin: AI usage (tokens, estimated costs) + scheduler config.
- *
- * Claude Opus 4.7 pricing: input $5/1M, output $25/1M. cacheRead tokens
- * are counted as input (in `tokensInput`, see generate.ts), so
- * the estimate is pessimistic (slightly overestimates on many cache hits).
- */
 const PRICE_INPUT_PER_M = 5;
 const PRICE_OUTPUT_PER_M = 25;
 

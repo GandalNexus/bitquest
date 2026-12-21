@@ -1,6 +1,3 @@
-// Configuration Sentry côté navigateur.
-// NEXT_PUBLIC_SENTRY_DSN est exposé au bundle client — ne pas confondre
-// avec SENTRY_DSN (server-only).
 import * as Sentry from "@sentry/nextjs";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;

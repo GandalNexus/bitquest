@@ -1,13 +1,3 @@
-/**
- * CSRF coverage test: P1.3.
- *
- * Locks down the fact that every mutating API route (POST/PUT/PATCH/DELETE)
- * imports at least one of the CSRF helpers (`requireCsrf`, `requireRoleAndCsrf`).
- *
- * An explicit allowlist lists legitimately exempt routes. Any new
- * mutation route without CSRF **must** be consciously added
- * to the allowlist, with a justification.
- */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -61,11 +51,9 @@ describe("CSRF coverage — toutes les routes de mutation sont protégées", () 
     (rel, path) => {
       const content = readFileSync(path, "utf-8");
       const hasMutation = MUTATION_RE.test(content);
-      if (!hasMutation) return; // Lecture seule → rien à vérifier.
-
+      if (!hasMutation) return;
       const hasCsrf = CSRF_RE.test(content);
-      if (hasCsrf) return; // OK, protégée.
-
+      if (hasCsrf) return;
       const reason = ALLOWLIST[rel];
       expect(
         reason,

@@ -15,7 +15,6 @@ test("défi du jour : GET public → challenge visible, complete → XP + sats",
   const login = await request.post("/api/auth", { data: { action: "guest" } });
   expect(login.status()).toBe(200);
 
-  // Read the CSRF token from the (readable) cookie
   const state = await request.storageState();
   const csrfCookie = state.cookies.find((c) => c.name === "bq_csrf");
   expect(csrfCookie).toBeTruthy();

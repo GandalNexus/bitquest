@@ -5,20 +5,6 @@ import type { ChannelInfo } from "./lightning";
 
 const log = logger("lnd");
 
-/* ============================================================
- * LndClient: BitLab Phase 3, Lightning coverage on testnet/signet/regtest.
- *
- * Queries the LND REST API (`/v1/graph/edge/{chan_id}`) to check that
- * a channel exists. The operator runs their own LND node and provides
- * it via env vars:
- *   - LND_REST_URL          : https://<host>:8080
- *   - LND_MACAROON_HEX      : admin or read-only macaroon (hex)
- *   - LND_TLS_INSECURE=1    : ignore the self-signed cert in dev
- *
- * Deliberately minimal scope: no gRPC subscription, no
- * routing hints. Just reads one edge to validate a proof.
- * ============================================================ */
-
 export interface LndConfig {
   url: string;
   macaroonHex: string;

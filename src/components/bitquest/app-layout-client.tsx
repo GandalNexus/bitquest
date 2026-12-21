@@ -7,19 +7,6 @@ import { AppShell } from "./app-shell";
 import { AuthScreen } from "./auth-screen";
 import { LoadingState } from "./ui-bits";
 
-/**
- * Shared wrapper for the logged-in app pages (/ keeps its own SPA version).
- * - Hydrates the session from localStorage.
- * - Shows AuthScreen when there is no session.
- * - Loads the user profile (useMe).
- * - Wraps pages in AppShell (header, nav, footer).
- *
- * `ThemeProvider` and `QueryClientProvider` are now provided by
- * `src/app/providers.tsx` (mounted in the root layout). Isolating them
- * up there avoids the React "Encountered a script tag..." warning emitted
- * by next-themes' anti-FOUC `<script>` when ThemeProvider lives
- * sous un boundary `"use client"`.
- */
 function AppGate({ children }: { children: ReactNode }) {
   useSessionHydration();
   const sessionReady = useBitQuest((s) => s.sessionReady);

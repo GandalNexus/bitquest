@@ -1,10 +1,3 @@
-/**
- * Tests for GET /api/me/bitlab-attempts (LOT 4B, the
- * "Missions en cours" tile of the BitQuest dashboard).
- *
- * Same pattern as bitlab-stats/route.test.ts: hoisted DB mock + auth
- * legacy headers.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dbMock = vi.hoisted(() => ({

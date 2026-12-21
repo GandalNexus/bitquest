@@ -4,23 +4,6 @@ import { parseJsonBody } from "@/lib/validation/schemas";
 import { sendReward } from "@/lib/lightning/rewards";
 import { isFeatureEnabled } from "@/lib/feature-flag";
 
-/**
- * POST /api/me/lightning-reward: learner requests a real Lightning
- * payment to an invoice they provide (P4).
- *
- * Stacked guards:
- *   1. Authenticated (APPRENTICE+) + CSRF when cookie session.
- *   2. Feature flag `lightning.rewards` active for this user.
- *   3. `sendReward()` applique ses propres gardes (bolt11 non-mainnet,
- *      cap, LND configured, kill-switch `LND_SEND_REWARDS_LIVE=1`).
- *
- * We do NOT decrement `User.sats` (simulated) after a real payment.
- * Both ledgers stay strictly separated (manifesto). The simulated
- * to real conversion is **not** 1:1; it will always be
- * subject to an operational policy decided by ops
- * (budget testnet, plafond quotidien, etc.).
- */
-
 const bodySchema = z.object({
   invoiceBolt11: z
     .string()
@@ -37,7 +20,6 @@ export async function POST(req: Request) {
   const parsed = await parseJsonBody(req, bodySchema);
   if (!parsed.ok) return parsed.response;
 
-  // Garde flag en amont (meilleur message d'erreur qu'un `FLAG_DISABLED`
   // generic error returned by sendReward).
   const flagOn = await isFeatureEnabled("lightning.rewards", guard.user.id);
   if (!flagOn) {

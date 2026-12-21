@@ -1,10 +1,3 @@
-/**
- * Tests cron purge-expired-attempts.
- * - 503 si CRON_SECRET absent ou trop court.
- * - 401 si header manquant ou mauvais.
- * - 200 with count when the secret is right.
- * - 405 on GET.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const expireMock = vi.hoisted(() => vi.fn());

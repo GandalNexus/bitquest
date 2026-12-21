@@ -1,13 +1,3 @@
-/**
- * Logger coverage test: P1.5.
- *
- * Locks in the fact that no file in `src/` uses `console.*` directly:
- * everything must go through `logger("scope")` (pino + redaction
- * + automatic Sentry relay on .error()).
- *
- * Allowlist: setup files (e.g. sentry config) that need to log via
- * console before pino is loaded.
- */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

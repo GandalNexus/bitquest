@@ -14,11 +14,6 @@ interface Section {
 
 const EMPTY_SECTION: Section = { title: "", body: "", keypoints: [] };
 
-/**
- * Editor of a quest's theory sections. The server replaces
- * the whole array on every save (bulk PATCH): no incremental editing.
- * granulaire par section.
- */
 export function TheoryEditor({
   code,
   initial,

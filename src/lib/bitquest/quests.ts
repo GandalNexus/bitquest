@@ -38,8 +38,7 @@ export async function getQuestsWithState(userId: string): Promise<QuestWithState
 
   const level = levelFromXp(user.xp);
   const progressByQuest = new Map(progressRows.map((p) => [p.questId, p]));
-  const completedByTrack = new Map<string, string[]>(); // track -> codes complétés (ordre)
-
+  const completedByTrack = new Map<string, string[]>();
   const byCode = new Map(quests.map((q) => [q.code, q]));
 
   const result: QuestWithState[] = [];

@@ -1,15 +1,3 @@
-/**
- * Unit tests for `password.ts`: single source of truth for
- * hashPassword/verifyPassword (security phase).
- *
- * Goals:
- *   - hash → verify roundtrip must always match.
- *   - Silent rejection (false, no throw) on any malformed input.
- *   - timingSafeEqual NEVER receives buffers of different sizes (otherwise
- *     a RangeError would crash the route: historical bug, now fixed).
- *   - Strict hex charset on both halves.
- *   - 100% compatibility with the existing DB format (salt 32 hex + ':' + hash 64 hex).
- */
 
 import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -132,8 +120,7 @@ describe("verifyPassword — charset hex strict", () => {
 
   it("hash non-hex → false (Buffer.from('xyz', 'hex') produit du garbage)", () => {
     const salt = "a".repeat(32);
-    const nonHex = "g".repeat(64); // 'g' n'est pas hex
-    expect(verifyPassword("pw", `${salt}:${nonHex}`)).toBe(false);
+    const nonHex = "g".repeat(64);     expect(verifyPassword("pw", `${salt}:${nonHex}`)).toBe(false);
   });
 
   it("hashPassword produit systématiquement du hex lowercase (invariant DB)", () => {
@@ -159,8 +146,7 @@ describe("verifyPassword — charset hex strict", () => {
   it("espaces dans salt / hash → false", () => {
     const stored = hashPassword("pw");
     const [salt, hash] = stored.split(":");
-    const spaced = salt.replace(/^./, " "); // premier char remplacé par espace
-    expect(verifyPassword("pw", `${spaced}:${hash}`)).toBe(false);
+    const spaced = salt.replace(/^./, " ");     expect(verifyPassword("pw", `${spaced}:${hash}`)).toBe(false);
   });
 });
 

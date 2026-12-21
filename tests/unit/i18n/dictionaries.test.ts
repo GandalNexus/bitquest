@@ -33,7 +33,6 @@ describe("translate", () => {
 
   it("retombe sur FR pour une clé WO non définie", () => {
     // Since LOT 69, the WO dictionary covers 100% of the FR keys.
-    // So we test the theoretical fallback property with a key
     // that will not exist in WO (in reality it exists nowhere
     // → `translate` returns the key itself, final case of the
     // fallback chain).
@@ -56,7 +55,6 @@ describe("translate", () => {
 
   it("retombe sur FR quand la valeur WO est vide (string vide)", () => {
     // An empty value in a partial WO dictionary must trigger the
-    // fallback. Indirect test: if a contributor adds "key": "" to
     // wo.json, the user sees the FR value, not "".
     // More conceptual check here: an undefined WO key must return
     // the FR value (already covered above).

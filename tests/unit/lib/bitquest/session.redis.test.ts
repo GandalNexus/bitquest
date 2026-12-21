@@ -1,9 +1,3 @@
-/**
- * Tests of the Redis path of rateLimit(): Phase 1.4.
- *
- * We mock @/lib/cache/redis to drive the "Redis available" or
- * "Redis unavailable / timeout" state without starting real infrastructure.
- */
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 
 const incrMock = vi.fn();

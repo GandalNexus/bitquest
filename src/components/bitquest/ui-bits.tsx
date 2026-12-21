@@ -92,8 +92,6 @@ export function BadgeIcon({ icon, className }: { icon: string; className?: strin
   return <Icon className={className} />;
 }
 
-/* ============ Barre d'XP ============ */
-
 export function XpBar({ levelInfo, compact }: { levelInfo: LevelInfo; compact?: boolean }) {
   if (compact) {
     /* Compact version: bar only, the level is shown by the adjacent badge */

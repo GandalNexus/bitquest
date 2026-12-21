@@ -174,10 +174,6 @@ export async function POST(req: Request) {
     });
   };
 
-  /**
-   * Transition PROOF_PENDING → VERIFYING juste avant un appel externe
-   * (mempool, LND, bolt11 decode). No-op without attemptId.
-   */
   const toVerifying = async () => {
     if (!attemptId) return;
     await transitionAttempt({

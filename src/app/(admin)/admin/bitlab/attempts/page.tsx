@@ -65,7 +65,6 @@ export default async function AdminBitlabAttemptsPage({
 
   // Rolling 24h stats: aggregation in the DB. new Date() instead of
   // Date.now() to satisfy react-hooks/purity (this component is async
-  // server-side, but lint applies the rule to function bodies).
   const now = new Date();
   const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const [entries, totalCount, byOutcome24h, allKnownQuests] = await Promise.all([

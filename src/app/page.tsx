@@ -35,7 +35,6 @@ function ReturnToBridge() {
 
   // As soon as a session is active, if we have a valid returnTo,
   // navigate back into the SSO flow. BitQuest will re-detect its
-  // cookie and redirect to BitLab with a fresh launch_token.
   useEffect(() => {
     if (!sessionReady || !userId || !returnTo) return;
     if (typeof window === "undefined") return;

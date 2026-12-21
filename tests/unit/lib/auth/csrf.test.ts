@@ -11,7 +11,6 @@ import {
 } from "@/lib/auth/csrf";
 
 /* ------------------------------------------------------------------ */
-/* Secret isolation                                                    */
 /* ------------------------------------------------------------------ */
 
 const ORIGINAL_SECRET = process.env.CSRF_SECRET;
@@ -151,11 +150,6 @@ describe("requireCsrf", () => {
 /* ------------------------------------------------------------------ */
 
 describe("isCookieAuthenticated", () => {
-  /**
-   * NB: happy-dom (vitest environment) strips the "cookie" header from
-   * Requests built with the constructor, so we use a minimal stub exposing
-   * `.headers.get("cookie")` the way a real server-side Request would.
-   */
   function stubRequest(cookieHeader: string | null): Request {
     return {
       headers: { get: (name: string) => (name.toLowerCase() === "cookie" ? cookieHeader : null) },

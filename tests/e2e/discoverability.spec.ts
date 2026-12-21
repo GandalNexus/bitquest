@@ -18,7 +18,6 @@ test("/gandalnexus contient un lien vers /verify", async ({ request }) => {
   const res = await request.get("/gandalnexus");
   expect(res.status()).toBe(200);
   const html = await res.text();
-  // Absolute "/verify" link + « Vérifier un certificat » label
   expect(html).toContain('href="/verify"');
   expect(html).toMatch(/vérifier un certificat/i);
 });

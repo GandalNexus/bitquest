@@ -50,7 +50,6 @@ test("/verify (anonyme) rend la page d'accueil (HTML)", async ({ request }) => {
   const res = await request.get("/verify");
   expect(res.status()).toBeLessThan(400);
   const html = await res.text();
-  // The `h1` title contains « Vérifier un certificat »
   expect(html).toMatch(/vérifier un certificat/i);
 });
 

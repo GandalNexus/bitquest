@@ -19,17 +19,6 @@ import { cn } from "@/lib/utils";
 import { useBitlabUrl, useLandingUrl } from "@/lib/bitquest/use-landing-config";
 import { OrbiteMark, QuestBubble } from "./brand";
 
-/**
- * Slim nav for public/semi-public pages that do not inherit from
- * l'`AppShell` (academy, verify, gandalnexus). Donne au visiteur anonyme
- * or offer a clear way to go back to the BitQuest app or to
- * BitLab, without using the browser back button.
- *
- * - No auth hooks, safe for anonymous pages.
- * - Theme handled here (next-themes) like `AppShell`.
- * - Active state based on pathname (exact or prefix).
- */
-
 const NAV: Array<{ href: string; label: string; icon: LucideIcon; external?: boolean }> = [
   { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/quests", label: "Quêtes", icon: Map },
@@ -44,15 +33,12 @@ export function PublicNav() {
 
   // Admin-configurable URLs via `LandingConfig` on the BitQuest side. Both
   // hooks share a single fetch under the hood (useLandingConfig) +
-  // a 10 min sessionStorage cache for zero flicker between pages.
   const bitlabUrl = useBitlabUrl();
   const landingUrl = useLandingUrl();
 
   // `theme` is `undefined` at SSR (next-themes reads localStorage on the
   // client only). Without the `mounted` guard, the aria-label computed
-  // server-side would not match the first client render, a hydration
   // warning. We wait for `mounted` to show the real value; at SSR / first
-  // client render we keep "Changer de thème", valid in both cases.
   const themeLabel = !mounted
     ? "Changer de thème"
     : theme === "dark"

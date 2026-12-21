@@ -220,15 +220,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
         return Response.json({ error: "Nombre maximum de tentatives atteint." }, { status: 429 });
       }
 
-      /**
-       * Phase 3: BITLAB_PROOF quests use a real proof
-       * (testnet/signet) persisted via /api/bitlab/proof. We consume
-       * a non-consumed BitLabProof instead of the simulated validator.
-       *
-       * Consommation atomique via `consumeBitlabProof` (updateMany conditionnel) :
-       * guarantees that replaying `mission_submit` credits the rewards
-       * only once, even with concurrent requests (P0.2).
-       */
       let result: { success: boolean; feedback: string; proof?: Record<string, unknown> };
       if (quest.missionKind === "BITLAB_PROOF") {
         const startedAt = Date.now();
@@ -405,7 +396,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
           },
         });
         // Event bus: the handlers (attestations, analytics, Nostr...)
-        // s'abonnent via `on("quest.completed", …)`. Non bloquant : si
         // a handler throws or is slow, the HTTP response does not wait
         // for it (internal Promise.allSettled).
         void emit("quest.completed", {

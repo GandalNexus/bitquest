@@ -22,7 +22,6 @@ function setupProdValid() {
   vi.stubEnv("NEXT_PUBLIC_BITQUEST_HOST", "bitquest.example.com");
 }
 
-// Reset all secrets via empty stubs. vitest + NODE_ENV=test by default.
 function clearAll() {
   const keys = [
     "NODE_ENV",
@@ -190,7 +189,6 @@ describe("env-validator", () => {
     it("prod + critical : throw", () => {
       clearAll();
       vi.stubEnv("NODE_ENV", "production");
-      // Aucune variable prod → beaucoup de critiques.
       expect(() => validateOrThrow()).toThrow(/invalide/);
     });
 

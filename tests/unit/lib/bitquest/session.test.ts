@@ -8,7 +8,6 @@ import { clientIp, rateLimitInMemory } from "@/lib/bitquest/session";
 /* key. Calls beyond `max` within `windowMs` are rejected and return  */
 /* `false`.                                                            */
 /*                                                                     */
-/* Since Phase 1.4, rateLimit() is async and tries Redis first.        */
 /* These tests target the pure in-memory backend.                      */
 /* ------------------------------------------------------------------ */
 

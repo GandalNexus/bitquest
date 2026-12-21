@@ -2,17 +2,6 @@ import { logger } from "@/lib/log";
 
 const log = logger("mempool");
 
-/* ============================================================
- * MempoolClient: Phase 3 foundation.
- *
- * Minimal client for mempool.space with its blockstream.info fallback.
- * We only expose the endpoints needed for proof verification of a
- * BitLab mission: tx lookup + block lookup.
- *
- * Intentionally simple: native fetch, short timeout, explicit fallback.
- * No cache for now (Redis + ETag can come later if needed).
- * ============================================================ */
-
 export type Network = "testnet4" | "signet" | "regtest" | "mainnet";
 
 export interface TxInfo {
