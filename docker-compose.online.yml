@@ -1,0 +1,87 @@
+# docker-compose.online.yml — BitQuest production stack on managed data services.
+#
+# Variant of docker-compose.prod.yml for a fully online database layer:
+#   - Postgres hosted on Neon (serverless Postgres).
+#   - Redis hosted on Upstash (TLS-only, rediss://).
+# The local `postgres` and `redis` services disappear: the app container is
+# the only service, and it connects to the managed endpoints over TLS.
+#
+# Required variables in the env file (see .env.prod.example, "Managed
+# Postgres (Neon) + managed Redis (Upstash)" section):
+#   DATABASE_URL   Neon POOLED URL (host contains `-pooler`) with
+#                  &pgbouncer=true appended — required by Prisma behind
+#                  PgBouncer transaction mode.
+#   REDIS_URL      Upstash URL, scheme rediss:// (TLS enforced).
+#   The 5 generated secrets (CSRF, BITLAB_JWT, BITLAB_LAUNCH, BITLAB_SIGN,
+#   CERTIFICATE_SIGN) — same rules as docker-compose.prod.yml.
+#
+# Migrations are run OUTSIDE this stack, from a clone of the repo, against
+# the DIRECT (unpooled) Neon URL:
+#   DATABASE_URL="$DIRECT_DATABASE_URL" npx prisma migrate deploy
+# See docs/NEON_ONLINE_DEPLOYMENT.md for the full runbook.
+#
+# USAGE :
+#   cp .env.prod.example .env.prod   # fill in the Neon + Upstash URLs and secrets
+#   docker compose --env-file .env.prod -f docker-compose.online.yml up -d
+
+services:
+  app:
+    image: ${BITQUEST_IMAGE:-ghcr.io/gandalnexus/bitquest:latest}
+    container_name: bitquest-app
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      # Managed Postgres (Neon): pooled URL + pgbouncer=true. TLS is
+      # enforced by sslmode=require inside the URL itself.
+      - DATABASE_URL=${DATABASE_URL:?}
+      # Managed Redis (Upstash): rediss:// (TLS). Fail-closed is kept:
+      # protected routes refuse to serve if Redis is unreachable.
+      - REDIS_URL=${REDIS_URL:?}
+      - REDIS_REQUIRED=1
+      # Application secrets. The env validator refuses to boot if any
+      # is empty, under 32 chars, or starts with `placeholder` /
+      # `change-me`. Generate them with `openssl rand -hex 32`.
+      - CSRF_SECRET=${CSRF_SECRET:?}
+      - BITLAB_JWT_SECRET=${BITLAB_JWT_SECRET:?}
+      - BITLAB_LAUNCH_SECRET=${BITLAB_LAUNCH_SECRET:?}
+      - BITLAB_SIGN_SECRET=${BITLAB_SIGN_SECRET:?}
+      - CERTIFICATE_SIGN_SECRET=${CERTIFICATE_SIGN_SECRET:?}
+      # CORS allow-list: comma-separated list of exact origins
+      # (`https://...`). The env validator refuses any `*` or
+      # localhost entry in production.
+      - BITLAB_ALLOWED_ORIGINS=${BITLAB_ALLOWED_ORIGINS:?}
+      # Public URLs exposed to the browser bundle.
+      - NEXT_PUBLIC_BITLAB_URL=${NEXT_PUBLIC_BITLAB_URL:?}
+      - NEXT_PUBLIC_BITQUEST_HOST=${NEXT_PUBLIC_BITQUEST_HOST:?}
+      # Observability (optional — Sentry no-op without DSN).
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN:-}
+      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+    ports:
+      # Bind only to loopback — put a reverse proxy (Caddy / Nginx / Traefik)
+      # in front with TLS termination, same as the classic prod stack.
+      - "127.0.0.1:3000:3000"
+    networks:
+      - bitquest_online
+    healthcheck:
+      # start_period is a bit longer than the classic stack: first boot
+      # also pays the TLS handshake latency to Neon and Upstash.
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+networks:
+  bitquest_online:
+    name: bitquest_online
+    driver: bridge

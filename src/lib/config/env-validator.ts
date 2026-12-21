@@ -57,6 +57,14 @@ const SPECS: Spec[] = [
     description: "URL Postgres (prisma schema utilise postgresql)",
   },
   {
+    key: "DIRECT_DATABASE_URL",
+    requiredIn: [],
+    format: "postgres",
+    secret: true,
+    description:
+      "URL Postgres directe hors pooler (migrations Prisma, ex. Neon) — optionnelle, format vérifié si présente",
+  },
+  {
     key: "REDIS_URL",
     requiredIn: ["production", "preprod"],
     format: "redis",
