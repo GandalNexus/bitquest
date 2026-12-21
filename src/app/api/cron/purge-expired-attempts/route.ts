@@ -8,22 +8,6 @@ const log = logger("cron-purge-attempts");
 /** Threshold beyond which a purge is abnormal (incident to investigate). */
 const PURGE_ANOMALY_THRESHOLD = 100;
 
-/**
- * POST /api/cron/purge-expired-attempts
- *
- * Maintenance batch: marks all active `MissionAttempt` rows
- * with `expiresAt < now` as `EXPIRED`. Idempotent (conditional updateMany).
- * To be called by an external cron (see `docs/POSTGRES_PROD.md`).
- *
- * Auth :
- *   - Header `X-Cron-Secret` matching the `CRON_SECRET` env var
- *     (comparaison en temps constant).
- *   - Without `CRON_SECRET` (dev), the route returns 503 to
- *     avoid opening an unprotected endpoint.
- *
- * Response:
- *   { ok: true, expired: <count>, elapsedMs: <int> }
- */
 export async function POST(req: Request): Promise<Response> {
   const expected = process.env.CRON_SECRET?.trim();
   if (!expected || expected.length < 16) {

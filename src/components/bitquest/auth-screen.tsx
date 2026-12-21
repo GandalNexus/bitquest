@@ -52,7 +52,6 @@ export function AuthScreen() {
     setSession(user.id, token);
     // When arriving with a valid returnTo (BitLab SSO return),
     // we restart the SSO flow: BitQuest will detect its freshly set session
-    // cookie and redirect to BitLab with a launch_token.
     // Skip the toast (less relevant, the user is about to leave the page).
     if (returnTo && typeof window !== "undefined") {
       window.location.replace(buildBitlabSsoRedirectUrl(returnTo));

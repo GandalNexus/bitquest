@@ -5,18 +5,6 @@ import QRCode from "qrcode";
 import { Download, FileImage } from "lucide-react";
 import type { CertificatePayload } from "@/lib/certificates/sign";
 
-/**
- * Client component rendered on /verify when the signature checks out.
- *
- * - Renders a landscape SVG preview of the certificate with the
- *   GandalNexus (Orbite) logo and all payload info.
- * - Two download buttons:
- *     1. SVG: scalable vector export, ideal for printing.
- *     2. PNG: bitmap at 2x resolution for social sharing / docs.
- * - Rendering is 100% client-side: no server route, no exposed
- *   secret. The downloaded certificate is self-contained (text +
- *   inline SVG logo) and depends on no external file.
- */
 export function CertificateDownload({
   payload,
   blob,

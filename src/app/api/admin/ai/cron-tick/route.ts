@@ -1,12 +1,3 @@
-/**
- * POST /api/admin/ai/cron-tick: triggers a tick of the AI scheduler.
- *
- * Deux voies d'appel :
- *   - Internal (Vercel Cron / node-cron): the `x-cron-secret` header must match
- *     `AI_CRON_SECRET` (env var). No user auth needed.
- *   - Manual admin: when the header is absent, falls back to `requireRoleAndCsrf`
- *     EDITOR+ to allow a trigger from the admin UI.
- */
 import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { runSchedulerTick } from "@/lib/ai/scheduler";
 import { logger } from "@/lib/log";

@@ -5,24 +5,6 @@ import { PROTOCOL_VERSION } from "./protocol";
 
 const log = logger("bitlab-jwt");
 
-/* ============================================================
- * JWT challenge/nonce: Phase 3 BitLab.
- *
- * Flow :
- *   1. POST /api/bitlab/challenge issues an HS256 JWT with payload:
- *      { v, userId, questCode, kind, nonce, exp (1h) }
- *   2. The learner goes to solve the mission in BitLab.
- *   3. POST /api/bitlab/proof presents the JWT + the proof. The server:
- *      - verifies signature + expiry
- *      - verifies the nonce was not already consumed (Redis SETEX)
- *      - verifies the (userId, questCode, kind) pair matches the JWT
- *      - verifies v ≤ PROTOCOL_VERSION (backward compatibility)
- *      - marks the nonce as consumed
- *
- * Secret: BITLAB_JWT_SECRET in env (CSRF_SECRET fallback to avoid
- * duplicating it in dev). In prod, require an annual rotation.
- * ============================================================ */
-
 const DEFAULT_TTL_SECONDS = 60 * 60; // 1 hour
 
 /**
@@ -128,7 +110,6 @@ export async function verifyChallenge(token: string): Promise<ChallengeClaims> {
   }
 
   // Version check. Pre-versioning tokens (v absent) are
-  // tolerated during the natural expiration window (1h max).
   if (claims.v !== undefined) {
     if (!Number.isInteger(claims.v) || claims.v < 1) {
       throw new Error("JWT bitlab : version de protocole invalide.");
@@ -143,7 +124,6 @@ export async function verifyChallenge(token: string): Promise<ChallengeClaims> {
   const redis = await getRedis();
   if (redis) {
     const key = `bitlab:nonce:${claims.nonce}`;
-    // SETNX + EXPIRE combined via SET ... NX EX: atomic, race-safe.
     const result = await redis.set(key, claims.userId, "EX", DEFAULT_TTL_SECONDS, "NX");
     if (result === null) {
       throw new Error("Nonce BitLab déjà consommé (replay bloqué).");

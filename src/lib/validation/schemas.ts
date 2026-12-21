@@ -226,12 +226,6 @@ export const adminQuestCreateSchema = z.object({
 
 export type AdminQuestCreateBody = z.infer<typeof adminQuestCreateSchema>;
 
-/**
- * Quest metadata patch.
- * - `code` is NOT editable (public anchor + key of QUEST_COMPLETE badges).
- * - `theorySections` / `quiz` / `missionConfig` are managed in dedicated
- *   editors to come (Phase 2.6b).
- */
 export const adminQuestUpdateSchema = z.object({
   track: z.enum(QUEST_TRACKS).optional(),
   order: z.number().int().nonnegative().optional(),
@@ -641,10 +635,6 @@ export const bitlabProofSchema = z.object({
   kind: z.enum(BITLAB_PROOF_KINDS),
   network: z.enum(BITLAB_NETWORKS),
   payload: z.record(z.string(), z.unknown()).default({}),
-  /**
-   * Required challenge JWT (Phase 3 hardening). Issued by
-   * /api/bitlab/challenge, verified + nonce consumed (Redis).
-   */
   challenge: z.string().min(16, "JWT challenge requis."),
 });
 

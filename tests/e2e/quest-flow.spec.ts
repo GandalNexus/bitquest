@@ -1,22 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-/**
- * Quest flow: API-level integration scenario.
- *
- *   register → start quest → read section → mission_start blocked by quiz.
- *
- * We do not go all the way to mission_submit → COMPLETED because quiz
- * answers are stored server-side (encrypted JSON) and the test must not
- * depend on seed knowledge. What is tested here:
- *   1. Register pipeline → session cookie + CSRF.
- *   2. Zod password validation ≥ 10 chars (LOT 14).
- *   3. `start` action on a SIMULATED quest (genesis = block_explorer).
- *   4. `read_section` progression → sectionsRead++.
- *   5. State machine: `mission_start` refused 403 if quiz not yet passed.
- *
- * Idempotency: each test uses a unique email via `Date.now()`.
- */
-
 test("register avec password 9 chars → 400 (Zod)", async ({ request }) => {
   const now = Date.now();
   const res = await request.post("/api/auth", {
@@ -50,7 +33,6 @@ test("register → start genesis → read section → mission_start bloquée", a
   const regBody = await register.json();
   expect(regBody.user.pseudo).toBe(pseudo);
 
-  // 2. Read the CSRF (readable) cookie
   const state = await request.storageState();
   const csrf = state.cookies.find((c) => c.name === "bq_csrf");
   expect(csrf).toBeTruthy();

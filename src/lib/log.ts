@@ -1,15 +1,6 @@
 import pino, { type Logger, type LoggerOptions } from "pino";
 import { captureException } from "@/lib/obs/sentry";
 
-/* ============================================================
- * Structured logger: Phase 5.1b
- *
- * - Pretty in dev (pino-pretty), compact JSON in prod.
- * - Redaction of sensitive fields so a token or password is never
- *   exposed in application logs.
- * - `log.child({ scope: "foo" })` to tag subsystems.
- * ============================================================ */
-
 /**
  * Paths to redact from any logged payload.
  * Supports pino wildcards (`*.token`, `headers["x-csrf-token"]`, etc.).
@@ -46,10 +37,6 @@ const baseOptions: LoggerOptions = {
   timestamp: pino.stdTimeFunctions.isoTime,
 };
 
-/**
- * Pretty transport in dev. pino-pretty is only loaded outside prod to
- * avoid shipping it in the production bundle.
- */
 function makeLogger(): Logger {
   if (isProd) {
     return pino(baseOptions);

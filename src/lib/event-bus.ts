@@ -38,10 +38,6 @@ type Handler<E extends EventName> = (payload: EventPayloadMap[E]) => void | Prom
 /** One process-wide shared instance. */
 const handlers: Map<EventName, Set<Handler<EventName>>> = new Map();
 
-/**
- * Subscribes a handler to an event. Returns an unsubscribe function
- * (handy for React hooks / test cleanup).
- */
 export function on<E extends EventName>(event: E, handler: Handler<E>): () => void {
   const set = handlers.get(event) ?? new Set();
   set.add(handler as Handler<EventName>);

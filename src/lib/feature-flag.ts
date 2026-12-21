@@ -3,23 +3,6 @@ import { logger } from "@/lib/log";
 
 const log = logger("feature-flag");
 
-/* ============================================================
- * Dynamic feature flags (P3).
- *
- * Two modes:
- *   - Global: `enabled = true` → flag active for everyone.
- *   - Per-user: `userIds` (JSON array) override, flag "on" for these
- *     userIds even when enabled=false. Release canary pattern.
- *
- * Fault tolerance: if the table does not exist (migration not
- * applied) or the query fails, `isFeatureEnabled` returns
- * `defaultValue` (false by default) and logs a warn. A missing flag
- * never blocks the calling code.
- *
- * Cache: no in-memory cache for now, Prisma queries directly. Add
- * one (30s TTL) if read volume becomes an issue.
- * ============================================================ */
-
 export interface FeatureFlagRow {
   key: string;
   description: string;

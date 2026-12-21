@@ -3,15 +3,6 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminQuestQuizSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/**
- * PATCH /api/admin/quests/[code]/quiz: replaces all the questions
- * of a quest's quiz (bulk replace via transaction).
- *
- * Options and the correct answer are serialized in a format compatible with
- * l'existant :
- *   - MCQ        → options = [string, ...], correct = { index: number }
- *   - TRUE_FALSE → options = [],              correct = { bool: boolean }
- */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ code: string }> },

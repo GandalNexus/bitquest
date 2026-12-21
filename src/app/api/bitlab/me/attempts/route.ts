@@ -4,19 +4,6 @@ import { ACTIVE_STATES } from "@/lib/bitlab/attempt";
 import { corsHeaders, preflight } from "@/lib/auth/cors";
 import { db } from "@/lib/db";
 
-/**
- * GET /api/bitlab/me/attempts: cross-origin endpoint for BitLab.
- *
- * Differs from /api/me/bitlab-attempts:
- *   - Auth via Bearer `session_token` (issued at verify-launch-token),
- *     NOT via BitQuest cookie/session (impossible cross-origin).
- *   - CORS open on BITLAB_ALLOWED_ORIGINS (or `*` in dev).
- *   - Strictly read-only: no mutation may go through this token.
- *
- * Same response shape as /api/me/bitlab-attempts to ease reuse on
- * the BitLab client side.
- */
-
 const METHODS = ["GET", "OPTIONS"];
 
 export async function OPTIONS(req: Request) {

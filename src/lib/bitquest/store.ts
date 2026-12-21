@@ -17,8 +17,7 @@ interface BitQuestStore {
   userId: string | null;
   token: string | null;
   user: PublicUser | null;
-  sessionReady: boolean; // hydratation localStorage terminée
-
+  sessionReady: boolean;
   setSession: (userId: string, token: string) => void;
   setUser: (user: PublicUser | null) => void;
   logout: () => void;
@@ -32,8 +31,7 @@ interface BitQuestStore {
   closeQuest: () => void;
 
   /* User selected in the quest player */
-  celebrate: number; // incrémenté pour déclencher une célébration globale
-  triggerCelebrate: () => void;
+  celebrate: number;   triggerCelebrate: () => void;
 }
 
 export const useBitQuest = create<BitQuestStore>((set) => ({

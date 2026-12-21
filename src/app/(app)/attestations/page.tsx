@@ -85,14 +85,8 @@ export default async function MyAttestationsPage() {
             </li>
             <li>
               Le certificat ne quitte jamais tes mains — c&apos;est à toi
-              de le stocker/diffuser. Format{" "}
-              <a
-                href="/docs/CERTIFICATES_V1"
-                className="underline-offset-2 hover:underline"
-              >
-                CERTIFICATES_V1
-              </a>{" "}
-              documenté pour les intégrateurs.
+              de le stocker/diffuser. Format CERTIFICATES_V1 documenté
+              pour les intégrateurs.
             </li>
           </ol>
         </section>

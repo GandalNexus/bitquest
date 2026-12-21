@@ -3,14 +3,6 @@ import { authenticate, buildClearSessionCookie } from "@/lib/bitquest/session";
 import { buildClearCsrfCookie } from "@/lib/auth/csrf";
 import crypto from "crypto";
 
-/**
- * Logs out the current session:
- * - rotates `User.token` (cookie / headers become invalid),
- * - clears the `bq_session` (HttpOnly) and `bq_csrf` (readable) cookies.
- *
- * Idempotent: always 200 even when no session is found.
- * NB: CSRF-exempt, an attacker who logs someone out exfiltrates nothing.
- */
 export async function POST(req: Request) {
   const user = await authenticate(req);
   if (user) {

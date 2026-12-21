@@ -1,33 +1,5 @@
 import crypto from "node:crypto";
 
-/* ============================================================
- * BitQuest password hashing: single source of truth.
- *
- * Centralizes `hashPassword` / `verifyPassword` for the 3 routes that
- * duplicated (and diverged on guards): /api/auth,
- * /api/me/password, /api/me/delete.
- *
- * Mechanism: UNCHANGED for 100% compatibility with hashes in DB:
- *   - Scrypt (Node crypto.scryptSync).
- *   - Random salt 16 bytes → 32 hex chars.
- *   - Hash 32 bytes → 64 hex chars.
- *   - Stored format "salt:hash" (two hex strings separated by ':').
- *
- * Strict guards before timingSafeEqual (the historical weak point):
- *   - Guard against empty stored string.
- *   - Exactly one ':' separator.
- *   - Salt exactly 32 chars + hex only.
- *   - Hash exactly 64 chars + hex only.
- *   - Equal buffer lengths before timingSafeEqual (defense in depth
- *     even after the regexes: timingSafeEqual *throws* a RangeError if
- *     buffers differ in size, which would crash the route).
- *
- * All rejection branches are constant-time on the secret-dependent
- * layer (the scrypt part), which is enough in practice: an attacker
- * cannot distinguish a "format" failure from a "hash mismatch" failure
- * via HTTP handler timing (rate-limit on top anyway).
- * ============================================================ */
-
 /** Salt size in bytes (= 32 hex chars). */
 export const SALT_BYTES = 16;
 

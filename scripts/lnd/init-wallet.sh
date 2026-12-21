@@ -3,7 +3,6 @@
 #
 # LND starts without a wallet: one must be created via `lncli create` before
 # it becomes operational (/v1/getinfo returns 404 without a wallet). This
-# script automates creation with a dev password (NOT production).
 #
 # Idempotent: if the wallet already exists, it just prints the info.
 #

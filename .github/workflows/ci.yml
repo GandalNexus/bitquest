@@ -103,7 +103,6 @@ jobs:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
     needs: [lint, typecheck]
-    # Depuis Phase 5.2 : tests Playwright qui requièrent Postgres + Redis + dev server.
     services:
       postgres:
         image: postgres:16-alpine
@@ -202,7 +201,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint, typecheck]
     # Known issue: pre-existing Next.js 16 + Turbopack prerender failure on
-    # /_global-error. Investigation reportée hors de ce lot.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4

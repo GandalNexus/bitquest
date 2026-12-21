@@ -5,6 +5,25 @@ All notable changes to BitQuest are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1]: 2026-12-22
+
+Online deployment mode: managed Postgres (Neon) + managed Redis (Upstash).
+
+### Added
+
+- **`docker-compose.online.yml`**: production variant with no local
+  Postgres/Redis containers — the app container connects directly to
+  managed endpoints (Neon pooled URL for the runtime, Upstash `rediss://`
+  for Redis). Fail-closed Redis kept (`REDIS_REQUIRED=1`), same secrets
+  contract as `docker-compose.prod.yml`.
+- **Env validator**: new optional `DIRECT_DATABASE_URL` spec
+  (format-checked when present) — direct Neon URL consumed by migrations;
+  deliberately not wired as `directUrl` in `schema.prisma` so CI
+  (`prisma generate` without a database) keeps working untouched.
+- **`.env.prod.example` / `.env.example`**: Neon + Upstash variable
+  templates (pooled runtime URL with `pgbouncer=true`, direct migration
+  URL, `rediss://` Upstash URL).
+
 ## [0.4.0]: 2026-11-11
 
 Phase 3 BitLab end-to-end + full i18n coverage + email delivery wired.

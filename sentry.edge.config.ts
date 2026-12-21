@@ -1,4 +1,3 @@
-// Configuration Sentry pour l'Edge runtime (middleware, edge routes).
 import * as Sentry from "@sentry/nextjs";
 
 const dsn = process.env.SENTRY_DSN;

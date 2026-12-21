@@ -1,14 +1,5 @@
 import type { NextConfig } from "next";
 
-/**
- * Headers de sécurité HTTP appliqués à toutes les routes (LOT 82).
- *
- * Choix v1 :
- * - Pas de CSP strict — Next.js injecte des scripts/styles inline pour
- *   l'hydration et Tailwind : un CSP sans nonce casserait le rendu.
- *   Un durcissement CSP avec nonce est tracké pour un LOT futur.
- * - HSTS activé uniquement en production (préserver http://localhost:3000).
- */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -41,9 +32,6 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // LOT 71 : NIP-11 /.well-known/nostr.json servi par la route
-  // /api/nostr-json (Next.js n'aime pas les dossiers commençant par
-  // un point dans src/app).
   async rewrites() {
     return [
       {

@@ -1,10 +1,3 @@
-/**
- * Mapping missionType (Quest.missionType) → BitLabProof.kind.
- *
- * Used when a quest runs missionKind=BITLAB_PROOF: the UI and
- * l'endpoint de challenge doivent savoir quel type de preuve l'apprenant
- * is expected to provide (TX, BLOCK, ...).
- */
 
 export type BitlabKind = "TX" | "BLOCK" | "INVOICE" | "CHANNEL" | "ADDRESS";
 

@@ -10,20 +10,6 @@ import { logger } from "@/lib/log";
 
 const log = logger("certificate-issue");
 
-/**
- * POST /api/me/attestations/[id]/certificate: issues a signed Certificate
- * for the given Attestation (LOT 28).
- *
- * Auth :
- *   - `authenticate` (cookie session OU header legacy).
- *   - `requireCsrf` si auth cookie.
- *
- * Idempotent: if a Certificate v1 already exists for this
- * attestation, return it instead of creating a new one.
- *
- * Retour :
- *   { certificateId, signedBlob, payload }
- */
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -50,7 +36,6 @@ export async function POST(
   }
   if (attestation.userId !== user.id) {
     // Anti-IDOR: return 404 rather than 403 to avoid leaking
-    // l'existence de l'attestation d'un autre user.
     return Response.json({ error: "Attestation introuvable." }, { status: 404 });
   }
 

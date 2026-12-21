@@ -18,8 +18,7 @@ import { logAdminAction } from "@/lib/auth/audit";
  * mounted as the Next.js static root).
  *
  * In prod, mount a dedicated volume on `public/uploads/` in the compose
- * so uploads survive image rebuilds. Documented in
- * `docs/POSTGRES_PROD_HARDENING.md`.
+ * so uploads survive image rebuilds.
  */
 
 export const runtime = "nodejs"; // fs API: not edge-compatible

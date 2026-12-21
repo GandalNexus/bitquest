@@ -107,8 +107,6 @@ const fadeUp = {
   animate: { opacity: 1, y: 0 },
 };
 
-/* ============ Sous-composants additifs (Sprint 1A) ============ */
-
 /**
  * D2: Academy tile, link to the Academy module (Sprint 1B).
  */
@@ -330,17 +328,6 @@ function BitlabActivityTile() {
   );
 }
 
-/* ============================================================
- * LOT 4B: "Missions en cours" tile
- *
- * Shows up to 3 active attempts (CREATED, IN_PROGRESS,
- * PROOF_PENDING, VERIFYING) with a "Reprendre dans BitLab" button.
- * When none is active, falls back to the 3 latest completed to feed
- * the "recent history" view.
- *
- * Non-blocking: network error hides the tile (like BitlabActivityTile).
- * ============================================================ */
-
 /** Display metadata per attempt state. */
 const ATTEMPT_STATE_META: Record<
   string,
@@ -557,11 +544,6 @@ function OnboardingBanner({ onStart }: { onStart: () => void }) {
 
 /* ============ Role-specific tile (EDITOR / ADMIN) ============ */
 
-/**
- * "Studio" or "Admin" tile shown only when the user has an elevated
- * role. Makes visible from the dashboard what an editor
- * ou admin peut faire en plus d'un apprenant.
- */
 function RoleActionsTile() {
   const isAdmin = useIsAdmin();
   const isEditor = useIsEditor();

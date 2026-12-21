@@ -296,8 +296,6 @@ export function QuizEditor({
   );
 }
 
-/* ============ Sous-composants ============ */
-
 function McqOptions({
   options,
   correctIndex,

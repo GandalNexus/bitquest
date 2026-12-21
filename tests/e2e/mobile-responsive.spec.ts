@@ -1,18 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/**
- * Mobile responsive smoke tests (LOT 74).
- *
- * Targets 3 viewports: iPhone SE (375×667), iPhone 12 Pro (390×844),
- * iPad (768×1024). Checks that public pages plus /dashboard and
- * /academy render without broken horizontal overflow.
- *
- * Not a visual test (no snapshots): we check that
- * `document.documentElement.scrollWidth <= innerWidth + margin`
- * (no permanent horizontal scrollbar betraying a layout
- * bug).
- */
-
 const DEVICES = [
   { name: "iPhone SE", width: 375, height: 667 },
   { name: "iPhone 12 Pro", width: 390, height: 844 },

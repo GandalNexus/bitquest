@@ -1,11 +1,3 @@
-/**
- * Thin wrapper around @sentry/nextjs: Sentry phase.
- *
- * Goal: expose a tiny, stable API for application code, and above all
- * **no-op cleanly** when SENTRY_DSN is unset (current dev environment,
- * CI without secrets, tests). Business code does not need to know
- * whether Sentry is configured.
- */
 import * as Sentry from "@sentry/nextjs";
 
 export const sentryEnabled = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN ?? process.env.SENTRY_DSN);

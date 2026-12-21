@@ -17,10 +17,6 @@ interface FlagView {
   updatedAt: string;
 }
 
-/**
- * Visual toggle + canary userIds editor for a FeatureFlag.
- * ADMIN only: the API /api/admin/feature-flags/[key] enforces server-side.
- */
 export function FlagRow({ flag }: { flag: FlagView }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();

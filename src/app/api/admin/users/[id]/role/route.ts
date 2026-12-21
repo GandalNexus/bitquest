@@ -3,17 +3,6 @@ import { requireRoleAndCsrf } from "@/lib/auth/guard";
 import { logAdminAction } from "@/lib/auth/audit";
 import { adminChangeRoleSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/**
- * Changes a user's role. Reserved for ADMINs.
- *
- * - When authenticated via cookie, CSRF enforced via `requireRoleAndCsrf`
- *   (same pattern as /purge for consistency).
- * - An ADMIN cannot remove their own ADMIN role (self-lockout
- *   prevention: the switch must go through another admin or the DB).
- * - Rotates the target's token to invalidate their current sessions
- *   when changing the role (immediate application effect).
- * - Logs the action in UserEvent (type ROLE_CHANGED).
- */
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

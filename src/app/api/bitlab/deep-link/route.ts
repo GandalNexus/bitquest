@@ -47,13 +47,6 @@ function extractMissionHints(quest: {
   return { title, instructions };
 }
 
-/**
- * POST /api/bitlab/deep-link: builds the BitLab deep-link URL.
- *
- * If BITLAB_SIGN_SECRET is configured, the URL is signed (`sig` and
- * `ts` params added). Otherwise the URL is unsigned (legacy behavior).
- * The client can call the endpoint without caring about the secret.
- */
 export async function POST(req: Request) {
   // IP rate-limit BEFORE auth (anti-DoS), 4x the userId limit.
   if (!(await rateLimit(`bitlab-deep-link-ip:${clientIp(req)}`, 120, 60_000))) {
@@ -73,7 +66,6 @@ export async function POST(req: Request) {
   if (!parsed.ok) return parsed.response;
   const { questCode, kind, network, returnTo } = parsed.data;
 
-  // Quest lookup. Must exist, otherwise we refuse to create an orphan
   // attempt (avoids rows pointing at ghost quests).
   const quest = await db.quest.findUnique({
     where: { code: questCode },
@@ -124,7 +116,6 @@ export async function POST(req: Request) {
 
   // GandalNexus launch token (LOT 2, lightweight SSO). Embedded in the URL,
   // consumed once by the BitLab server via
-  // /api/auth/verify-launch-token. TTL 60s (voir launch-token.ts).
   const { token: launchToken } = await issueLaunchToken({
     userId: user.id,
     pseudo: user.pseudo,

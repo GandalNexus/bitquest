@@ -49,7 +49,6 @@ export async function POST(
 
   // Extract the BitQuest meta (injected by some endpoints, e.g. related
   // from a chapter page for auto-link). Pop BEFORE Zod because Zod is in strict
-  // mode and would strip unknown fields, but we keep the info server-side here.
   const meta = extractMeta(merged);
   delete merged._bitquestMeta;
 

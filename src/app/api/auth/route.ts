@@ -14,7 +14,6 @@ import crypto from "crypto";
 
 const log = logger("auth");
 
-/** JSON response + Set-Cookie session (HttpOnly) + Set-Cookie CSRF (readable). */
 function jsonWithSession(payload: unknown, token: string): Response {
   const maxAge = 60 * 60 * 24 * 30; // 30 days
   const headers = new Headers({ "Content-Type": "application/json" });

@@ -1,14 +1,5 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
-/**
- * Smoke test LOT 15: the 5 admin/CRUD pages now expose a
- * search bar (`name="q"` field handled by CrudSearchBar).
- *
- * LOT 75 fix: admin login via APIRequestContext, then transfer
- * the cookies to the `page` BrowserContext so page.goto sees the
- * admin session (otherwise redirect to /).
- */
-
 const ADMIN_EMAIL = "admin@bitquest.local";
 const ADMIN_PWD = "Admin2026!";
 

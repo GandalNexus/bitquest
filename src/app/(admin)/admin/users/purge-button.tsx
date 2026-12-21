@@ -5,11 +5,6 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { readCookie } from "@/lib/bitquest/client";
 
-/**
- * Hard-delete button for soft-deleted accounts. Visible only
- * on rows where `isDeleted=true` (otherwise the admin must ask the user
- * de supprimer son compte d'abord).
- */
 export function PurgeButton({ userId, pseudo }: { userId: string; pseudo: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();

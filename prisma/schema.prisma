@@ -54,7 +54,7 @@ model Quest {
   requiredLevel  Int    @default(1)
   missionType    String
   missionConfig  String // JSON config for the BitLab mission generator
-  missionKind    String @default("SIMULATED") // SIMULATED | BITLAB_PROOF (Phase 3)
+  missionKind    String @default("SIMULATED")
 
   quizQuestions QuizQuestion[]
   progress      UserQuestProgress[]
@@ -84,7 +84,7 @@ model UserQuestProgress {
   quizBestScore   Int       @default(0) // percent
   quizAttempts    Int       @default(0)
   perfectQuiz     Boolean   @default(false)
-  missionSession  String? // JSON server-side session: { challenge, expected }
+  missionSession  String?
   missionAttempts Int       @default(0)
   missionProof    String? // JSON proof data from BitLab
   xpEarned        Int       @default(0)

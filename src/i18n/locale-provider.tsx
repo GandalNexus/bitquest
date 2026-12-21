@@ -4,16 +4,6 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale, normalizeLocale } from "./config";
 import { translate } from "./dictionaries";
 
-/* ============================================================
- * Client-side i18n provider: persistence via a readable cookie.
- *
- * - useT() returns a stable `t(key)` function (no re-creation) to
- *   avoid needless re-renders.
- * - setLocale() writes the cookie AND updates local state.
- * - Hydration: the initial locale comes from the server via
- *   `initial`; otherwise we try to read the cookie client-side.
- * ============================================================ */
-
 interface LocaleContextValue {
   locale: Locale;
   t: (key: string, vars?: Record<string, string | number>) => string;
@@ -54,7 +44,6 @@ export function LocaleProvider({
   initial?: Locale;
 }) {
   // Single resolution of the initial locale: either the value provided by
-  // the parent Server Component (nominal case), a cookie read on the
   // client side, or DEFAULT_LOCALE. No useEffect: avoids cascading
   // re-renders and the flash of content in the wrong language.
   const [locale, setLocaleState] = useState<Locale>(() => {

@@ -1,7 +1,5 @@
-# docker-compose.prod.yml — Production BitQuest stack.
 #
 # DIFFERENCES vs docker-compose.dev.yml / docker-compose.yml :
-# - Secrets injected via environment (no hardcoded password in YAML).
 # - Postgres and Redis do NOT publish ports on the host — only the app
 #   container (+ an eventual reverse proxy) can reach them via the
 #   internal Docker network `bitquest_internal`.
@@ -13,14 +11,12 @@
 # - Healthchecks are stricter than dev (shorter intervals so monitoring
 #   catches drift faster).
 # - No LND service by default — enable via `--profile lnd` once the
-#   wallet setup has been done out-of-band (see docs/DOCKER_LND.md).
+#   wallet setup has been done out-of-band.
 # - No bind mounts of the source code — the app runs from the image.
 #
 # USAGE :
-#   cp .env.prod.example .env.prod   # fill the 7 generated secrets
 #   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
 #
-# HARDENING CHECKLIST : docs/POSTGRES_PROD_HARDENING.md
 
 services:
   app:
@@ -35,7 +31,6 @@ services:
       - DATABASE_URL=postgresql://${POSTGRES_APP_USER:?}:${POSTGRES_APP_PASSWORD:?}@postgres:5432/${POSTGRES_DB:-bitquest}?connect_timeout=5
       - REDIS_URL=redis://default:${REDIS_PASSWORD:?}@redis:6379
       - REDIS_REQUIRED=1
-      # Application secrets. The env validator refuses to boot if any
       # is empty, under 32 chars, or starts with `placeholder` /
       # `change-me`. Generate them with `openssl rand -hex 32`.
       - CSRF_SECRET=${CSRF_SECRET:?}
@@ -45,7 +40,6 @@ services:
       - CERTIFICATE_SIGN_SECRET=${CERTIFICATE_SIGN_SECRET:?}
       # CORS allow-list : comma-separated list of exact origins
       # (`https://...`). The env validator refuses any `*` or
-      # localhost entry in production.
       - BITLAB_ALLOWED_ORIGINS=${BITLAB_ALLOWED_ORIGINS:?}
       # Public URLs exposed to the browser bundle.
       - NEXT_PUBLIC_BITLAB_URL=${NEXT_PUBLIC_BITLAB_URL:?}
@@ -207,7 +201,6 @@ services:
           FILE="/backups/bitquest-$${TS}.dump.gz"
           echo "[backup] $${TS} → $${FILE}"
           pg_dump --format=custom --no-owner --no-acl | gzip -9 > "$${FILE}"
-          # Rotation : keep last ${RETENTION} files.
           ls -1t /backups/bitquest-*.dump.gz 2>/dev/null \
             | tail -n +$$(( RETENTION + 1 )) | xargs -r rm -f
           echo "[backup] done, $$(ls -1 /backups/bitquest-*.dump.gz 2>/dev/null | wc -l) files retained"
@@ -222,7 +215,6 @@ networks:
   bitquest_internal:
     name: bitquest_internal
     driver: bridge
-    # Pas d'IP exposée vers l'extérieur — seul ce réseau interne connecte app ↔ DB ↔ Redis.
 
 volumes:
   postgres_data:

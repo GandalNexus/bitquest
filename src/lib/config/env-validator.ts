@@ -1,18 +1,3 @@
-/**
- * Production environment validator.
- *
- * Runs a series of checks on `process.env` and returns the list of
- * found problems. Never includes secret values in results: only
- * presence, length, format.
- *
- * Two modes:
- *   - `development`: errors are logged but do not block boot.
- *   - `production`: critical errors are returned so the caller
- *     can crash the process at boot (`validateOrThrow()`).
- *
- * Runtime usage: imported by `instrumentation.ts` or CI tooling.
- * CLI usage: `npm run validate:env`.
- */
 
 export type Severity = "critical" | "warning" | "info";
 
@@ -55,6 +40,14 @@ const SPECS: Spec[] = [
     format: "postgres",
     secret: true,
     description: "URL Postgres (prisma schema utilise postgresql)",
+  },
+  {
+    key: "DIRECT_DATABASE_URL",
+    requiredIn: [],
+    format: "postgres",
+    secret: true,
+    description:
+      "URL Postgres directe hors pooler (migrations Prisma, ex. Neon) — optionnelle, format vérifié si présente",
   },
   {
     key: "REDIS_URL",
@@ -233,7 +226,6 @@ export function validateEnv(): EnvIssue[] {
     if (fmtIssue) issues.push(fmtIssue);
   }
 
-  // Extra check: secrets unique among themselves (no reuse).
   const secrets: Record<string, string | undefined> = {
     CSRF_SECRET: process.env.CSRF_SECRET,
     BITLAB_JWT_SECRET: process.env.BITLAB_JWT_SECRET,

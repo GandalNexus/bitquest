@@ -8,17 +8,6 @@ import { logger } from "@/lib/log";
 
 const log = logger("password");
 
-/**
- * POST /api/me/password: changes the password of a registered user.
- *
- * - Rejects guest accounts (no passwordHash) or accounts without
- *   an email (no classic login).
- * - Verifies the current password in constant time (timingSafeEqual).
- * - Rotates `User.token`: existing sessions (cookie + legacy headers)
- *   are invalidated. Emits new Set-Cookie bq_session + bq_csrf
- *   so the caller stays logged in without re-auth.
- * - Logs a UserEvent PASSWORD_CHANGED (not the password, obviously).
- */
 export async function POST(req: Request) {
   const user = await authenticate(req);
   if (!user) return unauthorized();

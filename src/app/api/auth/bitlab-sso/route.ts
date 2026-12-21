@@ -6,32 +6,6 @@ import { logger } from "@/lib/log";
 const log = logger("bitlab-sso");
 
 /**
- * GET /api/auth/bitlab-sso?returnTo=<url>
- *
- * Top-level SSO entry point: BitLab sends the user here (top-level
- * navigation, not AJAX), BitQuest reads its HttpOnly `bq_session` cookie
- * (SameSite=Lax, sent on top-level navigation) and answers with:
- * un redirect 302 :
- *
- *   - Authenticated user: `<returnTo>?launch_token=XXX`
- *     The launch_token follows the same protocol as the one issued via
- *     `/api/auth/launch-token` (60s TTL, single-use, aud=bitlab-user).
- *     BitLab consumes it client-side via verifyLaunchTokenAgainstBitquest.
- *
- *   - No session: redirect to the BitQuest home with `?returnTo=<url>`
- *     en query param. La page d'accueil (ou son hook d'onboarding) peut
- *     to re-emit an SSO after login.
- *
- * Security: `returnTo` is validated against the `BITLAB_ALLOWED_ORIGINS` list
- * (same allowlist as /api/auth/verify-launch-token for CORS). If the
- * origin is not allowed, the redirect is refused to prevent
- * exfiltrating the launch_token to a third-party domain.
- *
- * Rate limit: per IP, 30/60s. The route is public (no auth required
- * to access it; success only depends on the cookie).
- */
-
-/**
  * `returnTo` must be an absolute http(s) URL whose origin is in the
  * allowlist. Any other form is rejected (javascript:, data: schemes,
  * relative paths, malformed URLs).

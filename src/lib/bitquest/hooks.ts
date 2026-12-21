@@ -123,11 +123,6 @@ export function useMyAttestations() {
   });
 }
 
-/**
- * The user's BitLab attempts (LOT 4). `state` filters on
- * active attempts (mission resume) or all (history).
- * Cache-independent variants by including `state` + `limit` in the key.
- */
 export function useMyBitlabAttempts(
   state: "active" | "all" = "all",
   limit = 20,

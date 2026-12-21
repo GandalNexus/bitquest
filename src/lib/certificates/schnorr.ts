@@ -1,26 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import * as secp from "@noble/secp256k1";
 
-/**
- * Schnorr-secp256k1 signature (BIP-340) for Certificate v2 (LOT 71).
- *
- * V1 uses symmetric HMAC-SHA256 (only the server can verify).
- * V2 uses Schnorr-secp256k1: the public key can be published
- * (see NIP-11 Nostr or /api/version) and any client can verify
- * offline.
- *
- * Secret:
- *   - `CERT_SIGN_PRIVKEY_HEX` env: 32 bytes hex (64 chars).
- *   - In prod, missing → throw.
- *   - In dev, missing → deterministic repeated `"dev"` key (never in
- *     prod; documented in CERTIFICATES_V2 §Secret).
- *
- * Signed format: `v2.<payloadB64url>.<sig64hex>`
- *   - `v2`: literal.
- *   - `<payload>`: canonicalized JSON (sorted keys), base64url.
- *   - `<sig>`: 64-byte Schnorr signature in hex (128 chars).
- */
-
 /* ============================================================
  * Hashes: @noble/secp256k1 v3 requires injecting sha256 and
  * hmac-sha256 because it is modular (no crypto dependency).

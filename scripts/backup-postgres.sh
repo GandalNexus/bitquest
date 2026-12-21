@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #
-# backup-postgres.sh: timestamped compressed Postgres dump + rotation.
 #
 # Usage:
 #   scripts/backup-postgres.sh              # dump via docker exec bitquest-db
@@ -10,7 +9,6 @@
 # Conventions:
 #   - Custom-format dump (pg_dump -Fc), compatible with pg_restore.
 #   - Produced file: backups/bitquest-<timestamp>.dump.gz
-#   - Rotation on `RETENTION` (default 7): removes the oldest dumps.
 #
 # Prerequisites:
 #   - Either the docker container `bitquest-db` is running (default).
@@ -45,7 +43,6 @@ fi
 SIZE="$(du -h "${BACKUP_FILE}" | cut -f1)"
 echo "✅ Backup : ${BACKUP_FILE} (${SIZE})"
 
-# Rotation: keep the N most recent backups.
 if [[ "${RETENTION}" -gt 0 ]]; then
   ALL="$(ls -1t "${BACKUP_DIR}"/bitquest-*.dump.gz 2>/dev/null || true)"
   COUNT="$(printf '%s\n' "${ALL}" | grep -c . || true)"

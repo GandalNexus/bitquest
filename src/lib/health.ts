@@ -1,16 +1,6 @@
 import { db } from "@/lib/db";
 import { getRedis } from "@/lib/cache/redis";
 
-/* ============================================================
- * Health check: Phase 5.1a / 5.1c
- *
- * Exposes an aggregated status for load balancers and the admin page.
- * - "ok": DB answers fast AND Redis OK (or cleanly disabled)
- * - "degraded": high DB latency OR Redis unavailable (the in-memory
- *   fallback works but rate-limiting is no longer distributed)
- * - "down": DB unreachable (service non-operational)
- * ============================================================ */
-
 export const HEALTH_DEGRADED_MS = 500;
 
 export type HealthStatus = "ok" | "degraded" | "down";

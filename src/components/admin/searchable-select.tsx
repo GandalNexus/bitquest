@@ -3,24 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
 
-/**
- * Admin search combobox: replaces <select> elements that load everything in memory.
- *
- * Fetch lazy via `/api/admin/content/search` quand l'utilisateur tape (debounce 250ms).
- * Can also fetch at mount (loadOnOpen=true) to show the first results.
- *
- * Contrat :
- *   - `type` : course | chapter | lesson | quest | challenge
- *   - `value`: the currently selected ID (or slug/code, defined by the integration)
- *   - `onChange(item)`: selected item (full object) OR null on "Effacer"
- *   - `valueField`: defaults to "id", can be "slug" or "code" to drive the returned key
- *   - `extraParams`: extra params injected into the URL (e.g. courseSlug=xxx to
- *     restrict a chapter picker to a specific course)
- *   - `displayItem`: (item) => node for custom row rendering
- *   - `selectedLabel`: label shown when a value is selected but the item is not loaded
- *     (e.g. after hydration when only the id is known). Optional.
- */
-
 export interface SearchItem {
   id: string;
   title: string;

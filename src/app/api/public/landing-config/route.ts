@@ -1,7 +1,5 @@
 import { db } from "@/lib/db";
 
-// Next 16 revalidates the route every 60s (aligned with the CDN cache
-// announced via `cache-control`). Otherwise the route handler would be
 // built statically and admin changes would never show.
 export const revalidate = 60;
 
@@ -19,7 +17,6 @@ const PUBLIC_CORS_HEADERS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, OPTIONS",
   "access-control-max-age": "3600",
-  // Short CDN cache to avoid hitting the DB on every visit.
   // 60s is the compromise: admin changes show up quickly,
   // while repeated visits do not touch the DB.
   "cache-control": "public, max-age=60, s-maxage=60",

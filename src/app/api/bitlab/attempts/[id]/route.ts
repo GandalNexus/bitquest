@@ -3,13 +3,6 @@ import { isCookieAuthenticated, requireCsrf } from "@/lib/auth/csrf";
 import { getAttemptForUser, transitionAttempt } from "@/lib/bitlab/attempt";
 import { bitlabAttemptActionSchema, parseJsonBody } from "@/lib/validation/schemas";
 
-/**
- * GET /api/bitlab/attempts/:id: fetches the current state of an attempt.
- *
- * Solves: resuming a mission after an interruption (browser refresh,
- * changement d'onglet, reconnexion). User-scoped : un autre utilisateur ne
- * cannot probe other users' attempts.
- */
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -34,13 +27,6 @@ export async function GET(
   });
 }
 
-/**
- * POST /api/bitlab/attempts/:id: explicit client-side transitions.
- *
- * Only supports `abandon` for now: the user closes the
- * mission without submitting proof. Server-side terminal transitions
- * (COMPLETED, FAILED, EXPIRED) are NOT exposed here.
- */
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },

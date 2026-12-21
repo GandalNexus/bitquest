@@ -3,23 +3,6 @@ import { logger } from "@/lib/log";
 
 const log = logger("bolt11");
 
-/* ============================================================
- * BOLT11 decoder - Phase 3 BitLab.
- *
- * Thin wrapper around `light-bolt11-decoder` (decode only, audited,
- * zero dependency via @scure/base). The previous `bolt11` package
- * pulled `elliptic` through `secp256k1`: advisory GHSA-848j-6mx2-7j84
- * has no patched release, so the library is gone from the tree.
- * Note: neither library verifies invoice signatures (no ECDSA);
- * the handlers below only consume metadata (amount, network, hash).
- *
- * Exposes the same stable shape as before:
- *   - testnet / signet / regtest only (mainnet rejected explicitly)
- *   - amountMsat > 0 or null
- *   - expiry is returned, not enforced here (handlers decide; an
- *     expired invoice can still be valid in teaching contexts)
- * ============================================================ */
-
 interface GenericSection {
   name: string;
   letters?: string;
@@ -51,12 +34,6 @@ function sectionValue(sections: GenericSection[], name: string): unknown {
   return sections.find((s) => s.name === name)?.value;
 }
 
-/**
- * Amount section to millisatoshis. Letters per BOLT11: '' = msat,
- * 'm' = 1e8 msat, 'u' = 1e5 msat, 'n' = 100 msat, 'p' = 0.1 msat.
- * A 'p' amount that is not an exact msat count is invalid per spec.
- * Returns null when missing or malformed (same as the old library).
- */
 function amountToMsat(letters: string | undefined, rawValue: unknown): number | null {
   if (typeof rawValue !== "string" && typeof rawValue !== "number") return null;
   const value = Number(rawValue);

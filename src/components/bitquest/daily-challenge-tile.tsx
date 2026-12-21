@@ -11,14 +11,6 @@ import { useInvalidateAll } from "@/lib/bitquest/hooks";
 import { useToast } from "@/hooks/use-toast";
 import { useT } from "@/i18n/locale-provider";
 
-/**
- * "Défi du jour" (daily challenge) tile (Phase 2.8).
- *
- * - Client-side fetch of /api/challenges/today (optional auth).
- * - No challenge: tile hidden.
- * - Already validated: "Déjà validé" badge.
- * - Otherwise: "Valider le défi" button that then invalidates me/quests/wallet.
- */
 export function DailyChallengeTile() {
   const { toast } = useToast();
   const t = useT();

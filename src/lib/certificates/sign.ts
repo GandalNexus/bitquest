@@ -1,20 +1,5 @@
 import crypto from "crypto";
 
-/**
- * HMAC-SHA256 signature for exportable certificates (LOT 28).
- *
- * V1: symmetric HMAC signature: fast, no external dependency.
- * V2+ (future NIP/Nostr): asymmetric schnorr-secp256k1 signature with
- * the BitQuest instance public key published as NIP-11.
- *
- * Signed format: `v1.base64url(payloadJson).base64url(signature)`
- *
- * Secret (priority order):
- *   1. `CERT_SIGN_SECRET` (dedicated, recommended in prod)
- *   2. `CSRF_SECRET` (dev fallback)
- *   3. dev-only insecure (throw when NODE_ENV=production)
- */
-
 const PROTOCOL_VERSION = "v1" as const;
 
 function getSecret(): Buffer {
