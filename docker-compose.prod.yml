@@ -13,14 +13,13 @@
 # - Healthchecks are stricter than dev (shorter intervals so monitoring
 #   catches drift faster).
 # - No LND service by default — enable via `--profile lnd` once the
-#   wallet setup has been done out-of-band (see docs/DOCKER_LND.md).
+#   wallet setup has been done out-of-band.
 # - No bind mounts of the source code — the app runs from the image.
 #
 # USAGE :
 #   cp .env.prod.example .env.prod   # fill the 7 generated secrets
 #   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
 #
-# HARDENING CHECKLIST : docs/POSTGRES_PROD_HARDENING.md
 
 services:
   app:

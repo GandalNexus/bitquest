@@ -26,7 +26,7 @@ Each quest is made up of:
 4. **A practical mission** (8 types available: block exploration, key forge, transaction building, nonce mining, Lightning channel opening, BOLT11 parsing, multisig, Taproot tweak).
 5. **A reward**: XP and educational sats.
 
-> ⚠️ **The satoshis distributed by BitQuest are educational points**, not real satoshis. No on-chain transfer or real Lightning payment is made in this version. Real Lightning integration via BitLab is planned for later phases (see `docs/BITQUEST_ROADMAP.md`).
+> ⚠️ **The satoshis distributed by BitQuest are educational points**, not real satoshis. No on-chain transfer or real Lightning payment is made in this version. Real Lightning integration via BitLab is planned for later phases.
 
 ### Current features (v0.3)
 
@@ -69,7 +69,7 @@ Each quest is made up of:
   (invoice-decode, channel-open).
 - Lightning Testnet rewards behind a feature flag.
 
-Full details in `docs/BITQUEST_ROADMAP.md` and `CHANGELOG.md`.
+Full details in `CHANGELOG.md`.
 
 ## Tech stack
 
@@ -112,7 +112,7 @@ Full details in `docs/BITQUEST_ROADMAP.md` and `CHANGELOG.md`.
 
 ### Option A: Docker (recommended)
 
-A reproducible development environment is provided. See `docs/DOCKER_DEVELOPMENT.md` for full documentation.
+A reproducible development environment is provided via `docker-compose.dev.yml` (see Quick start below).
 
 ```bash
 # Build the image
@@ -196,19 +196,20 @@ bitquest/
 │   │   ├── bitquest/            # Feature components (dashboard, quest-player, etc.)
 │   │   └── ui/                  # shadcn/ui primitives used (12)
 │   ├── hooks/                   # Shared React hooks
-│   ├── lib/
+│   └── lib/
 │   │   ├── bitquest/            # Domain layer (progression, missions, quests, …)
 │   │   ├── db.ts                # Prisma singleton
 │   │   ├── seed-data.ts         # 11 quests + 15 badges + leaderboard bots
 │   │   └── utils.ts
-│   └── test/
-│       └── setup.ts             # Vitest setup
 ├── prisma/
 │   ├── schema.prisma            # 8 models (User, Quest, QuizQuestion, …)
 │   └── seed.ts
-├── docs/                        # Architecture, roadmap, ops runbooks
+├── docs/                        # Architecture + security docs
 ├── public/                      # Static assets
-├── tests/e2e/                   # Playwright scenarios + axe-core audit
+├── tests/
+│   ├── e2e/                     # Playwright scenarios + axe-core audit
+│   ├── unit/                    # Unit tests (mirrors src/ layout)
+│   └── setup.ts                 # Vitest setup
 ├── Dockerfile.dev
 ├── docker-compose.dev.yml       # Postgres 16 + Redis 7 + dev app
 ├── docker-compose.prod.yml      # Self-hosted production stack
@@ -218,20 +219,9 @@ bitquest/
 
 ## Documentation
 
-Operational and design documents live in `docs/`:
-
-- `BITQUEST_ARCHITECTURE.md`: Target architecture.
-- `BITQUEST_ROADMAP.md`: Phase-by-phase development plan.
-- `CERTIFICATES_V1.md`: Certificate v1 HMAC spec.
-- `DOCKER_DEVELOPMENT.md`: Docker dev environment.
-- `DOCKER_LND.md`: LND wallet setup (optional compose profile).
-- `EMAIL.md`: Email delivery runbook.
-- `I18N_WOLOF.md` + `I18N_WOLOF_GLOSSAIRE.md`: Wolof locale guide.
-- `NEON_ONLINE_DEPLOYMENT.md`: managed Postgres (Neon) + Redis (Upstash) deployment.
-- `OPS_RUNBOOK.md`: production operations (cron, secrets rotation, alerts).
-- `POSTGRES_PROD.md` + `POSTGRES_PROD_HARDENING.md`: production Postgres.
-- `SECURITY_CHECKLIST.md`: security checklist.
-- `SENTRY_OPS.md`: Sentry activation + GDPR.
+- `docs/ARCHITECTURE.md`: system architecture (stack, layers, deployments).
+- `docs/SECURITY_CHECKLIST.md`: security checklist.
+- `docs/SENTRY_OPS.md`: Sentry activation + GDPR.
 - `CHANGELOG.md` (root): Versioned log.
 
 ## Environment variables

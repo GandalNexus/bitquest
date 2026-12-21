@@ -161,12 +161,9 @@ the property-freeze test (`src/lib/auth/csrf-coverage.test.ts`).
 
 ## Reference documents
 
-- `docs/BITQUEST_ARCHITECTURE.md`, target architecture.
-- `docs/BITQUEST_ROADMAP.md`, phase-by-phase development plan.
-- `docs/CERTIFICATES_V1.md`, Certificate v1 HMAC spec.
-- `docs/POSTGRES_PROD.md` + `docs/POSTGRES_PROD_HARDENING.md`, production Postgres.
-- `docs/NEON_ONLINE_DEPLOYMENT.md`, managed Postgres (Neon) + Redis (Upstash) deployment.
-- `docs/OPS_RUNBOOK.md`, production operations.
+- `docs/ARCHITECTURE.md`, system architecture.
+- `docs/SECURITY_CHECKLIST.md`, security checklist.
+- `docs/SENTRY_OPS.md`, Sentry activation + GDPR.
 
 ## License
 

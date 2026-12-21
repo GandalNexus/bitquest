@@ -13,7 +13,7 @@ const PURGE_ANOMALY_THRESHOLD = 100;
  *
  * Maintenance batch: marks all active `MissionAttempt` rows
  * with `expiresAt < now` as `EXPIRED`. Idempotent (conditional updateMany).
- * To be called by an external cron (see `docs/POSTGRES_PROD.md`).
+ * To be called by an external cron.
  *
  * Auth :
  *   - Header `X-Cron-Secret` matching the `CRON_SECRET` env var

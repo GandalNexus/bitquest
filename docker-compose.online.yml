@@ -18,7 +18,6 @@
 # Migrations are run OUTSIDE this stack, from a clone of the repo, against
 # the DIRECT (unpooled) Neon URL:
 #   DATABASE_URL="$DIRECT_DATABASE_URL" npx prisma migrate deploy
-# See docs/NEON_ONLINE_DEPLOYMENT.md for the full runbook.
 #
 # USAGE :
 #   cp .env.prod.example .env.prod   # fill in the Neon + Upstash URLs and secrets

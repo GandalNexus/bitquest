@@ -16,10 +16,6 @@ Online deployment mode: managed Postgres (Neon) + managed Redis (Upstash).
   managed endpoints (Neon pooled URL for the runtime, Upstash `rediss://`
   for Redis). Fail-closed Redis kept (`REDIS_REQUIRED=1`), same secrets
   contract as `docker-compose.prod.yml`.
-- **`docs/NEON_ONLINE_DEPLOYMENT.md`**: full runbook for the local-to-Neon
-  migration — pooled vs. direct Neon URLs, `pgbouncer=true` rationale,
-  `prisma migrate deploy` against the direct URL, data carry-over via
-  `pg_dump`/`pg_restore`, post-deploy health checks, rollback path.
 - **Env validator**: new optional `DIRECT_DATABASE_URL` spec
   (format-checked when present) — direct Neon URL consumed by migrations;
   deliberately not wired as `directUrl` in `schema.prisma` so CI
